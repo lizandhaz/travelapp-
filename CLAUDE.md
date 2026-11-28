@@ -96,7 +96,7 @@ src/
     (tabs)/_layout.tsx    Tab bar: Home, Explore, + (Add a trip), Saved, You. The + isn't a tab: a TabButton that pushes /add (owner Nov 2026)
     (tabs)/index.tsx      **Postcard design preview (owner Nov 2026, temporary):** "From your friends" has a "Preview: choose a postcard design"
                           switch (A · Photo / B · Flip / C · Pinboard, lib/feedStyle.ts, remembered on the phone) over components/FeedPostcards.tsx:
-                          A PhotoFrontPostcard (big photo front: place in serif, score stamp, round Postmark; then who, one line of words,
+                          A PhotoFrontPostcard (big photo front: place in serif, score stamp, plain small-caps month (Postmark, "JUN 2026", no circle; owner Nov 2026); then who, one line of words,
                           "Stayed at … / Their trip →", Like/Comment/Save), B FlipPostcard (the photo front; tap turns it over with an
                           Animated rotateY to a real postcard back: "<who> wrote" + words | postmark, stamp, place, Stayed at, Their trip),
                           C PinboardGrid (two columns of small tilted postcards with a pin, stamp, name, who · month, ♥ count; tap → the

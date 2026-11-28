@@ -94,21 +94,14 @@ src/
     welcome.tsx           Signed out: wordmark, Corfu photo stamp (the owner's own photo), "Where your friends loved staying", Join / Log in
     signup.tsx, login.tsx Join (name, email, date of birth) / Log in (email), then the 6-digit code
     (tabs)/_layout.tsx    Tab bar: Home, Explore, + (Add a trip), Saved, You. The + isn't a tab: a TabButton that pushes /add (owner Nov 2026)
-    (tabs)/index.tsx      **Postcard design preview (owner Nov 2026, temporary):** "From your friends" has a "Preview: choose a postcard design"
-                          switch (A · Photo / B · Flip / C · Pinboard, lib/feedStyle.ts, remembered on the phone) over components/FeedPostcards.tsx:
-                          A PhotoFrontPostcard (big photo front: place in serif, score stamp, plain small-caps month (Postmark, "JUN 2026", no circle; owner Nov 2026); then who, one line of words,
-                          "Stayed at … / Their trip →", Like/Comment/Save), B FlipPostcard (owner's pick, Nov 2026; the photo front, or with no photo TypeFront: soft blush, month + stamp, the place big in italic serif with a terracotta swash, the region ("Before"); being compared with four more no-photo fronts (owner Nov 2026: "show me more examples"), switchable when B + Without photos: 1 Words (their message big in italic on cream lined paper, signed), 2 Map (a muted map around the place with a terracotta pin), 3 Big letters (the place in huge olive capitals, region between terracotta rules), 4 Colour block (sage / sky / terracotta block with the place in white, cream strip with month and stamp); tap turns it over with an
-                          Animated rotateY to a real postcard back: "<who> wrote" + words | postmark, stamp, place, Stayed at, Their trip),
-                          C PostcardPost (owner's favourite, Nov 2026: "bigger, one at a time, like an Instagram post"): who + "Hydra, Greece"
-                          (→ place) at the top, then the postcard full width (white border, pin, slight alternating tilt; the photo front, or
-                          WrittenCard scaled up), Like/Comment/Save, "Liked by …" when known, their words as a caption (name bold, 2 lines +
-                          "more"), "Stayed at … / Their trip →", when they posted it. (PinboardGrid, the earlier two-column version, is unused.)
-                          Earlier C PinboardGrid (two columns of small tilted postcards with a pin, stamp, name, who · month, ♥ count; tap → the
-                          postcard; with no photo, WrittenCard: the written side on cream: postmark + stamp, the place in italic serif, a
-                          short line of their words or the stay, faint writing lines; a "With photos / Without photos" preview switch for B and C).
-                          All use the trip's photo, else the place's, else (C) the written card. No friends: a slim "Follow friends to see their
-                          trips here. [Find friends]" banner, and EXAMPLE once beside "Meanwhile, some example trips". Remove the other two
-                          designs, the switch and feedStyle.ts once the owner chooses.
+    (tabs)/index.tsx      **Friends feed (owner Nov 2026: chose the flip postcard, and the travel map for trips without a photo):** each trip
+                          is a FlipPostcard (components/FeedPostcards.tsx): the front is the trip's photo, else the place's, else MapFront (a
+                          muted map around the place with a terracotta pin and the name), with the score stamp and the month as plain small
+                          capitals ("JUN 2026", Postmark; no circle) and "Tap to turn over"; tapping turns it (Animated rotateY) to a real
+                          postcard back ("<who> wrote" + their words | month, stamp, place, Stayed at, Their trip →). Who posted it and
+                          Like/Comment/Save sit under the card. No friends: a slim "Follow friends to see their trips here. [Find friends]"
+                          banner, and EXAMPLE once beside "Meanwhile, some example trips". (Photo-front, pinboard and other no-photo fronts
+                          were tried and removed.)
                           Home: wordmark + Find friends and Postcards buttons; "Top picks for you" (big photo stamps with your score, sideways;
                           no text under them); "Dip into collections" (Explore's collection tiles); "From your friends" (FeedCard: big photo
                           with who, when they posted, month, place and score, or for a post without photos a mini postcard on cream (owner's pick, Nov 2026: the place in italic, no "Greetings from" (owner: too cheesy)

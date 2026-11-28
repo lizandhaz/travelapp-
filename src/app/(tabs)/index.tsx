@@ -1,23 +1,22 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { AccentTitle } from '@/components/AccentTitle';
 import { Row } from '@/components/cards';
-import { FlipPostcard, PhotoFrontPostcard, PostcardPost, type NoPhotoFront } from '@/components/FeedPostcards';
+import { FlipPostcard } from '@/components/FeedPostcards';
 import { CollectionTile } from '@/components/explore';
 import { AddPersonIcon, SendIcon } from '@/components/Icons';
 import { PhotoStamp } from '@/components/Photo';
 import { ScoreStamp } from '@/components/ScoreStamp';
 import { Text } from '@/components/Text';
-import { Button, Chip, ExampleTag, IconCircle, Screen, SectionHeader } from '@/components/ui';
+import { Button, ExampleTag, IconCircle, Screen, SectionHeader } from '@/components/ui';
 import { Wordmark } from '@/components/Wordmark';
 import { colors, fonts, GUTTER, appWidth, radius } from '@/constants/theme';
 import { collectionTiles } from '@/lib/explore';
 import { diversify, likeness, rankValue } from '@/lib/match';
 import { featuresForSlug } from '@/lib/placeFeatures';
 import { friendsFeed, places, rows, type FeedItem } from '@/lib/sample';
-import { useFeedStyle, type FeedStyle } from '@/lib/feedStyle';
 import { refreshUnread, useUnreadPostcards } from '@/lib/postcardsLive';
 import { useTaste } from '@/lib/taste';
 import { feedItemFor, fetchFriendsTrips, type RealFriendTrip } from '@/lib/friendsFeed';
@@ -35,9 +34,6 @@ export default function Home() {
   const personal = t.profile.evidence > 0;
   // Friends' real trips, refreshed each time Home comes back into view.
   const [realFeed, setRealFeed] = useState<RealFriendTrip[] | null>(null);
-  const [feedStyle, setFeedStyle] = useFeedStyle();
-  const [noPhotos, setNoPhotos] = useState(false); // preview only: cards as they look without a photo
-  const [front, setFront] = useState<NoPhotoFront>('words'); // preview only: which no-photo front B uses
   useFocusEffect(
     useCallback(() => {
       let live = true;
@@ -156,10 +152,8 @@ export default function Home() {
           <AccentTitle before="From your" accent="friends" variant="heading" />
         </SectionHeader>
         <View style={{ paddingHorizontal: GUTTER, gap: 18 }}>
-          {/* Temporary: switch between the three postcard designs while the owner chooses (lib/feedStyle.ts). */}
-          <StylePicker style={feedStyle} onChange={setFeedStyle} noPhotos={noPhotos} onNoPhotos={setNoPhotos} front={front} onFront={setFront} />
           {realFeed && realFeed.length > 0 ? (
-            <Feed items={realFeed.map(feedItemFor)} style={feedStyle} noPhotos={noPhotos} front={front} />
+            <Feed items={realFeed.map(feedItemFor)} />
           ) : (
             // No friends yet: a slim banner, then example trips, marked once (owner, Nov 2026).
             <>
@@ -173,7 +167,7 @@ export default function Home() {
                 <Text variant="label">Meanwhile, some example trips</Text>
                 <ExampleTag />
               </View>
-              <Feed items={friendsFeed} style={feedStyle} noPhotos={noPhotos} front={front} />
+              <Feed items={friendsFeed} />
             </>
           )}
         </View>
@@ -182,59 +176,13 @@ export default function Home() {
   );
 }
 
-/** The friends feed in the chosen postcard design. */
-function Feed({ items, style, noPhotos = false, front = 'swash' }: { items: FeedItem[]; style: FeedStyle; noPhotos?: boolean; front?: NoPhotoFront }) {
+/** The friends feed: one flip postcard per trip (components/FeedPostcards.tsx). */
+function Feed({ items }: { items: FeedItem[] }) {
   return (
-    <View style={{ gap: style === 'c' ? 40 : 30 }}>
-      {items.map((f, i) =>
-        style === 'c' ? (
-          <PostcardPost key={f.id ?? `${f.who}-${f.place}`} item={f} index={i} noPhoto={noPhotos} />
-        ) : style === 'b' ? (
-          <FlipPostcard key={f.id ?? `${f.who}-${f.place}`} item={f} noPhoto={noPhotos} variant={front} index={i} />
-        ) : (
-          <PhotoFrontPostcard key={f.id ?? `${f.who}-${f.place}`} item={f} />
-        ),
-      )}
-    </View>
-  );
-}
-
-/** Temporary "Postcard design: A · B · C" switch. */
-function StylePicker({ style, onChange, noPhotos, onNoPhotos, front, onFront }: { style: FeedStyle; onChange: (s: FeedStyle) => void; noPhotos: boolean; onNoPhotos: (on: boolean) => void; front: NoPhotoFront; onFront: (f: NoPhotoFront) => void }) {
-  const options: [FeedStyle, string][] = [
-    ['a', 'A · Photo'],
-    ['b', 'B · Flip'],
-    ['c', 'C · Postcard'],
-  ];
-  return (
-    <View style={{ gap: 6 }}>
-      <Text variant="tiny">Preview: choose a postcard design</Text>
-      <View style={{ flexDirection: 'row', gap: 8 }} accessibilityRole="radiogroup">
-        {options.map(([k, l]) => (
-          <Chip key={k} label={l} selected={style === k} onPress={() => onChange(k)} />
-        ))}
-      </View>
-      {style !== 'a' && (
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          <Chip label="With photos" selected={!noPhotos} onPress={() => onNoPhotos(false)} />
-          <Chip label="Without photos" selected={noPhotos} onPress={() => onNoPhotos(true)} />
-        </View>
-      )}
-      {style === 'b' && noPhotos && (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-          {(
-            [
-              ['words', '1 · Words'],
-              ['map', '2 · Map'],
-              ['letters', '3 · Big letters'],
-              ['colour', '4 · Colour block'],
-              ['swash', 'Before'],
-            ] as [NoPhotoFront, string][]
-          ).map(([k, l]) => (
-            <Chip key={k} label={l} selected={front === k} onPress={() => onFront(k)} />
-          ))}
-        </ScrollView>
-      )}
+    <View style={{ gap: 30 }}>
+      {items.map((f) => (
+        <FlipPostcard key={f.id ?? `${f.who}-${f.place}`} item={f} />
+      ))}
     </View>
   );
 }

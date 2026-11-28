@@ -100,7 +100,9 @@ src/
                           "Stayed at … / Their trip →", Like/Comment/Save), B FlipPostcard (the photo front; tap turns it over with an
                           Animated rotateY to a real postcard back: "<who> wrote" + words | postmark, stamp, place, Stayed at, Their trip),
                           C PinboardGrid (two columns of small tilted postcards with a pin, stamp, name, who · month, ♥ count; tap → the
-                          postcard). All use the trip's photo, else the place's, else blush. No friends: a slim "Follow friends to see their
+                          postcard; with no photo, WrittenCard: the written side on cream: postmark + stamp, the place in italic serif, a
+                          short line of their words or the stay, faint writing lines; a "With photos / Without photos" preview switch for C).
+                          All use the trip's photo, else the place's, else (C) the written card. No friends: a slim "Follow friends to see their
                           trips here. [Find friends]" banner, and EXAMPLE once beside "Meanwhile, some example trips". Remove the other two
                           designs, the switch and feedStyle.ts once the owner chooses.
                           Home: wordmark + Find friends and Postcards buttons; "Top picks for you" (big photo stamps with your score, sideways;

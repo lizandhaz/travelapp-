@@ -248,20 +248,20 @@ function PostcardBack({ item, quote, height }: { item: FeedItem; quote: string |
 const TILTS = [-2.2, 1.6, 1.2, -1.8, -1, 2.2];
 
 /** Postcards two by two, slightly tilted, like a pinboard; tap one for the whole trip (with like, comment and save). */
-export function PinboardGrid({ items }: { items: FeedItem[] }) {
+export function PinboardGrid({ items, noPhotos = false }: { items: FeedItem[]; /** Preview: show every card as it looks without a photo. */ noPhotos?: boolean }) {
   const w = Math.floor((appWidth() - GUTTER * 2 - 16) / 2);
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16, rowGap: 22, paddingTop: 4 }}>
       {items.map((item, i) => (
-        <PinCard key={`${item.who}-${item.place}-${i}`} item={item} width={w} tilt={TILTS[i % TILTS.length]} />
+        <PinCard key={`${item.who}-${item.place}-${i}`} item={item} width={w} tilt={TILTS[i % TILTS.length]} noPhoto={noPhotos} />
       ))}
     </View>
   );
 }
 
-function PinCard({ item, width, tilt }: { item: FeedItem; width: number; tilt: number }) {
+function PinCard({ item, width, tilt, noPhoto = false }: { item: FeedItem; width: number; tilt: number; noPhoto?: boolean }) {
   const { photo, uri } = photoOf(item);
-  const has = !!(photo || uri);
+  const has = !noPhoto && !!(photo || uri);
   const r = useReactions(idOf(item));
   const size = fitWordSize(item.place, width - 24, 20, 13);
   return (
@@ -273,6 +273,9 @@ function PinCard({ item, width, tilt }: { item: FeedItem; width: number; tilt: n
     >
       {/* A white postcard border with a soft shadow, and a pin at the top */}
       <View style={{ backgroundColor: colors.bg, borderRadius: 8, padding: 6, paddingBottom: 8, borderWidth: 1, borderColor: colors.line, shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 6, shadowOffset: { width: 0, height: 3 }, elevation: 3 }}>
+        {!has ? (
+          <WrittenCard item={item} width={width} height={Math.round(width * 1.1)} />
+        ) : (
         <View style={{ height: Math.round(width * 1.1), borderRadius: 4, overflow: 'hidden', backgroundColor: colors.blushSoft, justifyContent: 'flex-end' }}>
           {has ? (
             <>
@@ -289,15 +292,59 @@ function PinCard({ item, width, tilt }: { item: FeedItem; width: number; tilt: n
             {item.place}
           </Text>
         </View>
+        )}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 7 }}>
           <Avatar face={item.face} uri={item.faceUri} name={item.who} size={18} />
           <Text variant="tiny" numberOfLines={1} style={{ flex: 1, color: colors.ink }}>
-            {item.who} · {monthBits(item.month)[0].charAt(0) + monthBits(item.month)[0].slice(1).toLowerCase()} {monthBits(item.month)[1]}
+            {item.who}
+            {/* Without a photo the postmark already shows the month. */}
+            {has ? ` · ${monthBits(item.month)[0].charAt(0) + monthBits(item.month)[0].slice(1).toLowerCase()} ${monthBits(item.month)[1]}` : ''}
           </Text>
           <Text variant="tiny" style={{ color: colors.accentDeep }}>♥ {r.likes}</Text>
         </View>
       </View>
       <View style={{ position: 'absolute', top: -5, alignSelf: 'center', width: 12, height: 12, borderRadius: 6, backgroundColor: colors.accent, borderWidth: 2, borderColor: colors.bg }} />
     </Pressable>
+  );
+}
+
+/**
+ * A pinboard postcard with no photo (owner, Nov 2026: "how would it look without a photo"): the written side of a
+ * postcard on cream: the postmark and score stamp at the top, the place in italic serif, and a short line of their
+ * words (or where they stayed), with faint writing lines underneath.
+ */
+function WrittenCard({ item, width, height }: { item: FeedItem; width: number; height: number }) {
+  const quote = quoteOf(item);
+  const size = fitWordSize(item.place, width - 28, 22, 14);
+  const narrow = width < 160; // small phones: two lines of words, no writing lines
+  return (
+    <View style={{ height, borderRadius: 4, overflow: 'hidden', backgroundColor: colors.cream, padding: 10, justifyContent: 'space-between' }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <Postmark month={item.month} size={40} />
+        <ScoreStamp score={item.score} size="sm" label={`${item.score.toFixed(1)} out of 10`} />
+      </View>
+      <View style={{ gap: 6 }}>
+        <View>
+          <Text {...fitLines(item.place)} style={{ fontFamily: fonts.displayItalic, fontSize: size, lineHeight: Math.round(size * 1.15), color: colors.ink }}>
+            {item.place}
+          </Text>
+          <Text variant="label" style={{ fontSize: 9 }}>
+            {item.region}
+          </Text>
+        </View>
+        <View style={{ height: 1, backgroundColor: colors.line }} />
+        <Text numberOfLines={narrow ? 2 : 3} style={{ fontFamily: fonts.displayItalic, fontSize: narrow ? 12 : 12.5, lineHeight: narrow ? 16 : 17, color: colors.ink }}>
+          {quote ? `“${quote}”` : item.stayName ? `Stayed at ${item.stayName}` : `${item.month}`}
+        </Text>
+      </View>
+      {/* Faint lines, like the writing side of a postcard (not on small phones, where the words need the room) */}
+      {!narrow && (
+        <View style={{ gap: 9 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          {[0, 1].map((i) => (
+            <View key={i} style={{ height: 1, backgroundColor: colors.line, opacity: 0.6 }} />
+          ))}
+        </View>
+      )}
+    </View>
   );
 }

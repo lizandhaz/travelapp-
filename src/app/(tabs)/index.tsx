@@ -36,6 +36,7 @@ export default function Home() {
   // Friends' real trips, refreshed each time Home comes back into view.
   const [realFeed, setRealFeed] = useState<RealFriendTrip[] | null>(null);
   const [feedStyle, setFeedStyle] = useFeedStyle();
+  const [noPhotos, setNoPhotos] = useState(false); // preview only: pinboard cards as they look without a photo
   useFocusEffect(
     useCallback(() => {
       let live = true;
@@ -155,9 +156,9 @@ export default function Home() {
         </SectionHeader>
         <View style={{ paddingHorizontal: GUTTER, gap: 18 }}>
           {/* Temporary: switch between the three postcard designs while the owner chooses (lib/feedStyle.ts). */}
-          <StylePicker style={feedStyle} onChange={setFeedStyle} />
+          <StylePicker style={feedStyle} onChange={setFeedStyle} noPhotos={noPhotos} onNoPhotos={setNoPhotos} />
           {realFeed && realFeed.length > 0 ? (
-            <Feed items={realFeed.map(feedItemFor)} style={feedStyle} />
+            <Feed items={realFeed.map(feedItemFor)} style={feedStyle} noPhotos={noPhotos} />
           ) : (
             // No friends yet: a slim banner, then example trips, marked once (owner, Nov 2026).
             <>
@@ -171,7 +172,7 @@ export default function Home() {
                 <Text variant="label">Meanwhile, some example trips</Text>
                 <ExampleTag />
               </View>
-              <Feed items={friendsFeed} style={feedStyle} />
+              <Feed items={friendsFeed} style={feedStyle} noPhotos={noPhotos} />
             </>
           )}
         </View>
@@ -181,8 +182,8 @@ export default function Home() {
 }
 
 /** The friends feed in the chosen postcard design. */
-function Feed({ items, style }: { items: FeedItem[]; style: FeedStyle }) {
-  if (style === 'c') return <PinboardGrid items={items} />;
+function Feed({ items, style, noPhotos = false }: { items: FeedItem[]; style: FeedStyle; noPhotos?: boolean }) {
+  if (style === 'c') return <PinboardGrid items={items} noPhotos={noPhotos} />;
   return (
     <View style={{ gap: 30 }}>
       {items.map((f) => (style === 'b' ? <FlipPostcard key={f.id ?? `${f.who}-${f.place}`} item={f} /> : <PhotoFrontPostcard key={f.id ?? `${f.who}-${f.place}`} item={f} />))}
@@ -191,7 +192,7 @@ function Feed({ items, style }: { items: FeedItem[]; style: FeedStyle }) {
 }
 
 /** Temporary "Postcard design: A · B · C" switch. */
-function StylePicker({ style, onChange }: { style: FeedStyle; onChange: (s: FeedStyle) => void }) {
+function StylePicker({ style, onChange, noPhotos, onNoPhotos }: { style: FeedStyle; onChange: (s: FeedStyle) => void; noPhotos: boolean; onNoPhotos: (on: boolean) => void }) {
   const options: [FeedStyle, string][] = [
     ['a', 'A · Photo'],
     ['b', 'B · Flip'],
@@ -205,6 +206,12 @@ function StylePicker({ style, onChange }: { style: FeedStyle; onChange: (s: Feed
           <Chip key={k} label={l} selected={style === k} onPress={() => onChange(k)} />
         ))}
       </View>
+      {style === 'c' && (
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <Chip label="With photos" selected={!noPhotos} onPress={() => onNoPhotos(false)} />
+          <Chip label="Without photos" selected={noPhotos} onPress={() => onNoPhotos(true)} />
+        </View>
+      )}
     </View>
   );
 }

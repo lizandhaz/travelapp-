@@ -1,13 +1,17 @@
+import * as Haptics from 'expo-haptics';
 import type { TabTriggerSlotProps } from 'expo-router/ui';
-import { forwardRef, type ComponentRef } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { forwardRef, useEffect, useState, type ComponentRef } from 'react';
+import { Animated, Easing, Platform, Pressable, StyleSheet, View, type GestureResponderEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, fonts } from '@/constants/theme';
 import { CompassIcon, HeartIcon, HomeIcon, PersonIcon, PlusIcon } from './Icons';
 import { Text } from './Text';
 
-type Icon = (p: { color: string }) => React.ReactElement;
+type Icon = (p: { color: string; filled?: boolean; hole?: string }) => React.ReactElement;
+
+/** The soft pill behind the active tab's icon. */
+const PILL = colors.sageSoft;
 
 /**
  * The tabs: Home, Explore, the "+" (Add a trip), Saved, You.
@@ -28,15 +32,33 @@ export function useTabBarStyle() {
   return [styles.bar, { paddingBottom: Math.max(insets.bottom, 8) }];
 }
 
+/**
+ * One tab (owner, Nov 2026: "clearly show which tab you're on"). Active: the icon fills in deep green (the + button's
+ * green) on a soft sage pill, and the label turns green and bolder. Inactive: outline icons in soft taupe with muted
+ * labels. Switching cross-fades the icons and fades/widens the pill in about 0.2 s (no bounce), with a light haptic tap
+ * on phones. `isFocused` comes from the router, so the highlight follows links, Postcards and the back button too.
+ * The "+" (`primary`) keeps its own raised button and is never shown as active.
+ */
 export const TabButton = forwardRef<ComponentRef<typeof Pressable>, TabTriggerSlotProps & { label: string; Icon: Icon; primary?: boolean }>(
-  function TabButton({ label, Icon, primary, isFocused, ...props }, ref) {
-    const color = isFocused ? colors.action : colors.muted;
+  function TabButton({ label, Icon, primary, isFocused, onPress, ...props }, ref) {
+    const on = !!isFocused && !primary;
+    const [anim] = useState(() => new Animated.Value(on ? 1 : 0));
+    useEffect(() => {
+      Animated.timing(anim, { toValue: on ? 1 : 0, duration: 190, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+    }, [on, anim]);
+    const press = (e: GestureResponderEvent) => {
+      // A light tap when you move to another tab (iPhone and Android; nothing on the web).
+      if (!primary && !isFocused && Platform.OS !== 'web') Haptics.selectionAsync().catch(() => {});
+      onPress?.(e);
+    };
     return (
       <Pressable
         ref={ref}
         {...props}
+        onPress={press}
         accessibilityRole={primary ? 'button' : 'tab'}
-        accessibilityState={primary ? undefined : { selected: !!isFocused }}
+        accessibilityState={primary ? undefined : { selected: on }}
+        aria-selected={primary ? undefined : on}
         accessibilityLabel={label}
         style={styles.tab}
       >
@@ -46,8 +68,17 @@ export const TabButton = forwardRef<ComponentRef<typeof Pressable>, TabTriggerSl
           </View>
         ) : (
           <>
-            <Icon color={color} />
-            <Text style={{ fontFamily: isFocused ? fonts.sansSemiBold : fonts.sansMedium, fontSize: 11, color, marginTop: 3 }}>{label}</Text>
+            <View style={styles.iconWrap}>
+              <Animated.View style={[styles.pill, { opacity: anim, transform: [{ scaleX: anim.interpolate({ inputRange: [0, 1], outputRange: [0.55, 1] }) }] }]} />
+              {/* The outline icon fades out as the filled one fades in. */}
+              <Animated.View style={{ opacity: anim.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }) }}>
+                <Icon color={colors.tabIdle} />
+              </Animated.View>
+              <Animated.View style={[StyleSheet.absoluteFill, styles.center, { opacity: anim }]}>
+                <Icon color={colors.action} filled hole={PILL} />
+              </Animated.View>
+            </View>
+            <Text style={{ fontFamily: on ? fonts.sansSemiBold : fonts.sansMedium, fontSize: 11, lineHeight: 14, color: on ? colors.action : colors.muted, marginTop: 3 }}>{label}</Text>
           </>
         )}
       </Pressable>
@@ -69,7 +100,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingTop: 8,
   },
-  tab: { flex: 1, alignItems: 'center', paddingVertical: 2 },
+  // At least 48 points tall so every tab is easy to hit.
+  tab: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', minHeight: 50, paddingVertical: 2 },
+  iconWrap: { width: 58, height: 30, alignItems: 'center', justifyContent: 'center' },
+  pill: { position: 'absolute', top: 0, left: 0, width: 58, height: 30, borderRadius: 15, backgroundColor: PILL },
+  center: { alignItems: 'center', justifyContent: 'center' },
   primary: {
     marginTop: -22,
     marginBottom: 4,

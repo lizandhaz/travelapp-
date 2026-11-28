@@ -13,6 +13,7 @@ export const colors = {
   mapLand: '#b9c3ad', // dotted land on the travel map: light sage
   ink: '#353b2c', // main text, dark buttons, selected chips/tabs: deep olive charcoal
   muted: '#646858', // secondary text, labels
+  tabIdle: '#9a9686', // inactive tab-bar icons: a soft taupe (icons only; their labels stay `muted` so they're easy to read)
   stamp: '#e2bdb7', // the "+" on the Add button, gem tags: blush petal
   stampPaper: '#dfe3d4', // inside score stamps: soft sage paper (owner Nov 2026: not pink)
   stampInk: '#4f5741', // the number on a score stamp: deep olive

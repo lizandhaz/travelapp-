@@ -4,11 +4,15 @@ type P = { color: string; size?: number; strokeWidth?: number };
 const base = (size: number) => ({ width: size, height: size, viewBox: '0 0 24 24', fill: 'none' as const });
 const line = (color: string, w: number) => ({ stroke: color, strokeWidth: w, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const });
 
-export const HomeIcon = ({ color, size = 22, strokeWidth = 1.8 }: P) => (
-  <Svg {...base(size)}><Path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" {...line(color, strokeWidth)} /></Svg>
+export const HomeIcon = ({ color, size = 22, strokeWidth = 1.8, filled = false }: P & { filled?: boolean }) => (
+  <Svg {...base(size)}><Path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" {...line(color, strokeWidth)} fill={filled ? color : 'none'} /></Svg>
 );
-export const CompassIcon = ({ color, size = 22, strokeWidth = 1.8 }: P) => (
-  <Svg {...base(size)}><Circle cx={12} cy={12} r={9} {...line(color, strokeWidth)} /><Path d="m15.5 8.5-2 5-5 2 2-5z" {...line(color, strokeWidth)} /></Svg>
+/** `filled`: a solid disc with the needle cut out in `hole` (the tab bar's background). */
+export const CompassIcon = ({ color, size = 22, strokeWidth = 1.8, filled = false, hole = '#fff' }: P & { filled?: boolean; hole?: string }) => (
+  <Svg {...base(size)}>
+    <Circle cx={12} cy={12} r={9} {...line(color, strokeWidth)} fill={filled ? color : 'none'} />
+    <Path d="m15.5 8.5-2 5-5 2 2-5z" {...line(filled ? hole : color, strokeWidth)} fill={filled ? hole : 'none'} />
+  </Svg>
 );
 export const PlusIcon = ({ color, size = 22, strokeWidth = 2.2 }: P) => (
   <Svg {...base(size)}><Path d="M12 5v14M5 12h14" {...line(color, strokeWidth)} /></Svg>
@@ -24,8 +28,11 @@ export const CommentIcon = ({ color, size = 22, strokeWidth = 1.8 }: P) => (
 export const BookmarkIcon = ({ color, size = 22, strokeWidth = 1.8, filled = false }: P & { filled?: boolean }) => (
   <Svg {...base(size)}><Path d="M6 3h12v18l-6-4.5L6 21z" {...line(color, strokeWidth)} fill={filled ? color : 'none'} /></Svg>
 );
-export const PersonIcon = ({ color, size = 22, strokeWidth = 1.8 }: P) => (
-  <Svg {...base(size)}><Circle cx={12} cy={8} r={4} {...line(color, strokeWidth)} /><Path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" {...line(color, strokeWidth)} /></Svg>
+export const PersonIcon = ({ color, size = 22, strokeWidth = 1.8, filled = false }: P & { filled?: boolean }) => (
+  <Svg {...base(size)}>
+    <Circle cx={12} cy={8} r={4} {...line(color, strokeWidth)} fill={filled ? color : 'none'} />
+    <Path d={filled ? 'M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6z' : 'M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6'} {...line(color, strokeWidth)} fill={filled ? color : 'none'} />
+  </Svg>
 );
 /** A person with a small plus: find and add friends. */
 export const AddPersonIcon = ({ color, size = 20, strokeWidth = 1.8 }: P) => (

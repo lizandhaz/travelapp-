@@ -266,7 +266,12 @@ src/
                           (tap to fold) with countries as plain rows (flag, serif name, places, year first visited, "N trips"); tap a country for
                           its trips (place, month, score → the trip). Ends "195 countries in the world. 184 still to go." Empty: "No stamps yet."
                           + empty map + "Add a trip →". Fed by `visitedCountries()` (trips.ts: also `first` month and `tripIds`) and the trips
-    TabBar.tsx            Tab definitions + tab button look (used by (tabs)/_layout.tsx)
+    TabBar.tsx            Tab definitions + tab button look (used by (tabs)/_layout.tsx). Active tab (owner Nov 2026: "clearly show which tab
+                          you're on"): filled icon in `action` green on a soft sageSoft pill, label green + semibold; inactive: outline icons
+                          in `tabIdle` taupe, labels `muted`. Switching cross-fades the icons and fades/widens the pill (~0.2 s, Animated,
+                          no bounce) and gives a light haptic tap (expo-haptics selectionAsync, not on web). `isFocused` comes from the
+                          router, so links, Postcards and back keep it right. Role tab + selected (and aria-selected for web) inside a
+                          tablist; the + is a plain button, never active; tabs ≥ 50 points tall
     Icons.tsx             Line icons (home, compass, plus, heart, person, search, send, sliders, image, lock, back)
     CodeEntry.tsx, DateOfBirth.tsx, AuthFrame.tsx   Join / log-in pieces
     trip/TripForm.tsx     Add/edit a trip (owner Nov 2026: tidy rows you tap into): the place; one card of rows (When, How long (required),
@@ -483,6 +488,7 @@ From the owner's palette (Nov 2026; toned down slightly later that month: accent
 | `mapLand` | `#b9c3ad` | Dotted land on the travel map (light sage) |
 | `ink` | `#353b2c` | Main text (deep olive charcoal) |
 | `muted` | `#646858` | Secondary text, labels |
+| `tabIdle` | `#9a9686` | Inactive tab-bar icons only (soft taupe; their labels stay `muted`) |
 | `stamp` | `#e2bdb7` | The + sign, gem tags (Blush Petal) |
 | `stampPaper` / `stampInk` | `#dfe3d4` / `#4f5741` | Score stamps: soft sage paper with a white dotted inner line, deep olive number (owner Nov 2026: not pink) |
 | `sage` | `#a7b39e` | Soft tags (stay type) (Sage Whisper) |

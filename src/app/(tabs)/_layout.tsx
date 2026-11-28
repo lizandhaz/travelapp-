@@ -11,7 +11,8 @@ export default function TabsLayout() {
   return (
     <Tabs style={{ flex: 1 }}>
       <TabSlot style={{ flex: 1 }} />
-      <TabList style={barStyle}>
+      {/* A tab list, so screen readers say "Saved, tab, selected, 3 of 4". */}
+      <TabList style={barStyle} accessibilityRole="tablist">
         {TABS.map((t) =>
           t.name === 'add' ? (
             // The "+" isn't a tab: Add a trip slides up over whichever tab you're on, and × brings you back to it.

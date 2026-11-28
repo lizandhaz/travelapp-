@@ -527,10 +527,6 @@ export function MoreAbout({ name, detail, eat, todo }: { name: string; detail: P
   );
 }
 
-/**
- * Your score card on a place page: the score, a word, why, and a
- * "How we worked this out" breakdown (lib/match.ts).
- */
 /** Friends who've been, for the score card's friends strip: who, their face, score and a short quote. */
 export type FriendsAtPlace = {
   people: { who: string; face: PlaceDetail['said'][number]['face']; score: number | null; quote: string | null }[];
@@ -570,90 +566,147 @@ export function InviteRow({ place, onInvite }: { place: string; onInvite: () => 
 }
 
 /**
- * What friends said, inside the score card (owner, Nov 2026: "one of the most important things on the page"): their
- * faces, the score ("Sam gave it 8.8", or the average of several), one short quote and how many would go back. Tap it
- * for every friend's review.
+ * A reason, short enough to share one line with another ("Like Positano on your Want to go list" → "Like Positano").
+ * The full wording is in "How we worked this out" (tap the score).
  */
-function FriendsStrip({ friends }: { friends: FriendsAtPlace }) {
-  const { people } = friends;
+export function shortReason(r: string): string {
+  const looked = r.match(/^You’ve looked at it (\d+) times$/);
+  if (looked) return `Looked at ${looked[1]} times`;
+  return r.replace(/ on your Want to go list$/, '').replace(/,.*$/, '').replace(/ \(\+\d+ more friends?\)$/, '');
+}
+
+/** The friends line in two parts: "3 friends · avg 9.0" and "all would go back" (or "Maya gave it 9.2" and "would go back"). */
+export function friendsLine(friends: Pick<FriendsAtPlace, 'people' | 'yes' | 'answered'>): { head: string; back: string | null } {
+  const { people, yes, answered } = friends;
   const scored = people.filter((p) => p.score != null);
   const avg = scored.length ? scored.reduce((s, p) => s + p.score!, 0) / scored.length : null;
-  const headline =
-    people.length === 1
-      ? `${people[0].who}${people[0].score != null ? ` gave it ${formatScore(people[0].score)}` : ' has been'}`
-      : `${people.length} friends${avg != null ? ` · average ${formatScore(avg)}` : ' have been'}`;
-  const quote = people.find((p) => p.quote)?.quote?.replace(/^[“"]+|[”"]+$/g, '') ?? null;
+  const one = people.length === 1;
+  const head = one
+    ? `${people[0].who}${people[0].score != null ? ` gave it ${formatScore(people[0].score)}` : ' has been'}`
+    : `${people.length} friends${avg != null ? ` · avg ${formatScore(avg)}` : ''}`;
+  if (!answered) return { head, back: null };
+  const back = one ? (yes ? 'Would go back' : 'Wouldn’t go back') : yes === answered && answered === people.length ? 'All would go back' : `${yes} of ${answered} would go back`;
+  return { head, back };
+}
+
+/** Up to three overlapping faces, then "+5" for the rest. */
+function Faces({ people }: { people: FriendsAtPlace['people'] }) {
+  const more = people.length - 3;
   return (
-    <Pressable
-      onPress={friends.onOpen}
-      accessibilityRole="button"
-      accessibilityLabel={`${headline}.${quote ? ` “${quote}”.` : ''}${friends.answered ? ` ${friends.yes} of ${friends.answered} would go back.` : ''} See what friends said`}
-      style={({ pressed }) => ({ borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line, paddingTop: 14, gap: 8, opacity: pressed ? 0.7 : 1 })}
-    >
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <View style={{ flexDirection: 'row' }}>
-          {people.slice(0, 3).map((p, i) => (
-            <View key={p.who} style={{ marginLeft: i ? -10 : 0, borderRadius: 16, borderWidth: 2, borderColor: colors.cream }}>
-              <Avatar face={p.face} name={p.who} size={28} />
-            </View>
-          ))}
+    <View style={{ flexDirection: 'row' }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      {people.slice(0, 3).map((p, i) => (
+        <View key={p.who} style={{ marginLeft: i ? -8 : 0, borderRadius: 13, borderWidth: 2, borderColor: colors.cream }}>
+          <Avatar face={p.face} name={p.who} size={22} />
         </View>
-        <Text variant="strong" style={{ flex: 1 }} numberOfLines={1}>
-          {headline}
-        </Text>
-        <Text variant="link">See all</Text>
-      </View>
-      {!!quote && (
-        <Text numberOfLines={2} style={{ fontFamily: fonts.displayItalic, fontSize: 16, lineHeight: 22, color: colors.ink }}>
-          “{quote}”
-        </Text>
+      ))}
+      {more > 0 && (
+        <View style={{ marginLeft: -8, height: 26, minWidth: 26, paddingHorizontal: 5, borderRadius: 13, borderWidth: 2, borderColor: colors.cream, backgroundColor: colors.sageSoft, alignItems: 'center', justifyContent: 'center' }}>
+          <Text style={{ fontFamily: fonts.sansSemiBold, fontSize: 10, lineHeight: 12, color: colors.olive }}>+{more}</Text>
+        </View>
       )}
-      {friends.answered > 0 && (
-        <Text variant="small" style={{ color: colors.olive, fontFamily: fonts.sansSemiBold }}>
-          ↺ {friends.yes} of {friends.answered} {friends.answered === 1 ? 'friend' : 'friends'} would go back
-        </Text>
-      )}
-    </Pressable>
+    </View>
   );
 }
 
+/**
+ * Your score card on a place page (owner, Nov 2026: "tighter and better looking"). Top to bottom:
+ *  - the score stamp (tap for "How we worked this out"; a small ⓘ on its corner) beside "Your score" and the friends
+ *    line: "3 friends · avg 9.0" / "↺ All would go back" (or a short subtitle when no friend has been);
+ *  - why, as one short line ("✦ Like Positano · Good with friends");
+ *  - the best friend quote, at most two lines, with their faces and "Harriet · See all 3 ›": tap it for every review.
+ *    With no quote, the faces sit beside the friends line instead.
+ */
 export function YourScore({ result, note, known = true, friends }: { result: PlaceResult; note: string; /** False until we know anything about your taste. */ known?: boolean; friends?: FriendsAtPlace | null }) {
   const [open, setOpen] = useState(false);
-  // With friends shown below, "Sam gave it 8.8" isn't repeated in the reasons.
-  const reasons = result.reasons.filter((r) => !r.startsWith('You gave') && !(friends?.people.length && friends.people.some((p) => r.startsWith(`${p.who} gave it`))));
+  const people = friends?.people ?? [];
+  // With friends shown, "Sam gave it 8.8" isn't repeated in the reasons.
+  const reasons = result.reasons.filter((r) => !r.startsWith('You gave') && !(people.length && people.some((p) => r.startsWith(`${p.who} gave it`))));
+  const short = [...new Set(reasons.map(shortReason))].slice(0, 2);
   const b = result.breakdown;
   const from =
     b.baseFrom === 'nobody yet'
       ? 'No ratings yet, so we start from 7.0'
       : `Rated ${b.base.toFixed(1)} by ${b.baseFrom === 'everyone' ? 'everyone' : b.baseFrom === 'friends' ? `${b.friendsCount} ${b.friendsCount === 1 ? 'friend' : 'friends'}` : `everyone and ${b.friendsCount} ${b.friendsCount === 1 ? 'friend' : 'friends'}`}`;
+  const been = result.yours != null;
+  const title = been ? 'Your rating' : known ? 'Your score' : 'Traveller score';
+  const sub = been ? 'The score you gave it' : known ? 'Worked out for you' : 'Popular with travellers';
+  const quoted = people.find((p) => p.quote);
+  const quote = quoted?.quote?.replace(/^[“"]+|[”"]+$/g, '') ?? null;
+  const line = friends && people.length ? friendsLine(friends) : null;
+
   return (
-    <Card tone="cream" style={{ marginHorizontal: GUTTER, marginTop: -30, padding: 18, gap: 14 }}>
+    <Card tone="cream" style={{ marginHorizontal: GUTTER, marginTop: -30, paddingHorizontal: 16, paddingVertical: 14, gap: 10 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-        <ScoreStamp score={result.score} size="md" label={result.yours != null ? 'Your rating' : 'Your score'} />
-        <View style={{ flex: 1 }}>
-          <Text variant="subheading">
-            {result.yours != null ? 'Your rating' : known ? 'Your score' : 'Traveller score'}
+        <Pressable
+          onPress={() => setOpen((o) => !o)}
+          accessibilityRole="button"
+          accessibilityLabel={`${title} ${formatScore(result.score)} out of 10. How we worked this out`}
+          accessibilityState={{ expanded: open }}
+          hitSlop={6}
+          style={({ pressed }) => ({ opacity: pressed ? 0.75 : 1 })}
+        >
+          <ScoreStamp score={result.score} size="md" label={title} />
+          <View
+            style={{ position: 'absolute', right: -5, bottom: -5, width: 20, height: 20, borderRadius: 10, backgroundColor: open ? colors.olive : colors.card, borderWidth: 1, borderColor: open ? colors.olive : colors.line, alignItems: 'center', justifyContent: 'center' }}
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+          >
+            <Text style={{ fontFamily: fonts.displayItalic, fontSize: 12, lineHeight: 14, color: open ? colors.onDark : colors.olive }}>i</Text>
+          </View>
+        </Pressable>
+        <View style={{ flex: 1, gap: 5 }}>
+          <Text variant="subheading" style={{ lineHeight: 22 }}>
+            {title}
           </Text>
-          <Text variant="small">{result.yours != null ? 'You’ve been. This is the score you gave it.' : known ? 'Worked out for you' : 'Popular with travellers. Add a trip or save places and it becomes yours.'}</Text>
+          {line ? (
+            <Pressable
+              onPress={friends!.onOpen}
+              accessibilityRole="button"
+              accessibilityLabel={`${line.head}${line.back ? `. ${line.back}` : ''}. See what friends said`}
+              hitSlop={4}
+              style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 8, opacity: pressed ? 0.7 : 1 })}
+            >
+              {/* With a quote below, the faces go with it, so this line has room on small phones. */}
+              {!quote && <Faces people={people} />}
+              <View style={{ flex: 1 }}>
+                <Text variant="small" numberOfLines={1} style={{ color: colors.ink, fontFamily: fonts.sansMedium, lineHeight: 18 }}>
+                  {line.head}
+                </Text>
+                {!!line.back && (
+                  <Text variant="tiny" numberOfLines={1} style={{ color: colors.olive, fontFamily: fonts.sansSemiBold, lineHeight: 16 }}>
+                    ↺ {line.back}
+                  </Text>
+                )}
+              </View>
+            </Pressable>
+          ) : (
+            <Text variant="small" numberOfLines={1}>
+              {sub}
+            </Text>
+          )}
         </View>
       </View>
-      {reasons.length > 0 && (
-        <View style={{ gap: 6 }}>
-          {reasons.map((r) => (
-            <Text key={r} variant="small" style={{ color: colors.ink }}>
-              ✦ {r}
-            </Text>
-          ))}
-        </View>
+
+      {short.length > 0 && (
+        <Text variant="small" numberOfLines={2} style={{ color: colors.olive, lineHeight: 18 }} accessibilityLabel={`Why: ${reasons.join('. ')}`}>
+          ✦ {short.join(' · ')}
+        </Text>
       )}
-      {!!friends?.people.length && <FriendsStrip friends={friends} />}
-      <Pressable onPress={() => setOpen((o) => !o)} accessibilityRole="button" accessibilityState={{ expanded: open }} hitSlop={6}>
-        <Text variant="link">{open ? 'Hide how we worked this out' : 'How we worked this out'}</Text>
-      </Pressable>
+
       {open && (
-        <View style={{ gap: 10 }}>
+        <View style={{ gap: 10, paddingTop: 2 }}>
+          {reasons.length > 0 && (
+            <View style={{ gap: 4 }}>
+              {reasons.map((r) => (
+                <Text key={r} variant="small" style={{ color: colors.ink }}>
+                  ✦ {r}
+                </Text>
+              ))}
+            </View>
+          )}
           <Text variant="small" style={{ color: colors.ink }}>
-            {from}. {result.yours == null && b.tasteNudge !== 0 ? `Your taste moves it ${b.tasteNudge > 0 ? 'up' : 'down'} ${Math.abs(b.tasteNudge).toFixed(1)}.` : ''}
+            {from}. {!been && b.tasteNudge !== 0 ? `Your taste moves it ${b.tasteNudge > 0 ? 'up' : 'down'} ${Math.abs(b.tasteNudge).toFixed(1)}.` : ''}
+            {!known && !been ? ' Add a trip or save places and it becomes yours.' : ''}
           </Text>
           {b.parts.map((p) => (
             <View key={p.label} style={{ gap: 4 }}>
@@ -667,6 +720,28 @@ export function YourScore({ result, note, known = true, friends }: { result: Pla
           ))}
           <Text variant="tiny">{note}</Text>
         </View>
+      )}
+
+      {!!quote && friends && (
+        <Pressable
+          onPress={friends.onOpen}
+          accessibilityRole="button"
+          accessibilityLabel={`${quoted!.who}: “${quote}”. See ${people.length === 1 ? 'the review' : `all ${people.length} reviews`}`}
+          style={({ pressed }) => ({ borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line, paddingTop: 10, gap: 3, opacity: pressed ? 0.7 : 1 })}
+        >
+          <Text numberOfLines={2} style={{ fontFamily: fonts.displayItalic, fontSize: 15, lineHeight: 21, color: colors.ink }}>
+            “{quote}”
+          </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 3 }}>
+            <Faces people={people} />
+            <Text variant="tiny" numberOfLines={1} style={{ flex: 1 }}>
+              {quoted!.who} ·{' '}
+              <Text variant="tiny" style={{ color: colors.accentText, fontFamily: fonts.sansSemiBold }}>
+                {people.length === 1 ? 'Read the review ›' : `See all ${people.length} ›`}
+              </Text>
+            </Text>
+          </View>
+        </Pressable>
       )}
     </Card>
   );

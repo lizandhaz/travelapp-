@@ -189,7 +189,7 @@ function Feed({ items, style, noPhotos = false }: { items: FeedItem[]; style: Fe
         style === 'c' ? (
           <PostcardPost key={f.id ?? `${f.who}-${f.place}`} item={f} index={i} noPhoto={noPhotos} />
         ) : style === 'b' ? (
-          <FlipPostcard key={f.id ?? `${f.who}-${f.place}`} item={f} />
+          <FlipPostcard key={f.id ?? `${f.who}-${f.place}`} item={f} noPhoto={noPhotos} />
         ) : (
           <PhotoFrontPostcard key={f.id ?? `${f.who}-${f.place}`} item={f} />
         ),
@@ -213,7 +213,7 @@ function StylePicker({ style, onChange, noPhotos, onNoPhotos }: { style: FeedSty
           <Chip key={k} label={l} selected={style === k} onPress={() => onChange(k)} />
         ))}
       </View>
-      {style === 'c' && (
+      {style !== 'a' && (
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <Chip label="With photos" selected={!noPhotos} onPress={() => onNoPhotos(false)} />
           <Chip label="Without photos" selected={noPhotos} onPress={() => onNoPhotos(true)} />

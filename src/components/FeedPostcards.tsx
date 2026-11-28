@@ -2,6 +2,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Animated, Easing, Pressable, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 
 import { colors, fonts, GUTTER, radius, appWidth } from '@/constants/theme';
 import { fitLines, fitWordSize } from '@/lib/fit';
@@ -59,9 +60,10 @@ export function Postmark({ month, onPhoto = false, size = 50 }: { month: string;
 }
 
 /** The photo front: the photo (or blush with the name), the place in serif, the score stamp and the postmark. */
-function Front({ item, width, height, hint }: { item: FeedItem; width: number; height: number; hint?: string }) {
+function Front({ item, width, height, hint, noPhoto = false }: { item: FeedItem; width: number; height: number; hint?: string; noPhoto?: boolean }) {
   const { photo, uri } = photoOf(item);
-  const has = !!(photo || uri);
+  const has = !noPhoto && !!(photo || uri);
+  if (!has) return <TypeFront item={item} width={width} height={height} hint={hint} />;
   const size = fitWordSize(item.place, width - 36 - 80, 40, 22);
   return (
     <View style={{ height, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.blushSoft }}>
@@ -90,6 +92,41 @@ function Front({ item, width, height, hint }: { item: FeedItem; width: number; h
           </Text>
           {!!hint && (
             <Text variant="tiny" style={{ color: has ? colors.onDark : colors.accentText, opacity: 0.9 }}>
+              {hint}
+            </Text>
+          )}
+        </View>
+      </View>
+    </View>
+  );
+}
+
+/**
+ * The front of a postcard with no photo (owner, Nov 2026: "examples without photos too"): soft blush, the month and score
+ * stamp at the top, and the place big in italic serif with a hand-drawn terracotta swash under it, then the region.
+ */
+function TypeFront({ item, width, height, hint }: { item: FeedItem; width: number; height: number; hint?: string }) {
+  const size = fitWordSize(item.place, width - 48, 58, 26);
+  return (
+    <View style={{ height, borderRadius: radius.lg, overflow: 'hidden', borderWidth: 1, borderColor: colors.line, padding: 20, justifyContent: 'space-between' }}>
+      <LinearGradient colors={[colors.blushSoft, colors.champagneSoft]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', inset: 0 }} />
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <View style={{ paddingTop: 4 }}>
+          <Postmark month={item.month} size={52} />
+        </View>
+        <ScoreStamp score={item.score} size="md" label={`${item.score.toFixed(1)} out of 10`} />
+      </View>
+      <View>
+        <Text {...fitLines(item.place)} style={{ fontFamily: fonts.displayItalic, fontSize: size, lineHeight: Math.round(size * 1.1), color: colors.ink }}>
+          {item.place}
+        </Text>
+        <Svg width={Math.min(150, width * 0.45)} height={12} viewBox="0 0 100 10" preserveAspectRatio="none" style={{ marginTop: 2 }}>
+          <Path d="M2 7 C 25 1, 55 1, 98 5" stroke={colors.accent} strokeWidth={2.4} fill="none" strokeLinecap="round" />
+        </Svg>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 }}>
+          <Text variant="label">{item.region}</Text>
+          {!!hint && (
+            <Text variant="tiny" style={{ color: colors.accentText }}>
               {hint}
             </Text>
           )}
@@ -159,7 +196,7 @@ export function PhotoFrontPostcard({ item }: { item: FeedItem }) {
 
 // ─────────────────────────────── B. Flip postcard ───────────────────────────────
 
-export function FlipPostcard({ item }: { item: FeedItem }) {
+export function FlipPostcard({ item, noPhoto = false }: { item: FeedItem; /** Preview: show it as it looks without a photo. */ noPhoto?: boolean }) {
   const width = appWidth() - GUTTER * 2;
   const height = Math.round(Math.min(380, width * 0.86));
   const [turn] = useState(() => new Animated.Value(0));
@@ -182,7 +219,7 @@ export function FlipPostcard({ item }: { item: FeedItem }) {
         style={{ height }}
       >
         <Animated.View style={[face, { transform: [{ perspective: 1200 }, { rotateY: front }] }]} pointerEvents={back ? 'none' : 'auto'}>
-          <Front item={item} width={width} height={height} hint="Tap to turn over ↻" />
+          <Front item={item} width={width} height={height} hint="Tap to turn over ↻" noPhoto={noPhoto} />
         </Animated.View>
         <Animated.View style={[face, { transform: [{ perspective: 1200 }, { rotateY: rear }] }]} pointerEvents={back ? 'auto' : 'none'}>
           <PostcardBack item={item} quote={quote} height={height} />

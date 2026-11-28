@@ -41,19 +41,20 @@ function monthBits(month: string): [string, string] {
   return [m.slice(0, 3).toUpperCase(), y];
 }
 
-/** A round postmark with the month, faint, like ink on a real postcard. */
-export function Postmark({ month, onPhoto = false, size = 58 }: { month: string; onPhoto?: boolean; size?: number }) {
+/**
+ * The month, clean and typographic (owner, Nov 2026: "I don't like the circle around the month"): "JUN 2026" in small,
+ * widely spaced capitals, terracotta on cream, white on a photo. No border. `size` scales it a little.
+ */
+export function Postmark({ month, onPhoto = false, size = 50 }: { month: string; onPhoto?: boolean; size?: number }) {
   const [m, y] = monthBits(month);
-  const ink = onPhoto ? 'rgba(250,247,240,0.9)' : colors.accentText;
+  const fontSize = Math.max(10, Math.round(size * 0.24));
   return (
-    <View
+    <Text
       accessibilityLabel={month}
-      style={{ width: size, height: size, borderRadius: size / 2, borderWidth: 1.5, borderColor: ink, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-10deg' }], opacity: onPhoto ? 1 : 0.8 }}
+      style={{ fontFamily: fonts.sansSemiBold, fontSize, lineHeight: Math.round(fontSize * 1.3), letterSpacing: fontSize * 0.16, color: onPhoto ? colors.onDark : colors.accentText }}
     >
-      <View style={{ position: 'absolute', inset: 3, borderRadius: size / 2, borderWidth: 0.8, borderColor: ink }} />
-      <Text style={{ fontFamily: fonts.sansSemiBold, fontSize: size * 0.2, lineHeight: size * 0.24, letterSpacing: 1.2, color: ink }}>{m}</Text>
-      <Text style={{ fontFamily: fonts.sans, fontSize: size * 0.16, lineHeight: size * 0.2, letterSpacing: 0.6, color: ink }}>{y}</Text>
-    </View>
+      {m} {y}
+    </Text>
   );
 }
 
@@ -73,7 +74,7 @@ function Front({ item, width, height, hint }: { item: FeedItem; width: number; h
       ) : (
         <LinearGradient colors={[colors.blushSoft, colors.champagneSoft]} style={{ position: 'absolute', inset: 0 }} />
       )}
-      <View style={{ position: 'absolute', top: 14, left: 14 }}>
+      <View style={{ position: 'absolute', top: 18, left: 18 }}>
         <Postmark month={item.month} onPhoto={has} size={52} />
       </View>
       <View style={{ position: 'absolute', top: 12, right: 12 }}>
@@ -319,7 +320,7 @@ function WrittenCard({ item, width, height }: { item: FeedItem; width: number; h
   const narrow = width < 160; // small phones: two lines of words, no writing lines
   return (
     <View style={{ height, borderRadius: 4, overflow: 'hidden', backgroundColor: colors.cream, padding: 10, justifyContent: 'space-between' }}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', paddingTop: 2 }}>
         <Postmark month={item.month} size={40} />
         <ScoreStamp score={item.score} size="sm" label={`${item.score.toFixed(1)} out of 10`} />
       </View>

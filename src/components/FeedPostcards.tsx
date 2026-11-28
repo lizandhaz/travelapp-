@@ -108,8 +108,12 @@ const Hint = ({ hint, onDark = false }: { hint?: string; onDark?: boolean }) =>
   ) : null;
 
 /** The front without a photo: a muted travel map around the place with a terracotta pin, and the place's name. */
-function MapFront({ item, width, height, hint }: { item: FeedItem; width: number; height: number; hint?: string }) {
-  const pos = positionOf({ name: item.place, country: item.country ?? item.region.split(',').pop()?.trim() ?? '' });
+/**
+ * A muted map of the area around a place with a terracotta pin, filling its parent (absolute). Used by the feed's
+ * no-photo postcard front and the trip page's header.
+ */
+export function MapBackdrop({ place, country, width, height }: { place: string; country: string; width: number; height: number }) {
+  const pos = positionOf({ name: place, country });
   const pt = pos ? toMap(pos) : { x: WORLD_VIEWBOX.width / 2, y: WORLD_VIEWBOX.height / 2 };
   // Zoomed to the region around the place (a fifth of the world across), kept inside the map.
   const vw = 100;
@@ -117,16 +121,22 @@ function MapFront({ item, width, height, hint }: { item: FeedItem; width: number
   const vx = Math.min(Math.max(pt.x - vw / 2, 0), WORLD_VIEWBOX.width - vw);
   const vy = Math.min(Math.max(pt.y - vh * 0.42, -10), WORLD_VIEWBOX.height - vh + 10);
   return (
+    <Svg width={width} height={height} viewBox={`${vx} ${vy} ${vw} ${vh}`} preserveAspectRatio="xMidYMid slice" style={{ position: 'absolute', inset: 0, backgroundColor: colors.skySoft }}>
+      <Path d={WORLD_LAND_PATH} fill={colors.cream} stroke={colors.line} strokeWidth={0.25} />
+      {pos && (
+        <>
+          <Circle cx={pt.x} cy={pt.y} r={2.6} fill={colors.accent} opacity={0.18} />
+          <Circle cx={pt.x} cy={pt.y} r={1.2} fill={colors.accent} stroke={colors.bg} strokeWidth={0.45} />
+        </>
+      )}
+    </Svg>
+  );
+}
+
+function MapFront({ item, width, height, hint }: { item: FeedItem; width: number; height: number; hint?: string }) {
+  return (
     <View style={{ height, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.skySoft, borderWidth: 1, borderColor: colors.line }}>
-      <Svg width={width} height={height} viewBox={`${vx} ${vy} ${vw} ${vh}`} preserveAspectRatio="xMidYMid slice" style={{ position: 'absolute', inset: 0 }}>
-        <Path d={WORLD_LAND_PATH} fill={colors.cream} stroke={colors.line} strokeWidth={0.25} />
-        {pos && (
-          <>
-            <Circle cx={pt.x} cy={pt.y} r={2.6} fill={colors.accent} opacity={0.18} />
-            <Circle cx={pt.x} cy={pt.y} r={1.2} fill={colors.accent} stroke={colors.bg} strokeWidth={0.45} />
-          </>
-        )}
-      </Svg>
+      <MapBackdrop place={item.place} country={item.country ?? item.region.split(',').pop()?.trim() ?? ''} width={width} height={height} />
       <View style={{ position: 'absolute', top: 16, left: 18 }}>
         <Postmark month={item.month} size={52} />
       </View>

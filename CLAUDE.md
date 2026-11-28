@@ -155,15 +155,15 @@ src/
     people.tsx            People (real; followers & following, owner Nov 2026): search by name or @username with Follow / Follow back /
                           Requested / Following; tabs Followers / Following / Requests (?tab=); remove a follower, unfollow, accept or
                           decline (each asks once); Invite friends (share sheet with your @username)
-    postcard/[id].tsx     Opened from Postcards (id = the Postcard's id) or the friends feed (id = the friend's trip id). A friend's trip as a postcard, titled "<who>'s <place> trip", the same template for everyone (components/
-                          PostcardCard: photo front with the place name in italic (no "Greetings from", owner Nov 2026) and their score as the postage stamp, top right; tap/"Turn over" for the back: the place, region and
-                          month and a photo stamp,
-                          then like a real postcard a line down the middle: their quote and top tip on the left; score, who
-                          with, nights, where they slept (+ score), where they ate on the right). No personal messages and no
-                          To/From lines (owner, Nov 2026). Anything not filled in is left out and the card rearranges: no words →
-                          a big photo on the left (or details full width), no photos → no front: the whole trip (the back) shows
-                          straight away, with no Turn over (owner disliked the olive-orange stand-in), and the back's
-                          content sets the card's height. Then Like / Comment / Save, big photos, "See <who>'s whole trip" and "More about <place>"
+    postcard/[id].tsx     A friend's trip, opened from a postcard in the friends feed (id = the trip's id) or from Postcards (the Postcard's id).
+                          Editorial, following on from the postcard (owner Nov 2026: "it looked too much like a form"): the postcard's front as a
+                          big header (their photo, else the place's, else MapBackdrop: the travel map with a pin) that opens up gently (scale + fade),
+                          the place in serif over it ("Hydra, Greece"; the region never repeats the place; tap → the place), score stamp, month;
+                          then their face (→ profile) and one sentence ("Maya went as a couple · 6 nights · June 2026 · would go back"; no pronouns),
+                          their words big in italic serif (the focus), the top tip as a small sage note in plain text, "Where Maya stayed and ate"
+                          as tappable cards (the stay → its page when we have one, with their score; restaurants → the place), Like/Comment/Save,
+                          more photos when there are several, one main button "See Maya's whole trip", and two small links (More about Hydra →,
+                          Maya's profile →). Anything missing is left out. No "Postcard" labels
     person/[who]/         A sample friend's profile, laid out like You (owner Nov 2026: "everyone's profile the same as mine"; lib/samplePeople.ts):
                           index.tsx: picture/initials, name, @handle · home town, followers & following counts at the top, bio, Follow/Following
                           (local only) + "Follows you", stats tiles, their taste, travel map (open={false}), "<Name>'s boards" and

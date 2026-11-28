@@ -2,6 +2,7 @@ import { myUserId, supabase } from './supabase';
 import { forgetLocalReactions } from './reactions';
 import { forgetStartTaste } from './startTaste';
 import { forgetHotelPrefs } from './hotelPrefs';
+import { forgetLovedHotels } from './lovedHotels';
 import { forgetMatchSettings } from './matchSettings';
 import { forgetViewsSetting } from './views';
 import { setDeparturePreference } from './departurePreference';
@@ -78,6 +79,7 @@ export async function deleteMyAccount(): Promise<void> {
     forgetStartTaste(),
     forgetMatchSettings(),
     forgetHotelPrefs(me),
+    forgetLovedHotels(me),
     forgetViewsSetting(),
     me ? setDeparturePreference(me, null).catch(() => {}) : Promise.resolve(),
   ]);

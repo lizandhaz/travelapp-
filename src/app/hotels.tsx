@@ -4,9 +4,16 @@ import { Pressable, View } from 'react-native';
 
 import { AccentTitle } from '@/components/AccentTitle';
 import { Text } from '@/components/Text';
-import { BackButton, Button, Chip, PageTitle, Screen } from '@/components/ui';
+import { BackButton, Button, Chip, Input, PageTitle, Screen } from '@/components/ui';
 import { colors, fonts, GUTTER, radius } from '@/constants/theme';
+import { SearchIcon } from '@/components/Icons';
+import { PlacePicker } from '@/components/trip/PlacePicker';
 import { getHotelPrefs, saveHotelPrefs } from '@/lib/hotelPrefs';
+import { ALL_PLACES } from '@/lib/knownPlaces';
+import { isLoved, loveHotel, unloveHotel, type LovedHotel } from '@/lib/lovedHotels';
+import { searchHotels, slugForPlaceName, type HotelHit } from '@/lib/placeStays';
+import { useTaste } from '@/lib/taste';
+import type { Place } from '@/lib/trips';
 import { BUDGETS, EMPTY_HOTEL_PREFS, PICK_BRANDS, STYLE_LABEL, type HotelBudget, type HotelPrefs, type HotelStyle } from '@/lib/hotels';
 
 const STYLES = Object.keys(STYLE_LABEL) as HotelStyle[];
@@ -22,6 +29,8 @@ export default function HotelsYouLove() {
   const [prefs, setPrefs] = useState<HotelPrefs | null>(null);
   const [saving, setSaving] = useState(false);
   const mounted = useRef(false);
+  const taste = useTaste();
+  const loved = taste.lovedHotels;
 
   useEffect(() => {
     mounted.current = true;
@@ -46,7 +55,7 @@ export default function HotelsYouLove() {
   }
 
   return (
-    <Screen>
+    <Screen keyboardShouldPersistTaps="handled">
       <View style={{ paddingHorizontal: GUTTER, paddingTop: 12 }}>
         <BackButton />
       </View>
@@ -55,6 +64,8 @@ export default function HotelsYouLove() {
       </PageTitle>
 
       <View style={{ paddingHorizontal: GUTTER, gap: 30, paddingBottom: 40 }}>
+        <HotelSearch loved={loved} />
+
         <View style={{ gap: 12 }}>
           <Text variant="label" accessibilityRole="header">
             Brands you love
@@ -129,5 +140,128 @@ export default function HotelsYouLove() {
         </View>
       </View>
     </Screen>
+  );
+}
+
+/**
+ * "Hotels you love": search every hotel we know (forgiving of partial names, slips and sound-alikes: "ecos" finds
+ * Ikos), tap ♥ to love one, or add one yourself when we don't know it (name and place). Loved hotels are listed
+ * underneath, newest first, and show first on their place page.
+ */
+function HotelSearch({ loved }: { loved: LovedHotel[] }) {
+  const [query, setQuery] = useState('');
+  const [adding, setAdding] = useState(false);
+  const [name, setName] = useState('');
+  const [where, setWhere] = useState<Place | null>(null);
+  const [busy, setBusy] = useState(false);
+  const hits = searchHotels(query, 8);
+
+  async function toggle(h: HotelHit) {
+    setBusy(true);
+    if (isLoved(loved, h.name, h.place)) await unloveHotel(h.name, h.place);
+    else await loveHotel({ name: h.name, place: h.place, country: h.country, slug: h.slug, custom: false });
+    setBusy(false);
+  }
+
+  async function addOwn() {
+    if (!name.trim() || !where) return;
+    setBusy(true);
+    await loveHotel({ name, place: where.name, country: where.country, slug: slugForPlaceName(where.name), custom: true });
+    setBusy(false);
+    setAdding(false);
+    setName('');
+    setWhere(null);
+    setQuery('');
+  }
+
+  return (
+    <View style={{ gap: 12 }}>
+      <Text variant="label" accessibilityRole="header">
+        Hotels you love
+      </Text>
+      <Input
+        value={query}
+        onChangeText={(q) => {
+          setQuery(q);
+          setAdding(false);
+        }}
+        placeholder="Search for a hotel, e.g. Ikos Kissamos"
+        accessibilityLabel="Search for a hotel you love"
+        autoCorrect={false}
+        icon={<SearchIcon color={colors.muted} />}
+      />
+      {query.trim().length >= 2 && (
+        <View style={{ borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card, overflow: 'hidden' }}>
+          {hits.map((h, i) => {
+            const on = isLoved(loved, h.name, h.place);
+            return (
+              <Pressable
+                key={`${h.name}|${h.place}`}
+                onPress={() => toggle(h)}
+                disabled={busy}
+                accessibilityRole="button"
+                accessibilityState={{ selected: on }}
+                accessibilityLabel={`${h.name}, ${h.where}. ${on ? 'Loved. Tap to remove' : 'Tap to love it'}`}
+                style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 11, borderTopWidth: i ? 1 : 0, borderTopColor: colors.sand, backgroundColor: pressed ? colors.sageSoft : 'transparent' })}
+              >
+                <View style={{ flex: 1 }}>
+                  <Text variant="strong" numberOfLines={1}>
+                    {h.name}
+                  </Text>
+                  <Text variant="tiny" numberOfLines={1}>
+                    {[h.type, h.where, h.priceFrom != null ? `from £${h.priceFrom}` : null].filter(Boolean).join(' · ')}
+                  </Text>
+                </View>
+                <Text style={{ fontSize: 22, lineHeight: 26, color: on ? colors.accentDeep : colors.muted }}>{on ? '♥' : '♡'}</Text>
+              </Pressable>
+            );
+          })}
+          <Pressable
+            onPress={() => {
+              setAdding(true);
+              setName(query.trim());
+            }}
+            accessibilityRole="button"
+            style={({ pressed }) => ({ paddingHorizontal: 14, paddingVertical: 12, borderTopWidth: hits.length ? 1 : 0, borderTopColor: colors.sand, backgroundColor: pressed ? colors.sageSoft : 'transparent' })}
+          >
+            <Text variant="link">{hits.length ? 'Not here? Add it yourself' : `Can’t find “${query.trim()}”? Add it yourself`}</Text>
+          </Pressable>
+        </View>
+      )}
+      {adding && (
+        <View style={{ gap: 10, padding: 14, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.sageSoft }}>
+          <Text variant="strong">Add a hotel</Text>
+          <Input value={name} onChangeText={setName} placeholder="Hotel name" accessibilityLabel="Hotel name" autoCorrect={false} />
+          <PlacePicker value={where} onChange={setWhere} places={ALL_PLACES} placeholder="Where is it? e.g. Kissamos, Crete" accessibilityLabel="Where the hotel is" />
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <Button title="Add and love it" kind="accent" size="sm" onPress={addOwn} disabled={busy || !name.trim() || !where} style={{ flex: 1 }} />
+            <Button title="Cancel" kind="outline" size="sm" onPress={() => setAdding(false)} style={{ flex: 1 }} />
+          </View>
+        </View>
+      )}
+      {loved.length > 0 && (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          {loved.map((h) => (
+            <Pressable
+              key={`${h.name}|${h.place}`}
+              onPress={() => unloveHotel(h.name, h.place)}
+              accessibilityRole="button"
+              accessibilityLabel={`${h.name}, ${h.place}. Loved. Tap to remove`}
+              style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: '100%', paddingLeft: 12, paddingRight: 10, paddingVertical: 7, borderRadius: radius.pill, backgroundColor: pressed ? colors.blushSoft : colors.card, borderWidth: 1, borderColor: colors.line })}
+            >
+              <Text style={{ color: colors.accentDeep, fontSize: 13 }}>♥</Text>
+              <Text variant="small" numberOfLines={1} style={{ color: colors.ink, flexShrink: 1 }}>
+                {h.name}
+              </Text>
+              <Text variant="tiny" numberOfLines={1} style={{ flexShrink: 0 }}>
+                {h.place}
+                {h.custom ? ' · added by you' : ''}
+              </Text>
+              <Text style={{ color: colors.muted, fontSize: 14, marginLeft: 2 }}>×</Text>
+            </Pressable>
+          ))}
+        </View>
+      )}
+    </View>
   );
 }

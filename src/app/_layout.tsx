@@ -75,6 +75,7 @@ function Navigator() {
             <Stack.Screen name="add" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom', gestureEnabled: false }} />
             <Stack.Screen name="place/[slug]" />
             <Stack.Screen name="stay/[slug]" />
+            <Stack.Screen name="stays/[slug]" />
             <Stack.Screen name="postcards" />
             <Stack.Screen name="settings" />
             <Stack.Screen name="departure-city" />

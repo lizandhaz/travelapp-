@@ -144,7 +144,7 @@ export function SaidList({ items, slug }: { items: PlaceDetail['said']; slug: st
  * from this place's cheapest stay to its dearest in £10 steps, with a small dot for each stay's price; all the way to
  * the right is any price. Screen readers swipe up/down to change it by £10.
  */
-export function PriceSlider({ prices, value, onChange, shown }: { prices: number[]; value: number | null; onChange: (v: number | null) => void; shown: number }) {
+export function PriceSlider({ prices, value, onChange, shown, total }: { prices: number[]; value: number | null; onChange: (v: number | null) => void; shown: number; /** All the stays, priced or not (defaults to the priced ones). */ total?: number }) {
   const width = useRef(1);
   const lock = useScrollLock();
   const lo = Math.floor(Math.min(...prices) / 10) * 10;
@@ -165,7 +165,7 @@ export function PriceSlider({ prices, value, onChange, shown }: { prices: number
           {label}
         </Text>
         <Text variant="tiny">
-          {shown} of {prices.length} {prices.length === 1 ? 'stay' : 'stays'}
+          {shown} of {total ?? prices.length} {(total ?? prices.length) === 1 ? 'stay' : 'stays'}
         </Text>
       </View>
       <View
@@ -231,7 +231,14 @@ export function StayRow({
   at,
   tune,
 }: {
-  stays: (PlaceDetail['stays'][number] & { /** Its reason counts against it ("Over your usual budget"). */ against?: boolean })[];
+  stays: (PlaceDetail['stays'][number] & {
+    /** Its reason counts against it ("Over your usual budget"). */
+    against?: boolean;
+    /** You marked it as loved. */
+    loved?: boolean;
+    /** Added by you: no page of its own yet. */
+    custom?: boolean;
+  })[];
   at?: SpotPlace;
   /** "Hotels you love": what you told us ("Ikos, Four Seasons · £300 to £600 a night"), or null when nothing yet. */
   tune?: { line: string | null };
@@ -259,17 +266,18 @@ export function StayRow({
           </Text>
         </Pressable>
       )}
-      {new Set(known).size >= 2 && <PriceSlider prices={known} value={maxPrice} onChange={setMaxPrice} shown={shown.length} />}
+      {new Set(known).size >= 2 && <PriceSlider prices={known} value={maxPrice} onChange={setMaxPrice} shown={shown.length} total={stays.length} />}
       {shown.length === 0 ? (
         <Text variant="small" style={{ paddingHorizontal: GUTTER }}>
           No stays that low here. Slide right to see more.
         </Text>
       ) : (
         <Pinboard
-          items={shown.map((s, i) => (
+          items={[
+            ...shown.slice(0, ROW_MAX).map((s, i) => (
             <WithSave key={s.name} at={at} name={s.name} kind="stay">
               <Pressable
-                disabled={!at}
+                disabled={!at || s.custom}
                 onPress={() => at && router.push({ pathname: '/stay/[slug]', params: { slug: at.slug, name: s.name } })}
                 accessibilityRole="link"
                 accessibilityHint="Opens its page with prices and a link to book"
@@ -285,18 +293,42 @@ export function StayRow({
                   score={s.score}
                   scoreTone="olive"
                   featured={s.featured}
+                  loved={s.loved}
                   tall={i % 3 === 0}
-                  footer="Prices & details →"
-                  a11y={[s.name, s.type, s.sub, s.because, s.score != null ? `${formatScore(s.score)} out of 10` : null].filter(Boolean).join(', ')}
+                  footer={s.custom ? null : 'Prices & details →'}
+                  a11y={[s.name, s.loved ? 'You loved this' : null, s.type, s.sub, s.because, s.score != null ? `${formatScore(s.score)} out of 10` : null].filter(Boolean).join(', ')}
                 />
               </Pressable>
             </WithSave>
-          ))}
+            )),
+            ...(at && stays.length > ROW_MAX
+              ? [
+                  <Pressable
+                    key="all"
+                    onPress={() => router.push({ pathname: '/stays/[slug]', params: { slug: at.slug, ...(maxPrice != null ? { max: String(maxPrice) } : {}) } })}
+                    accessibilityRole="link"
+                    accessibilityLabel={`See all ${stays.length} stays`}
+                    style={({ pressed }) => ({ width: 150, minHeight: 230, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, backgroundColor: pressed ? colors.sageSoft : colors.card, alignItems: 'center', justifyContent: 'center', padding: 16, gap: 6 })}
+                  >
+                    <Text style={{ fontFamily: fonts.display, fontSize: 30, lineHeight: 36, color: colors.ink }}>{stays.length}</Text>
+                    <Text variant="small" style={{ textAlign: 'center', color: colors.ink }}>
+                      stays here
+                    </Text>
+                    <Text variant="link" style={{ marginTop: 6 }}>
+                      See all →
+                    </Text>
+                  </Pressable>,
+                ]
+              : []),
+          ]}
         />
       )}
     </View>
   );
 }
+
+/** How many stays the sideways row shows before "See all" (owner, Nov 2026: dozens of hotels for big places). */
+const ROW_MAX = 8;
 
 /**
  * Hotels and restaurants on a place page (owner, Nov 2026): no photos until friends add their own, just
@@ -322,6 +354,7 @@ function SpotCard({
   footer,
   a11y,
   quietLast = false,
+  loved = false,
 }: {
   tone: string;
   icon: React.ReactNode;
@@ -336,6 +369,8 @@ function SpotCard({
   a11y: string;
   /** The second line counts against it, so it's grey, not olive. */
   quietLast?: boolean;
+  /** You marked it as loved: "♥ You loved this" instead of "We think you'd like it". */
+  loved?: boolean;
 }) {
   return (
     <View accessible accessibilityLabel={a11y} style={{ width: tall ? 200 : 180, minHeight: 230, borderRadius: radius.lg, backgroundColor: tone, padding: 14, paddingTop: 16, borderWidth: featured ? 2 : 0, borderColor: colors.olive }}>
@@ -347,7 +382,13 @@ function SpotCard({
           </Text>
         )}
       </View>
-      {featured && (
+      {loved ? (
+        <View style={{ alignSelf: 'flex-start', marginTop: 10, backgroundColor: colors.card, borderRadius: radius.pill, paddingHorizontal: 9, paddingVertical: 3 }}>
+          <Text variant="tiny" numberOfLines={1} style={{ color: colors.accentDeep, fontFamily: fonts.sansSemiBold }}>
+            ♥ You loved this
+          </Text>
+        </View>
+      ) : featured && (
         // Its own line near the top, so it never wraps beside the score stamp (owner, Nov 2026).
         <View style={{ alignSelf: 'flex-start', marginTop: 10, backgroundColor: colors.card, borderRadius: radius.pill, paddingHorizontal: 9, paddingVertical: 3 }}>
           <Text variant="tiny" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ color: colors.olive, fontFamily: fonts.sansSemiBold }}>
@@ -355,7 +396,7 @@ function SpotCard({
           </Text>
         </View>
       )}
-      <Text numberOfLines={2} style={{ fontFamily: fonts.display, fontSize: 19, lineHeight: 23, color: colors.ink, marginTop: featured ? 8 : 14 }}>
+      <Text numberOfLines={2} style={{ fontFamily: fonts.display, fontSize: 19, lineHeight: 23, color: colors.ink, marginTop: featured || loved ? 8 : 14 }}>
         {name}
       </Text>
       {lines.filter(Boolean).map((l, k) => (

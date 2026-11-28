@@ -2,7 +2,9 @@ import { plain } from './knownPlaces';
 import { stayKind } from './placeFeatures';
 import { placeDetails } from './placeDetails';
 import { getPlace } from './sample';
+import { STAY_CATALOG } from './stayCatalog';
 import { STAY_GUIDE } from './stayGuide';
+import { stayMatchRank } from './stayQuery';
 import type { StayKind } from './trips';
 
 /**
@@ -46,6 +48,16 @@ function knownStays(): KnownStay[] {
       all.push({ name, type: kind?.type ?? 'Hotel', label: kind?.label, place: area, region: country, near });
     }
   }
+  // The hand-picked catalogue (lib/stayCatalog.ts): its town and place count as "near".
+  for (const [slug, rows] of Object.entries(STAY_CATALOG)) {
+    const place = getPlace(slug);
+    for (const [name, type, , area] of rows) {
+      const key = plain(name);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      all.push({ name, type: stayKind(type) as StayKind, place: place?.name ?? '', region: place?.region ?? '', near: [plain(place?.name ?? ''), ...area.split(/,\s*/).map(plain)] });
+    }
+  }
   for (const [slug, d] of Object.entries(placeDetails)) {
     const place = getPlace(slug);
     for (const s of d.stays) {
@@ -84,7 +96,9 @@ export function searchStays(query: string, tripPlace?: string | null, limit = 6,
     if (!inPlace && q.length < 2) return null;
     const n = plain(s.name);
     const words = n.split(' ');
-    const match = n.startsWith(q) ? 0 : words.some((w) => w.startsWith(q)) ? 1 : n.includes(q) ? 2 : 9;
+    let match = n.startsWith(q) ? 0 : words.some((w) => w.startsWith(q)) ? 1 : n.includes(q) ? 2 : 9;
+    // Spelling slips and sound-alikes ("ecos" → Ikos), from 3 letters (lib/stayQuery.ts).
+    if (match === 9 && q.length >= 3 && stayMatchRank(query, { name: s.name, where: '' }) != null) match = 3;
     return match === 9 ? null : (inPlace ? 0 : 10) + match;
   };
   return stays

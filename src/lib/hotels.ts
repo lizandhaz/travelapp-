@@ -145,14 +145,22 @@ function tierFromPrice(p: number): number {
   return p < 110 ? 1 : p < 190 ? 2 : p < 330 ? 3 : p < 800 ? 4 : 5;
 }
 
-export type HotelInput = { name: string; type?: string; priceFrom?: number | null; city?: boolean };
+export type HotelInput = {
+  name: string;
+  type?: string;
+  priceFrom?: number | null;
+  city?: boolean;
+  /** Styles and class when we already know them (the catalogue in lib/stayCatalog.ts). */
+  styles?: HotelStyle[];
+  tier?: number | null;
+};
 export type HotelInfo = { brand: Brand | null; tier: number | null; styles: HotelStyle[] };
 
 /** What we can tell about one hotel: its brand, class and styles. */
-export function hotelInfo({ name, type = 'Hotel', priceFrom = null, city = false }: HotelInput): HotelInfo {
+export function hotelInfo({ name, type = 'Hotel', priceFrom = null, city = false, styles: givenStyles, tier: givenTier }: HotelInput): HotelInfo {
   const k = hotelKey(name);
   const brand = brandOf(name);
-  const known = KNOWN[k];
+  const known = givenStyles?.length ? { tier: givenTier ?? KNOWN[k]?.tier ?? (priceFrom != null ? tierFromPrice(priceFrom) : 3), styles: givenStyles } : KNOWN[k];
   const home = /airbnb|apartment/i.test(type);
   const styles = new Set<HotelStyle>(brand?.styles ?? known?.styles ?? []);
   if (!brand && !known) {
@@ -188,7 +196,10 @@ export type HotelPrefs = { brands: string[]; styles: HotelStyle[]; budget: Hotel
 export const EMPTY_HOTEL_PREFS: HotelPrefs = { brands: [], styles: [], budget: null };
 
 /** A hotel you've rated (weight −1 to +1 from your score) or saved (weight about 0.6). */
-export type HotelEvent = HotelInput & { weight: number };
+export type HotelEvent = HotelInput & { weight: number; /** A hotel you marked as loved ("Hotels you love"). */ loved?: boolean };
+
+/** A hotel you loved (marked, or rated 9+), for "Like Ikos Kissamos, which you love". */
+export type LovedHotel = { name: string; tier: number | null; styles: HotelStyle[]; priceFrom: number | null };
 
 export type HotelTaste = {
   /** How much you like each brand (by id): about +1.5 when you say you love it. */
@@ -197,6 +208,8 @@ export type HotelTaste = {
   lovedStay: Record<string, string>;
   /** Brands you picked yourself. */
   toldBrands: string[];
+  /** Hotels you loved (marked, or rated highly). */
+  lovedHotels: LovedHotel[];
   /** The class you go for (1–5), or null. */
   tier: number | null;
   styles: Partial<Record<HotelStyle, number>>;
@@ -208,7 +221,7 @@ export type HotelTaste = {
   evidence: number;
 };
 
-export const EMPTY_HOTEL_TASTE: HotelTaste = { brands: {}, lovedStay: {}, toldBrands: [], tier: null, styles: {}, band: null, told: false, evidence: 0 };
+export const EMPTY_HOTEL_TASTE: HotelTaste = { brands: {}, lovedStay: {}, toldBrands: [], lovedHotels: [], tier: null, styles: {}, band: null, told: false, evidence: 0 };
 
 export function buildHotelTaste(events: HotelEvent[], prefs: HotelPrefs | null = null): HotelTaste {
   const brands: Record<string, number> = {};
@@ -220,10 +233,14 @@ export function buildHotelTaste(events: HotelEvent[], prefs: HotelPrefs | null =
   let priceW = 0;
   let evidence = 0;
   const loved = new Map<string, number>();
+  const lovedHotels: LovedHotel[] = [];
 
   for (const e of events) {
     const info = hotelInfo(e);
     evidence += Math.abs(e.weight);
+    if ((e.loved || e.weight >= 0.8) && !lovedHotels.some((h) => hotelKey(h.name) === hotelKey(e.name))) {
+      lovedHotels.push({ name: e.name, tier: info.tier, styles: info.styles, priceFrom: e.priceFrom ?? null });
+    }
     if (info.brand) {
       brands[info.brand.id] = (brands[info.brand.id] ?? 0) + e.weight;
       if (e.weight > (loved.get(info.brand.id) ?? 0.3)) {
@@ -266,6 +283,7 @@ export function buildHotelTaste(events: HotelEvent[], prefs: HotelPrefs | null =
     brands,
     lovedStay,
     toldBrands,
+    lovedHotels,
     tier: tierW > 0 ? tierSum / tierW : null,
     styles,
     band,
@@ -307,6 +325,13 @@ export function hotelFit(t: HotelTaste, h: HotelInput): HotelVerdict {
   const parts: [number, number][] = [];
   const reasons: [number, string, boolean][] = [];
 
+  // 0. A hotel you loved yourself.
+  const k = hotelKey(h.name);
+  if ((t.lovedHotels ?? []).some((x) => hotelKey(x.name) === k)) {
+    parts.push([1.5, 0.98]);
+    reasons.push([6, 'You loved this', false]);
+  }
+
   // 1. Its brand: one you love (or didn't enjoy).
   const own = info.brand ? t.brands[info.brand.id] : undefined;
   if (info.brand && own != null) {
@@ -331,10 +356,26 @@ export function hotelFit(t: HotelTaste, h: HotelInput): HotelVerdict {
         like = b;
       }
     }
-    if (like && best > 0.2) {
+    // …or like a particular hotel you loved: the same class, much the same style and a similar price.
+    let bestHotel = 0;
+    let likeHotel: LovedHotel | null = null;
+    for (const x of t.lovedHotels ?? []) {
+      if (hotelKey(x.name) === k || info.tier == null || x.tier == null) continue;
+      const d = Math.abs(x.tier - info.tier);
+      const price = x.priceFrom && h.priceFrom ? (Math.max(x.priceFrom, h.priceFrom) / Math.min(x.priceFrom, h.priceFrom) <= 1.7 ? 1 : 0.4) : 0.7;
+      const sim = (d === 0 ? 1 : d === 1 ? 0.5 : 0) * styleOverlap(info.styles, x.styles) * price;
+      if (sim > bestHotel) {
+        bestHotel = sim;
+        likeHotel = x;
+      }
+    }
+    if (likeHotel && bestHotel >= 0.4 && bestHotel >= best) {
+      parts.push([0.8, 0.5 + 0.45 * bestHotel]);
+      reasons.push([3.5, `Like ${likeHotel.name}, which you love`, false]);
+    } else if (like && best > 0.2) {
       parts.push([0.7, 0.5 + 0.45 * best]);
       if (best >= 0.4) reasons.push([3, `Like ${like.name}, which you love`, false]);
-    } else if (Object.values(t.brands).some((v) => v > 0.3)) {
+    } else if (Object.values(t.brands).some((v) => v > 0.3) || (t.lovedHotels ?? []).length) {
       // Not a brand you love, nor like one: fine, but those come first.
       parts.push([0.6, 0.6]);
     }

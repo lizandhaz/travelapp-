@@ -3,6 +3,8 @@ import { countryOf } from './knownPlaces';
 import { placeKey, type FriendRating, type PlaceFeatures, type Tags } from './match';
 import { placeDetails } from './placeDetails';
 import { friendsFeed, getPlace, places as samplePlaces } from './sample';
+import type { HotelStyle } from './hotels';
+import { staysFor } from './placeStays';
 import type { Place } from './trips';
 
 /**
@@ -273,12 +275,15 @@ export function parseStaySub(sub: string | null): { priceFrom: number | null; fr
  * A stay in the sample places' details by name ("Ikos Dassia"), with its place and price a night, for hotels you
  * rated or saved. Looks in `slug` first when given. Case and accents don't matter.
  */
-export function findSampleStay(name: string, slug?: string | null): { slug: string; type: string; priceFrom: number | null; city: boolean } | null {
+export function findSampleStay(
+  name: string,
+  slug?: string | null,
+): { slug: string; type: string; priceFrom: number | null; city: boolean; styles?: HotelStyle[]; tier?: number | null } | null {
   const k = norm(name);
   const order = slug && placeDetails[slug] ? [slug, ...Object.keys(placeDetails).filter((s) => s !== slug)] : Object.keys(placeDetails);
   for (const s of order) {
-    const stay = placeDetails[s].stays.find((x) => norm(x.name) === k);
-    if (stay) return { slug: s, type: stay.type, priceFrom: parseStaySub(stay.sub).priceFrom, city: isCitySlug(s) };
+    const stay = staysFor(s).find((x) => norm(x.name) === k);
+    if (stay) return { slug: s, type: stay.type, priceFrom: parseStaySub(stay.sub).priceFrom, city: isCitySlug(s), styles: stay.styles, tier: stay.tier };
   }
   return null;
 }

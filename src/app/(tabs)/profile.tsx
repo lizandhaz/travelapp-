@@ -8,7 +8,7 @@ import { CountriesSheet } from '@/components/CountriesSheet';
 import { Avatar } from '@/components/Avatar';
 import { PlusIcon, SlidersIcon } from '@/components/Icons';
 import { Text } from '@/components/Text';
-import { ProfileStats, ProfileTop, TasteTags, TripsSection, profilePostcardWidth } from '@/components/profile';
+import { LovedHotelsRow, ProfileStats, ProfileTop, TasteTags, TripsSection, profilePostcardWidth } from '@/components/profile';
 import { TravelMapCard } from '@/components/TravelMap';
 import { TripCard } from '@/components/trip/TripCard';
 import { Button, Card, IconCircle, Screen, SectionHeader } from '@/components/ui';
@@ -98,6 +98,7 @@ export default function You() {
       <ProfileStats trips={list.length} countries={countries.length} onCountries={() => setShowCountries(true)} />
       <CountriesSheet visible={showCountries} onClose={() => setShowCountries(false)} countries={countries} trips={list} />
       <TasteTags label="Your taste" tastes={taste.tastes} />
+      <LovedHotelsRow hotels={taste.lovedHotels} />
 
       {trips && <TravelMapCard been={been} wish={wish} countries={countries.length} />}
 

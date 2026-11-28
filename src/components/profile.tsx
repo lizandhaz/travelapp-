@@ -129,6 +129,40 @@ export function TasteTags({ label, tastes }: { label: string; tastes: string[] }
   );
 }
 
+/**
+ * "Hotels you love" on You (owner, Nov 2026): ♥ pills for the hotels you've loved (each opens its page when we have
+ * one, else its place), then "Edit" to the Hotels you love page. Hidden until you've loved one.
+ */
+export function LovedHotelsRow({ hotels }: { hotels: { name: string; place: string; slug: string | null; custom: boolean }[] }) {
+  if (!hotels.length) return null;
+  return (
+    <View style={{ paddingHorizontal: GUTTER, marginTop: 10, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+      <Text variant="label">Hotels you love</Text>
+      {hotels.slice(0, 6).map((h) => (
+        <Pressable
+          key={`${h.name}|${h.place}`}
+          disabled={!h.slug}
+          onPress={() => h.slug && (h.custom ? router.push(`/place/${h.slug}`) : router.push({ pathname: '/stay/[slug]', params: { slug: h.slug, name: h.name } }))}
+          accessibilityRole="link"
+          accessibilityLabel={`${h.name}, ${h.place}`}
+          hitSlop={4}
+          style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 5, maxWidth: '100%', borderWidth: 1, borderColor: pressed ? colors.sage : colors.line, backgroundColor: pressed ? colors.sageSoft : colors.card, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4 })}
+        >
+          <Text style={{ color: colors.accentDeep, fontSize: 12 }}>♥</Text>
+          <Text variant="small" numberOfLines={1} style={{ color: colors.ink, flexShrink: 1 }}>
+            {h.name}
+          </Text>
+        </Pressable>
+      ))}
+      <Pressable onPress={() => router.push('/hotels')} accessibilityRole="link" accessibilityLabel="Edit hotels you love" hitSlop={6}>
+        <Text variant="link" style={{ fontSize: 13 }}>
+          {hotels.length > 6 ? `+${hotels.length - 6} · Edit` : 'Edit'}
+        </Text>
+      </Pressable>
+    </View>
+  );
+}
+
 type Order = 'newest' | 'oldest' | 'top';
 
 /**

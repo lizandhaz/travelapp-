@@ -118,10 +118,18 @@ src/
     (tabs)/saved.tsx      Saved ("Your boards"; lists are called **boards** in the UI, owner Nov 2026, though the code and database still
                           say boards/lists): your Want to go board and your own boards ("Made by you", + New board), and
                           Friends' trips you've saved (SavedTripCard grid)
-    (tabs)/profile.tsx    You (built from components/profile.tsx): profile picture (tap to change), name, followers / following / requests counts
-                          at the top (tap → people.tsx), Find friends / Add a trip buttons, stats (Countries and % "Of the world" open CountriesSheet, owner Nov 2026), Your taste (outline tags with ›, each opens taste/[tag]), travel map card (tap → map), "Your boards" (owner Nov 2026, was "Your collections": your boards + saved friends' trips, each opens; See all
-                          → Saved), your trips as postcards (the feed's TripPostcard, a sideways row; owner Nov 2026):
-                          Newest (default) / Oldest / Top rated, and a year filter
+    (tabs)/profile.tsx    You (built from components/profile.tsx; **every profile reads person → stats → taste → map → boards → trips**, owner Nov 2026):
+                          profile picture (tap to change), name, followers / following counts (tap → people.tsx), Find friends / Add a trip buttons;
+                          stats as one light line with thin dividers, no coloured boxes (Countries and % "Of the world" open CountriesSheet); "Your
+                          taste" label then same-height pills on one line that slides sideways (each opens taste/[tag]); travel map card (tap → map);
+                          "Your boards" (your boards + saved friends' trips; See all → Saved); then **your trips as a grid of photo postcards you
+                          scroll down through** (owner Nov 2026: no sideways row, "curated, not like a spreadsheet"; TripsSection + lib/tripGrid.ts):
+                          the first trip big across the page, the rest in two staggered columns (tall beside short, swapped each block; an odd one
+                          out becomes a wide postcard, never half a row). Each tile is the postcard's front (FeedPostcards PostcardFront, `compact`
+                          in columns): the trip's photo, else the place's, else the travel map; place, country, score stamp, month. Tap → the trip.
+                          One slim line of controls: "Newest ▾" beside the heading (a small menu: Newest / Oldest / Top rated) and one row of year
+                          chips when there's more than one year; by date with every year showing, small italic year headings. A dozen trips are drawn
+                          at first, more as you scroll (useTripsWindow; the page's <Screen onScroll>)
     list/[id].tsx         One board, in one of two layouts (owner Nov 2026; `boards.layout`, lib/boardShape.ts):
                           **destination** ("Crete 2027"): the place is the theme, not an item (its photo as the default cover, "CRETE, GREECE"
                           label, counts "1 hotel · 2 restaurants"), spots under ● Where to stay / ● Where to eat / ● Things to do (cards of rows,
@@ -155,15 +163,15 @@ src/
     people.tsx            People (real; followers & following, owner Nov 2026): search by name or @username with Follow / Follow back /
                           Requested / Following; tabs Followers / Following / Requests (?tab=); remove a follower, unfollow, accept or
                           decline (each asks once); Invite friends (share sheet with your @username)
-    postcard/[id].tsx     A friend's trip from the feed ("Their trip →", trip id) or Postcards (the Postcard's id). **There's no separate trip page**
-                          (owner Nov 2026: the travel-story page was "too much going on"): it redirects (components/TripRedirect) to the friend's
-                          profile with ?trip=<id>, where the trip shows at the top as the flip postcard (FeaturedTrip)
-    friend-trip/[id].tsx  The same redirect, from Saved, place pages' "See <who>'s trip →" and older links (sample id "maya-hydra" or a real trip's id)
+    postcard/[id].tsx     A friend's trip from the feed ("Their trip →", trip id) or Postcards (the Postcard's id): the small trip page
+                          (components/FriendTripPage: just the flip postcard, who + Like/Comment/Save, then quiet lines only when said: Stayed at /
+                          Ate at / Top tip, "More about <place> →", Report for real trips). The long travel-story page was removed (owner Nov 2026:
+                          "too much going on"); a big postcard at the top of the profile was tried for a day and removed too
+    friend-trip/[id].tsx  The same page, from a profile's grid of trips, Saved and place pages' "See <who>'s trip →" (sample id "maya-hydra" or a real trip's id)
     person/[who]/         A sample friend's profile, laid out like You (owner Nov 2026: "everyone's profile the same as mine"; lib/samplePeople.ts):
                           index.tsx: picture/initials, name, @handle · home town, followers & following counts at the top, bio, Follow/Following
                           (local only) + "Follows you", stats tiles, their taste, travel map (open={false}), "<Name>'s boards" and
-                          "<Name>'s trips" (photo stamps, Newest/Oldest/Top rated + years). ?trip=<id> shows that trip under Follow as the flip
-                          postcard (profile.tsx FeaturedTrip; Like/Comment/Save under it); tapping a trip in the row swaps it in and scrolls up. follows.tsx: Followers/Following lists (?tab=).
+                          "<Name>'s trips" (the same grid of photo postcards as You; each opens friend-trip/[id]). follows.tsx: Followers/Following lists (?tab=).
                           board.tsx?i=: one board's places. Linked from friends' avatars on feed cards, place pages' "What friends said"
                           (FriendName) and the feed postcard's avatar. Place pages also show "See <who>'s trip →"
                           (FriendTripLink) under each friend's quote
@@ -182,8 +190,8 @@ src/
     privacy.tsx           The privacy policy (plain-English draft; readable signed in or out)
     user/[id].tsx         A real person's profile (owner, Nov 2026), laid out like You: picture, name, @handle · Public/Private profile, follower
                           counts, Follow / Follow back / Requested / Following, ••• Report or block; then only what they share with you
-                          (profile_card: stats + travel map, boards, trips); "This profile is private" when nothing. ?trip=<id> shows that trip at the
-                          top like person/[who] (+ a small "Report this trip"). Opened from People (tap a person) and a real friend's trip
+                          (profile_card: stats + travel map, boards, trips as the grid → friend-trip/[id]); "This profile is private" when nothing.
+                          Opened from People (tap a person) and a real friend's trip (the face on its page)
     setup.tsx             First-time setup (Step I, owner Nov 2026): 3 tap-only steps (holidays you love, who you go with, tap places once for Been
                           / twice for Want to go), "Skip for now". Home opens it once for anyone with nothing to go on (lib/startTaste.ts, kept on
                           the phone; retake from Settings → Your taste). Answers feed taste.tsx: an `interest` signal for the types, and "been"
@@ -210,8 +218,9 @@ src/
   components/
     ui.tsx                Screen (+ `useScrollLock()`: sliders call it while dragging so the page holds still, owner Nov 2026), PageTitle, SectionHeader, IconCircle, BackButton, Button (dark/accent/outline, optional icon),
                           Input (optional icon), Field, Chip, Segmented, Card (tone: white/blush/sage/sky), Notice, ErrorNotice
-    profile.tsx           Shared by You and friends' profiles: ProfileTop (picture, name, line, followers/following(/requests) counts at the
-                          top), ProfileStats, TasteTags, TripsSection (order chips + year filter + a sideways row of postcards), FriendTripPostcard, profilePostcardWidth, worldShare
+    profile.tsx           Shared by You and friends' profiles: ProfileTop (picture, name, line, followers/following counts at the top), ProfileStats
+                          (one line, thin dividers), TasteTags / LovedHotelsRow (label + one line of pills), TripsSection (sort menu + year chips +
+                          the grid), useTripsWindow, TripTile / FriendTripTile, friendTripItem, worldShare
     Text.tsx              All text goes through <Text variant="…"> (fonts + colours). A bigger fontSize without a
                           lineHeight gets lineHeight ≈ 1.28× automatically, so big numbers aren't clipped on iPhone
     AccentTitle.tsx       Heading with one italic word and a terracotta swash ("Where did *you* go?")
@@ -247,7 +256,7 @@ src/
                           bestSummary(), monthLine(); tests/bestTime.test.mjs
     AreaMap.tsx           The real map of a place (Apple Maps, mutedStandard; numbered pins (overlay buttons) with name labels always shown, starting fitted to all pins; `preview` = still, tap to
                           open). AreaMap.web.tsx shows the drawn map instead, as react-native-maps doesn't run on the web
-    TripRedirect.tsx      tripProfileHref() + the redirect postcard/[id] and friend-trip/[id] use (a friend's trip opens on their profile)
+    FriendTripPage.tsx    The small page a friend's trip opens on (see postcard/[id])
     TripActions.tsx       Like (heart + count), Comment (sheet: comments, then the box to write in along the bottom (owner's preference, Nov 2026),
                           lifted above the keyboard by useKeyboardOverlap (measures the sheet against the keyboard's top; KeyboardAvoidingView
                           doesn't work in an iOS page sheet)) and Save (a sheet: "Save <place>"
@@ -291,7 +300,7 @@ src/
                           and slide back), then "+ Add exact dates (optional)": a Monday-first calendar, tap the day you arrived then the day
                           you left (› into the next month; no days after today), "10–17 Aug 2026 · 7 nights", Remove
     trip/ScorePicker.tsx  "Slide to rate out of 10": 1.0–10.0 in 0.1 steps; accessibilityRole "adjustable"
-    trip/TripCard.tsx     One of your trips on You as a TripPostcard (cover photo or the place's photo, month, place, score, note, stay)
+    trip/TripCard.tsx     One of your trips in You's grid (TripTile: cover photo, else the place's photo, else the travel map; month, place, score)
   constants/theme.ts      Colours, fonts, radius, GUTTER (the only place for raw hex values)
   constants/brand.json    The app name ("COVA"); brand.ts exports APP_NAME. Sample text writes {app} for it (postcards.ts fills it in)
   lib/
@@ -319,6 +328,8 @@ src/
     placeStays.ts         staysFor(slug): the page's stays + the catalogue + its stay-guide area's stays ("Price to check"); findPlaceStay,
                           searchHotels (every stay we know), slugForPlaceName ("Kissamos" → crete)
     stayQuery.ts          Forgiving hotel matching (pure; tests/stayQuery.test.mjs): partial words, one or two slips, sound-alikes, place words
+    tripGrid.ts           How a profile's trips are laid out (pure; tests/tripGrid.test.mjs): gridBlocks (big first, staggered fours, pairs, wide
+                          odd one out), byYear
     boardShape.ts         Board layouts (pure; tests/boardShape.test.mjs): destinationGroups (each place + its spots), boardDestination,
                           boardCounts ("1 hotel · 2 restaurants" / "3 destinations · 8 spots"), SPOT_SECTIONS, canBeDestination, isSamePlace
     boardSpots.ts         spotOptions(slug, query): a place's hotels, restaurants and things to do for "Add to Crete"
@@ -499,7 +510,7 @@ From the owner's palette (Nov 2026; toned down slightly later that month: accent
 | `gold` | `#b9975b` | Hidden-gem pins on place maps |
 | `onDark` | `#faf7f0` | Text on photos and dark buttons |
 
-Trips without photos use soft blush (`blushSoft`) with dark text (saved-trip tiles, a friend's trip page; feed posts are a cream mini postcard); never the olive-to-terracotta gradient (owner disliked it). **Use plenty of colour** (owner, Nov 2026: "not enough colour"): selected chips, segmented switches, filled buttons and the tab bar's + and active tab are olive (`action`; owner moved them off terracotta, Nov 2026), and terracotta stays for small accents (swash, star, links, hearts, the Postcards count); friends' feed cards are white with the stay on a sage strip; Trending rank badges (`PhotoBadge accent`) are olive and the line under trend cards terracotta; You's stats are three tiles (Trips cream, Countries sage, world sky) (Trips, Countries, % "Of the world" = countries / 195; no average score, owner Nov 2026); avatars without a photo use olive/terracotta/sky; place score card cream (not pink, owner Nov 2026), place facts sky/blush; Saved's Want to go card cream. The owner tried and didn't want fully tinted feed cards or a band behind Explore's Trending (too much), nor all-plain (too little): keep this middle ground. Collection tiles show no count.
+Trips without photos use soft blush (`blushSoft`) with dark text (saved-trip tiles, a friend's trip page; feed posts are a cream mini postcard); never the olive-to-terracotta gradient (owner disliked it). **Use plenty of colour** (owner, Nov 2026: "not enough colour"): selected chips, segmented switches, filled buttons and the tab bar's + and active tab are olive (`action`; owner moved them off terracotta, Nov 2026), and terracotta stays for small accents (swash, star, links, hearts, the Postcards count); friends' feed cards are white with the stay on a sage strip; Trending rank badges (`PhotoBadge accent`) are olive and the line under trend cards terracotta; You's stats are one light line with thin dividers, no boxes (owner Nov 2026: the three coloured tiles looked generic): Trips, Countries, % "Of the world" = countries / 195; no average score; avatars without a photo use olive/terracotta/sky; place score card cream (not pink, owner Nov 2026), place facts sky/blush; Saved's Want to go card cream. The owner tried and didn't want fully tinted feed cards or a band behind Explore's Trending (too much), nor all-plain (too little): keep this middle ground. Collection tiles show no count.
 
 **Example content is labelled** (owner, Nov 2026): sample friends' feed posts and their hotel stays carry an EXAMPLE tag (`ExampleTag` in ui.tsx), sample profiles say "Example profile", place pages say "Example page: friends, scores and prices are made up while COVA is in testing". Home with no friends shows a "Your friends' trips show here" card (Find friends) above "Meanwhile, some example trips". Until we know your taste, place pages say "Traveller score · Popular with travellers" and Home says "Popular picks" instead of "Top picks for you".
 

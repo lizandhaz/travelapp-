@@ -1,12 +1,12 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useMemo, useRef, useState, type ComponentRef } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { useMemo, useState } from 'react';
+import { Pressable, View } from 'react-native';
 
 import { AccentTitle } from '@/components/AccentTitle';
 import { Avatar } from '@/components/Avatar';
 import { Row } from '@/components/cards';
 import { PhotoTile } from '@/components/Photo';
-import { FeaturedTrip, FriendTripPostcard, ProfileStats, ProfileTop, TasteTags, TripsSection, profilePostcardWidth } from '@/components/profile';
+import { FriendTripTile, ProfileStats, ProfileTop, TasteTags, TripsSection, useTripsWindow } from '@/components/profile';
 import { Text } from '@/components/Text';
 import { TravelMapCard } from '@/components/TravelMap';
 import { BackButton, Button, Screen, SectionHeader } from '@/components/ui';
@@ -23,12 +23,12 @@ import NotFound from '../../+not-found';
  * at the top, Follow, stats, their taste, travel map, their boards and their trips.
  */
 export default function PersonScreen() {
-  const { who, trip } = useLocalSearchParams<{ who: string; trip?: string }>();
+  const { who } = useLocalSearchParams<{ who: string }>();
   const person = getPerson(who);
-  const page = useRef<ComponentRef<typeof ScrollView>>(null);
   const [following, setFollowing] = useState(true);
   const trips = useMemo(() => (person ? tripsOf(person) : []), [person]);
   const boards = useMemo(() => (person ? boardsOf(person) : []), [person]);
+  const more = useTripsWindow(trips.length);
   if (!person) return <NotFound />;
 
   const stats = statsOf(person);
@@ -38,16 +38,10 @@ export default function PersonScreen() {
   };
   const been = trips.map((t) => placeOf(t.slug)).filter((p): p is MapPlace => !!p);
   const wish = (boards[0]?.slugs ?? []).map(placeOf).filter((p): p is MapPlace => !!p);
-  const cardWidth = profilePostcardWidth();
-  // Tapping one of their trips shows it at the top as the postcard you can turn over (no separate trip page).
-  const openTrip = (t: FriendTrip) => {
-    router.setParams({ trip: t.id });
-    page.current?.scrollTo({ y: 0, animated: true });
-  };
   const follows = (tab: 'followers' | 'following') => () => router.push({ pathname: '/person/[who]/follows', params: { who: person.id, tab } });
 
   return (
-    <Screen ref={page}>
+    <Screen onScroll={more.onScroll} scrollEventThrottle={64}>
       <View style={{ paddingHorizontal: GUTTER, paddingTop: 14 }}>
         <BackButton />
       </View>
@@ -83,8 +77,6 @@ export default function PersonScreen() {
           </View>
         )}
       </View>
-
-      {!!trip && <FeaturedTrip id={trip} />}
 
       <ProfileStats trips={stats.trips} countries={stats.countries} />
       <TasteTags label={`${person.name}’s taste`} tastes={tasteOf(person)} />
@@ -123,7 +115,8 @@ export default function PersonScreen() {
         trips={trips}
         when={tripWhen}
         score={tripScore}
-        render={(t) => <FriendTripPostcard key={t.id} trip={t} width={cardWidth} onOpen={openTrip} />}
+        count={more.count}
+        render={(t, box) => <FriendTripTile key={t.id} trip={t} box={box} />}
         empty={<Text variant="bodySoft">{person.name} hasn’t added a trip yet.</Text>}
       />
 

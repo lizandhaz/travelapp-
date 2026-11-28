@@ -1,7 +1,6 @@
 import { router } from 'expo-router';
 
-import { TripPostcard } from '@/components/cards';
-import { quoted } from '@/components/profile';
+import { TripTile, quoted, type TripBox } from '@/components/profile';
 import { countryOf } from '@/lib/knownPlaces';
 import { monthYear } from '@/lib/months';
 import { photoForPlaceName } from '@/lib/sample';
@@ -10,22 +9,24 @@ import type { Trip } from '@/lib/trips';
 import { useTripPhoto } from '@/lib/useTripPhoto';
 
 /**
- * One of your trips on You, as the same postcard as the Friends feed (owner, Nov 2026): your cover photo (or the
- * place's own photo when you didn't add one), month, place and score, then your note and where you stayed. Tap to open it.
+ * One of your trips in You's grid (owner, Nov 2026): the front of its postcard at the size the grid gives it. Your
+ * cover photo, else the place's own photo, else the travel map; the place, country, month and score. Tap to open it.
  */
-export function TripCard({ trip, width }: { trip: Trip; width: number }) {
+export function TripCard({ trip, box }: { trip: Trip; box: TripBox }) {
   const main = trip.stops[0];
   const cover = trip.photoPaths[0] ?? null;
   const photoUrl = useTripPhoto(cover);
   const month = monthYear(trip.month);
+  const country = main ? countryOf(main) : '';
   return (
-    <TripPostcard
+    <TripTile
       item={{
         id: trip.id,
         who: 'You',
         face: null,
         place: main?.name ?? '',
-        region: main ? countryOf(main) : '',
+        region: country,
+        country,
         month: month.toUpperCase(),
         photo: cover ? null : main ? photoForPlaceName(main.name, trip.id) : null,
         photoUri: photoUrl ?? null,
@@ -36,9 +37,7 @@ export function TripCard({ trip, width }: { trip: Trip; width: number }) {
         stayScore: trip.stay?.score ?? null,
         slug: '',
       }}
-      width={width}
-      who={false}
-      more="Your trip →"
+      box={box}
       onPress={() => router.push(`/trip/${trip.id}`)}
       accessibilityLabel={`${main?.name}, ${month}, ${formatScore(trip.score)} out of 10. Open the trip`}
     />

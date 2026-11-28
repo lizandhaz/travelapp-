@@ -7,7 +7,8 @@
 // Polite use of the free Overpass service: one request at a time, a pause between them, retries with back-off.
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const ENDPOINT = process.env.OVERPASS_URL || 'https://overpass-api.de/api/interpreter';
+// The main free Overpass service, then a public mirror when it's busy (both free to use for occasional queries like this).
+const ENDPOINTS = process.env.OVERPASS_URL ? [process.env.OVERPASS_URL] : ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
 const PER_PLACE = 120;
 const PAUSE_MS = 4000;
 
@@ -21,27 +22,38 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const latin = (s) => /[A-Za-z]/.test(s) && !/[Ͱ-ϿЀ-ӿ֐-ۿ぀-ヿ一-鿿]/.test(s);
 const tidy = (s) => s.replace(/[|;\n\r]+/g, ' ').replace(/\s+/g, ' ').trim();
 
+// Returns null after five failed tries, so one busy moment skips a place instead of losing every place before it.
 async function query(q) {
   for (let attempt = 1; attempt <= 5; attempt++) {
-    const res = await fetch(ENDPOINT, {
+    const endpoint = ENDPOINTS[(attempt - 1) % ENDPOINTS.length];
+    const res = await fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'COVA travel app data refresh (GitHub Actions, run by hand)' },
       body: new URLSearchParams({ data: q }),
     }).catch((e) => ({ ok: false, status: 0, statusText: String(e) }));
-    if (res.ok) return res.json();
-    console.warn(`  try ${attempt}: ${res.status} ${res.statusText}`);
+    if (res.ok) {
+      const json = await res.json().catch(() => null);
+      if (json && !json.remark?.includes('runtime error')) return json;
+    }
+    console.warn(`  try ${attempt} (${new URL(endpoint).host}): ${res.status} ${res.statusText}`);
     await sleep(attempt * 15000);
   }
-  throw new Error('Overpass kept failing');
+  return null;
 }
 
 const out = {};
-for (const c of centres) {
+const skipped = [];
+// Places that failed get a second go at the end, after a rest.
+async function fetchPlace(c) {
   // Cities: a few km; islands and regions: up to 150 km.
   const radius = Math.round(Math.min(150, Math.max(3, c.span * 111 * 0.8)) * 1000);
   const q = `[out:json][timeout:120];nwr["tourism"~"^(hotel|resort|guest_house)$"]["name"](around:${radius},${c.lat},${c.lon});out center tags;`;
   console.log(`${c.slug}: ${radius / 1000} km`);
   const data = await query(q);
+  if (!data) {
+    console.warn(`  skipped for now`);
+    return false;
+  }
   const seen = new Set();
   const rows = [];
   for (const e of data.elements ?? []) {
@@ -61,8 +73,23 @@ for (const c of centres) {
   rows.sort((a, b) => b.rank - a.rank || a.name.localeCompare(b.name));
   out[c.slug] = rows.slice(0, PER_PLACE).map((r) => [r.name, r.kind, r.stars, r.area].join('|')).join(';');
   console.log(`  ${rows.length} found, kept ${Math.min(rows.length, PER_PLACE)}`);
+  return true;
+}
+
+for (const c of centres) {
+  if (!(await fetchPlace(c))) skipped.push(c);
   await sleep(PAUSE_MS);
 }
+if (skipped.length) {
+  console.log(`Trying ${skipped.length} skipped places again`);
+  await sleep(60000);
+  for (const c of skipped) {
+    if (!(await fetchPlace(c))) console.warn(`  ${c.slug}: no hotels this time (the app keeps its own list for it)`);
+    await sleep(PAUSE_MS);
+  }
+}
+const got = Object.keys(out).length;
+if (got < centres.length * 0.6) throw new Error(`Only ${got} of ${centres.length} places downloaded: not saving a half list`);
 
 const today = new Date().toISOString().slice(0, 10);
 const body = `/**
@@ -77,4 +104,4 @@ const body = `/**
 export const OSM_HOTELS: Record<string, string> = ${JSON.stringify(out, null, 2)};
 `;
 writeFileSync(new URL('../src/lib/osmHotels.ts', import.meta.url), body);
-console.log(`Wrote ${Object.keys(out).length} places`);
+console.log(`Wrote ${got} of ${centres.length} places`);

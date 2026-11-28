@@ -8,7 +8,7 @@ import { CountriesSheet } from '@/components/CountriesSheet';
 import { Avatar } from '@/components/Avatar';
 import { PlusIcon, SlidersIcon } from '@/components/Icons';
 import { Text } from '@/components/Text';
-import { LovedHotelsRow, ProfileStats, ProfileTop, TasteTags, TripsSection, profilePostcardWidth } from '@/components/profile';
+import { LovedHotelsRow, ProfileStats, ProfileTop, TasteTags, TripsSection, useTripsWindow } from '@/components/profile';
 import { TravelMapCard } from '@/components/TravelMap';
 import { TripCard } from '@/components/trip/TripCard';
 import { Button, Card, IconCircle, Screen, SectionHeader } from '@/components/ui';
@@ -69,10 +69,10 @@ export default function You() {
   const countries = useMemo(() => visitedCountries(list), [list]);
   const [showCountries, setShowCountries] = useState(false);
 
-  const cardWidth = profilePostcardWidth();
+  const more = useTripsWindow(list.length);
 
   return (
-    <Screen tabBar>
+    <Screen tabBar onScroll={more.onScroll} scrollEventThrottle={64}>
       <ProfileTop
         picture={<ProfilePicture name={name} />}
         name={name}
@@ -140,7 +140,8 @@ export default function You() {
           trips={list}
           when={tripWhen}
           score={tripScore}
-          render={(t) => <TripCard key={t.id} trip={t} width={cardWidth} />}
+          count={more.count}
+          render={(t, box) => <TripCard key={t.id} trip={t} box={box} />}
           empty={
             <Card style={{ padding: 20, gap: 12, alignItems: 'flex-start' }}>
               <Text variant="body">No trips yet. Add the last place you went and how it was.</Text>

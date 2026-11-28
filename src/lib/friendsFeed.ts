@@ -77,6 +77,7 @@ function toFriendTrip(t: Trip, who: Person | undefined, photoUrls: string[], fac
     eats: t.restaurants.map((name) => ({ name, price: null, what: null, score: null, from: null, match: null, photo: null })),
     dos: [],
     tips: t.tip ? [{ tip: t.tip, from: null }] : [],
+    alsoVisited: t.stops.slice(1).map((s) => ({ name: s.name, nights: s.nights ?? null })),
     posted: postedAgo(t.createdAt),
   };
 }

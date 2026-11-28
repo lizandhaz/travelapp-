@@ -2,10 +2,12 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Animated, Easing, Pressable, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Circle, Path } from 'react-native-svg';
 
 import { colors, fonts, GUTTER, radius, appWidth } from '@/constants/theme';
 import { fitLines, fitWordSize } from '@/lib/fit';
+import { positionOf, toMap } from '@/lib/geo';
+import { WORLD_LAND_PATH, WORLD_VIEWBOX } from '@/lib/worldMap';
 import { friendTripId } from '@/lib/friendTrips';
 import type { PhotoName } from '@/lib/photos';
 import { useReactions } from '@/lib/reactions';
@@ -60,10 +62,16 @@ export function Postmark({ month, onPhoto = false, size = 50 }: { month: string;
 }
 
 /** The photo front: the photo (or blush with the name), the place in serif, the score stamp and the postmark. */
-function Front({ item, width, height, hint, noPhoto = false }: { item: FeedItem; width: number; height: number; hint?: string; noPhoto?: boolean }) {
+function Front({ item, width, height, hint, noPhoto = false, variant = 'swash', index = 0 }: { item: FeedItem; width: number; height: number; hint?: string; noPhoto?: boolean; variant?: NoPhotoFront; index?: number }) {
   const { photo, uri } = photoOf(item);
   const has = !noPhoto && !!(photo || uri);
-  if (!has) return <TypeFront item={item} width={width} height={height} hint={hint} />;
+  if (!has) {
+    if (variant === 'words') return <WordsFront item={item} height={height} hint={hint} />;
+    if (variant === 'map') return <MapFront item={item} width={width} height={height} hint={hint} />;
+    if (variant === 'letters') return <LettersFront item={item} width={width} height={height} hint={hint} />;
+    if (variant === 'colour') return <ColourFront item={item} width={width} height={height} hint={hint} index={index} />;
+    return <TypeFront item={item} width={width} height={height} hint={hint} />;
+  }
   const size = fitWordSize(item.place, width - 36 - 80, 40, 22);
   return (
     <View style={{ height, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.blushSoft }}>
@@ -136,6 +144,148 @@ function TypeFront({ item, width, height, hint }: { item: FeedItem; width: numbe
   );
 }
 
+/** The no-photo fronts being compared (owner, Nov 2026: "show me more examples"). */
+export type NoPhotoFront = 'swash' | 'words' | 'map' | 'letters' | 'colour';
+
+const Hint = ({ hint, onDark = false }: { hint?: string; onDark?: boolean }) =>
+  hint ? (
+    <Text variant="tiny" style={{ color: onDark ? colors.onDark : colors.accentText }}>
+      {hint}
+    </Text>
+  ) : null;
+
+/** 1. Words: their message is the front, big italic on cream lined paper, signed, with the month and stamp. */
+function WordsFront({ item, height, hint }: { item: FeedItem; height: number; hint?: string }) {
+  const quote = quoteOf(item);
+  // No message: where they stayed, or the place itself.
+  const words = quote ? `“${quote}”` : item.stayName ? `Stayed at ${item.stayName}.` : item.place;
+  const fontSize = words.length > 70 ? 21 : words.length > 40 ? 24 : 28;
+  return (
+    <View style={{ height, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.cream, borderWidth: 1, borderColor: colors.line, padding: 20, justifyContent: 'space-between' }}>
+      {/* Faint writing lines across the card */}
+      <View style={{ position: 'absolute', left: 20, right: 20, top: 70, bottom: 56, justifyContent: 'space-evenly' }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        {[0, 1, 2, 3, 4].map((i) => (
+          <View key={i} style={{ height: 1, backgroundColor: colors.line, opacity: 0.55 }} />
+        ))}
+      </View>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <View style={{ paddingTop: 4 }}>
+          <Postmark month={item.month} size={52} />
+        </View>
+        <ScoreStamp score={item.score} size="md" label={`${item.score.toFixed(1)} out of 10`} />
+      </View>
+      <Text numberOfLines={5} adjustsFontSizeToFit minimumFontScale={0.7} style={{ fontFamily: fonts.displayItalic, fontSize, lineHeight: Math.round(fontSize * 1.3), color: colors.ink }}>
+        {words}
+      </Text>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
+        <View>
+          <Text style={{ fontFamily: fonts.displayItalic, fontSize: 17, color: colors.accentText }}>— {item.who}</Text>
+          <Text variant="label" style={{ marginTop: 2 }}>
+            {item.place}, {item.region}
+          </Text>
+        </View>
+        <Hint hint={hint} />
+      </View>
+    </View>
+  );
+}
+
+/** 2. Map: a muted map around the place with a terracotta pin, and the place's name. */
+function MapFront({ item, width, height, hint }: { item: FeedItem; width: number; height: number; hint?: string }) {
+  const pos = positionOf({ name: item.place, country: item.country ?? item.region.split(',').pop()?.trim() ?? '' });
+  const pt = pos ? toMap(pos) : { x: WORLD_VIEWBOX.width / 2, y: WORLD_VIEWBOX.height / 2 };
+  // Zoomed to the region around the place (a fifth of the world across), kept inside the map.
+  const vw = 100;
+  const vh = vw * (height / width);
+  const vx = Math.min(Math.max(pt.x - vw / 2, 0), WORLD_VIEWBOX.width - vw);
+  const vy = Math.min(Math.max(pt.y - vh * 0.42, -10), WORLD_VIEWBOX.height - vh + 10);
+  return (
+    <View style={{ height, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.skySoft, borderWidth: 1, borderColor: colors.line }}>
+      <Svg width={width} height={height} viewBox={`${vx} ${vy} ${vw} ${vh}`} preserveAspectRatio="xMidYMid slice" style={{ position: 'absolute', inset: 0 }}>
+        <Path d={WORLD_LAND_PATH} fill={colors.cream} stroke={colors.line} strokeWidth={0.25} />
+        {pos && (
+          <>
+            <Circle cx={pt.x} cy={pt.y} r={2.6} fill={colors.accent} opacity={0.18} />
+            <Circle cx={pt.x} cy={pt.y} r={1.2} fill={colors.accent} stroke={colors.bg} strokeWidth={0.45} />
+          </>
+        )}
+      </Svg>
+      <View style={{ position: 'absolute', top: 16, left: 18 }}>
+        <Postmark month={item.month} size={52} />
+      </View>
+      <View style={{ position: 'absolute', top: 12, right: 12 }}>
+        <ScoreStamp score={item.score} size="md" label={`${item.score.toFixed(1)} out of 10`} />
+      </View>
+      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 18, paddingTop: 30, paddingBottom: 16 }}>
+        <LinearGradient colors={['rgba(231,234,235,0)', colors.skySoft]} style={{ position: 'absolute', inset: 0 }} />
+        <Text {...fitLines(item.place)} style={{ fontFamily: fonts.displayBold, fontSize: fitWordSize(item.place, width - 40, 38, 22), color: colors.ink }}>
+          {item.place}
+        </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Text variant="label">{item.region}</Text>
+          <Hint hint={hint} />
+        </View>
+      </View>
+    </View>
+  );
+}
+
+/** 3. Big letters: the place in huge capitals across the card, like a vintage postcard (without "Greetings from"). */
+function LettersFront({ item, width, height, hint }: { item: FeedItem; width: number; height: number; hint?: string }) {
+  const name = item.place.toUpperCase();
+  const longest = Math.max(...name.split(/\s+/).map((w) => w.length));
+  // Bold serif capitals are wide (wider still on iPhone): about one em a letter keeps a word on one line.
+  const size = Math.max(26, Math.min(78, Math.floor((width - 44) / (longest * 1.0))));
+  return (
+    <View style={{ height, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, padding: 18, justifyContent: 'space-between' }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <View style={{ paddingTop: 4 }}>
+          <Postmark month={item.month} size={52} />
+        </View>
+        <ScoreStamp score={item.score} size="md" label={`${item.score.toFixed(1)} out of 10`} />
+      </View>
+      <View style={{ alignItems: 'center' }}>
+        <Text {...fitLines(item.place)} style={{ fontFamily: fonts.displayBold, fontSize: size, lineHeight: Math.round(size * 1.02), letterSpacing: 1, color: colors.olive, textAlign: 'center' }}>
+          {name}
+        </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 6 }}>
+          <View style={{ width: 28, height: 1.5, backgroundColor: colors.accent }} />
+          <Text variant="label" style={{ color: colors.accentText }}>{item.region}</Text>
+          <View style={{ width: 28, height: 1.5, backgroundColor: colors.accent }} />
+        </View>
+      </View>
+      <View style={{ alignItems: 'flex-end' }}>
+        <Hint hint={hint} />
+      </View>
+    </View>
+  );
+}
+
+const BLOCKS = [colors.sage, colors.skyDeep, colors.accentDeep];
+
+/** 4. Colour block: a solid soft colour (sage, sky or terracotta, card to card) with the place in white, and a cream strip. */
+function ColourFront({ item, width, height, hint, index }: { item: FeedItem; width: number; height: number; hint?: string; index: number }) {
+  const block = BLOCKS[index % BLOCKS.length];
+  const size = fitWordSize(item.place, width - 40, 52, 24);
+  return (
+    <View style={{ height, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.cream, borderWidth: 1, borderColor: colors.line }}>
+      <View style={{ flex: 1, backgroundColor: block, padding: 20, justifyContent: 'flex-end' }}>
+        <Text {...fitLines(item.place)} style={{ fontFamily: fonts.displayBold, fontSize: size, lineHeight: Math.round(size * 1.08), color: colors.onDark }}>
+          {item.place}
+        </Text>
+        <Text variant="label" style={{ color: colors.onDark, opacity: 0.9, marginTop: 2 }}>
+          {item.region}
+        </Text>
+      </View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 18, paddingVertical: 12, gap: 12 }}>
+        <Postmark month={item.month} size={48} />
+        <Hint hint={hint} />
+        <ScoreStamp score={item.score} size="sm" label={`${item.score.toFixed(1)} out of 10`} />
+      </View>
+    </View>
+  );
+}
+
 /** Who posted it: their face and name (→ profile) and when. */
 function Who({ item }: { item: FeedItem }) {
   return (
@@ -196,7 +346,7 @@ export function PhotoFrontPostcard({ item }: { item: FeedItem }) {
 
 // ─────────────────────────────── B. Flip postcard ───────────────────────────────
 
-export function FlipPostcard({ item, noPhoto = false }: { item: FeedItem; /** Preview: show it as it looks without a photo. */ noPhoto?: boolean }) {
+export function FlipPostcard({ item, noPhoto = false, variant = 'swash', index = 0 }: { item: FeedItem; /** Preview: show it as it looks without a photo. */ noPhoto?: boolean; /** Which no-photo front (being compared). */ variant?: NoPhotoFront; index?: number }) {
   const width = appWidth() - GUTTER * 2;
   const height = Math.round(Math.min(380, width * 0.86));
   const [turn] = useState(() => new Animated.Value(0));
@@ -219,7 +369,7 @@ export function FlipPostcard({ item, noPhoto = false }: { item: FeedItem; /** Pr
         style={{ height }}
       >
         <Animated.View style={[face, { transform: [{ perspective: 1200 }, { rotateY: front }] }]} pointerEvents={back ? 'none' : 'auto'}>
-          <Front item={item} width={width} height={height} hint="Tap to turn over ↻" noPhoto={noPhoto} />
+          <Front item={item} width={width} height={height} hint="Tap to turn over ↻" noPhoto={noPhoto} variant={variant} index={index} />
         </Animated.View>
         <Animated.View style={[face, { transform: [{ perspective: 1200 }, { rotateY: rear }] }]} pointerEvents={back ? 'auto' : 'none'}>
           <PostcardBack item={item} quote={quote} height={height} />

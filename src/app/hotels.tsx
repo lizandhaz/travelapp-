@@ -5,6 +5,7 @@ import { Pressable, View } from 'react-native';
 import { AccentTitle } from '@/components/AccentTitle';
 import { Text } from '@/components/Text';
 import { BackButton, Button, Chip, Input, PageTitle, Screen } from '@/components/ui';
+import { APP_NAME } from '@/constants/brand';
 import { colors, fonts, GUTTER, radius } from '@/constants/theme';
 import { SearchIcon } from '@/components/Icons';
 import { PlacePicker } from '@/components/trip/PlacePicker';
@@ -154,19 +155,33 @@ function HotelSearch({ loved }: { loved: LovedHotel[] }) {
   const [name, setName] = useState('');
   const [where, setWhere] = useState<Place | null>(null);
   const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
   const hits = searchHotels(query, 8);
 
   async function toggle(h: HotelHit) {
     setBusy(true);
-    if (isLoved(loved, h.name, h.place)) await unloveHotel(h.name, h.place);
-    else await loveHotel({ name: h.name, place: h.place, country: h.country, slug: h.slug, custom: false });
+    setMessage(null);
+    try {
+      if (isLoved(loved, h.name, h.place)) await unloveHotel(h.name, h.place);
+      else await loveHotel({ name: h.name, place: h.place, country: h.country, slug: h.slug, custom: false });
+    } catch (e) {
+      setMessage({ text: (e as Error).message, error: true });
+    }
     setBusy(false);
   }
 
   async function addOwn() {
     if (!name.trim() || !where) return;
     setBusy(true);
-    await loveHotel({ name, place: where.name, country: where.country, slug: slugForPlaceName(where.name), custom: true });
+    setMessage(null);
+    try {
+      const saved = await loveHotel({ name, place: where.name, country: where.country, slug: slugForPlaceName(where.name), custom: true });
+      setMessage({ text: saved === 'account' ? `Added ${name.trim()}. We’ll check it and add it to ${APP_NAME} properly.` : `Added ${name.trim()}.`, error: false });
+    } catch (e) {
+      setMessage({ text: (e as Error).message, error: true });
+      setBusy(false);
+      return;
+    }
     setBusy(false);
     setAdding(false);
     setName('');
@@ -239,12 +254,17 @@ function HotelSearch({ loved }: { loved: LovedHotel[] }) {
           </View>
         </View>
       )}
+      {!!message && (
+        <Text variant="small" accessibilityLiveRegion="polite" style={{ color: message.error ? colors.accentText : colors.olive }}>
+          {message.text}
+        </Text>
+      )}
       {loved.length > 0 && (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {loved.map((h) => (
             <Pressable
               key={`${h.name}|${h.place}`}
-              onPress={() => unloveHotel(h.name, h.place)}
+              onPress={() => unloveHotel(h.name, h.place).catch((e: Error) => setMessage({ text: e.message, error: true }))}
               accessibilityRole="button"
               accessibilityLabel={`${h.name}, ${h.place}. Loved. Tap to remove`}
               style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: '100%', paddingLeft: 12, paddingRight: 10, paddingVertical: 7, borderRadius: radius.pill, backgroundColor: pressed ? colors.blushSoft : colors.card, borderWidth: 1, borderColor: colors.line })}

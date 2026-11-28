@@ -3,19 +3,21 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { AccentTitle } from '@/components/AccentTitle';
-import { FeedCard, Row } from '@/components/cards';
+import { Row } from '@/components/cards';
+import { FlipPostcard, PhotoFrontPostcard, PinboardGrid } from '@/components/FeedPostcards';
 import { CollectionTile } from '@/components/explore';
 import { AddPersonIcon, SendIcon } from '@/components/Icons';
 import { PhotoStamp } from '@/components/Photo';
 import { ScoreStamp } from '@/components/ScoreStamp';
 import { Text } from '@/components/Text';
-import { Button, Card, ExampleTag, IconCircle, Screen, SectionHeader } from '@/components/ui';
+import { Button, Chip, ExampleTag, IconCircle, Screen, SectionHeader } from '@/components/ui';
 import { Wordmark } from '@/components/Wordmark';
-import { colors, fonts, GUTTER, appWidth } from '@/constants/theme';
+import { colors, fonts, GUTTER, appWidth, radius } from '@/constants/theme';
 import { collectionTiles } from '@/lib/explore';
 import { diversify, likeness, rankValue } from '@/lib/match';
 import { featuresForSlug } from '@/lib/placeFeatures';
-import { friendsFeed, places, rows } from '@/lib/sample';
+import { friendsFeed, places, rows, type FeedItem } from '@/lib/sample';
+import { useFeedStyle, type FeedStyle } from '@/lib/feedStyle';
 import { refreshUnread, useUnreadPostcards } from '@/lib/postcardsLive';
 import { useTaste } from '@/lib/taste';
 import { feedItemFor, fetchFriendsTrips, type RealFriendTrip } from '@/lib/friendsFeed';
@@ -33,6 +35,7 @@ export default function Home() {
   const personal = t.profile.evidence > 0;
   // Friends' real trips, refreshed each time Home comes back into view.
   const [realFeed, setRealFeed] = useState<RealFriendTrip[] | null>(null);
+  const [feedStyle, setFeedStyle] = useFeedStyle();
   useFocusEffect(
     useCallback(() => {
       let live = true;
@@ -146,40 +149,62 @@ export default function Home() {
 
       {/* A line across, then what friends rated, newest first */}
       <View style={{ height: 1, backgroundColor: colors.line, marginHorizontal: GUTTER, marginTop: 34 }} />
-      {realFeed && realFeed.length > 0 ? (
-        <View style={{ marginTop: 28 }}>
-          <SectionHeader action="Find friends" onAction={() => router.push('/people')}>
-            <AccentTitle before="From your" accent="friends" variant="heading" />
-          </SectionHeader>
-          {/* Real trips from people you follow, newest first. */}
-          <View style={{ paddingHorizontal: GUTTER, gap: 22 }}>
-            {realFeed.map((t) => (
-              <FeedCard key={t.id} item={feedItemFor(t)} />
-            ))}
-          </View>
+      <View style={{ marginTop: 28 }}>
+        <SectionHeader action={realFeed && realFeed.length > 0 ? 'Find friends' : undefined} onAction={() => router.push('/people')}>
+          <AccentTitle before="From your" accent="friends" variant="heading" />
+        </SectionHeader>
+        <View style={{ paddingHorizontal: GUTTER, gap: 18 }}>
+          {/* Temporary: switch between the three postcard designs while the owner chooses (lib/feedStyle.ts). */}
+          <StylePicker style={feedStyle} onChange={setFeedStyle} />
+          {realFeed && realFeed.length > 0 ? (
+            <Feed items={realFeed.map(feedItemFor)} style={feedStyle} />
+          ) : (
+            // No friends yet: a slim banner, then example trips, marked once (owner, Nov 2026).
+            <>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, paddingLeft: 14, paddingRight: 10, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.cream }}>
+                <Text variant="small" style={{ flex: 1, color: colors.ink }}>
+                  Follow friends to see their trips here.
+                </Text>
+                <Button title="Find friends" kind="accent" size="sm" onPress={() => router.push('/people')} />
+              </View>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <Text variant="label">Meanwhile, some example trips</Text>
+                <ExampleTag />
+              </View>
+              <Feed items={friendsFeed} style={feedStyle} />
+            </>
+          )}
         </View>
-      ) : (
-        // No friends yet (owner, Nov 2026): say so and help them find some, then example trips clearly marked as examples.
-        <View style={{ marginTop: 28 }}>
-          <SectionHeader>
-            <AccentTitle before="From your" accent="friends" variant="heading" />
-          </SectionHeader>
-          <View style={{ paddingHorizontal: GUTTER, gap: 22 }}>
-            <Card tone="cream" style={{ padding: 18, gap: 12 }}>
-              <Text variant="subheading">Your friends’ trips show here</Text>
-              <Text variant="small">Follow friends to see where they loved staying. Your scores work without them too.</Text>
-              <Button title="Find friends" kind="accent" onPress={() => router.push('/people')} />
-            </Card>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 }}>
-              <Text variant="label">Meanwhile, some example trips</Text>
-              <ExampleTag />
-            </View>
-            {friendsFeed.map((f) => (
-              <FeedCard key={`${f.who}-${f.place}`} item={f} />
-            ))}
-          </View>
-        </View>
-      )}
+      </View>
     </Screen>
+  );
+}
+
+/** The friends feed in the chosen postcard design. */
+function Feed({ items, style }: { items: FeedItem[]; style: FeedStyle }) {
+  if (style === 'c') return <PinboardGrid items={items} />;
+  return (
+    <View style={{ gap: 30 }}>
+      {items.map((f) => (style === 'b' ? <FlipPostcard key={f.id ?? `${f.who}-${f.place}`} item={f} /> : <PhotoFrontPostcard key={f.id ?? `${f.who}-${f.place}`} item={f} />))}
+    </View>
+  );
+}
+
+/** Temporary "Postcard design: A · B · C" switch. */
+function StylePicker({ style, onChange }: { style: FeedStyle; onChange: (s: FeedStyle) => void }) {
+  const options: [FeedStyle, string][] = [
+    ['a', 'A · Photo'],
+    ['b', 'B · Flip'],
+    ['c', 'C · Pinboard'],
+  ];
+  return (
+    <View style={{ gap: 6 }}>
+      <Text variant="tiny">Preview: choose a postcard design</Text>
+      <View style={{ flexDirection: 'row', gap: 8 }} accessibilityRole="radiogroup">
+        {options.map(([k, l]) => (
+          <Chip key={k} label={l} selected={style === k} onPress={() => onChange(k)} />
+        ))}
+      </View>
+    </View>
   );
 }

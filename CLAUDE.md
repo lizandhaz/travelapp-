@@ -94,7 +94,16 @@ src/
     welcome.tsx           Signed out: wordmark, Corfu photo stamp (the owner's own photo), "Where your friends loved staying", Join / Log in
     signup.tsx, login.tsx Join (name, email, date of birth) / Log in (email), then the 6-digit code
     (tabs)/_layout.tsx    Tab bar: Home, Explore, + (Add a trip), Saved, You. The + isn't a tab: a TabButton that pushes /add (owner Nov 2026)
-    (tabs)/index.tsx      Home: wordmark + Find friends and Postcards buttons; "Top picks for you" (big photo stamps with your score, sideways;
+    (tabs)/index.tsx      **Postcard design preview (owner Nov 2026, temporary):** "From your friends" has a "Preview: choose a postcard design"
+                          switch (A · Photo / B · Flip / C · Pinboard, lib/feedStyle.ts, remembered on the phone) over components/FeedPostcards.tsx:
+                          A PhotoFrontPostcard (big photo front: place in serif, score stamp, round Postmark; then who, one line of words,
+                          "Stayed at … / Their trip →", Like/Comment/Save), B FlipPostcard (the photo front; tap turns it over with an
+                          Animated rotateY to a real postcard back: "<who> wrote" + words | postmark, stamp, place, Stayed at, Their trip),
+                          C PinboardGrid (two columns of small tilted postcards with a pin, stamp, name, who · month, ♥ count; tap → the
+                          postcard). All use the trip's photo, else the place's, else blush. No friends: a slim "Follow friends to see their
+                          trips here. [Find friends]" banner, and EXAMPLE once beside "Meanwhile, some example trips". Remove the other two
+                          designs, the switch and feedStyle.ts once the owner chooses.
+                          Home: wordmark + Find friends and Postcards buttons; "Top picks for you" (big photo stamps with your score, sideways;
                           no text under them); "Dip into collections" (Explore's collection tiles); "From your friends" (FeedCard: big photo
                           with who, when they posted, month, place and score, or for a post without photos a mini postcard on cream (owner's pick, Nov 2026: the place in italic, no "Greetings from" (owner: too cheesy)
                           with their score as a tilted stamp, then their words left of a middle line and the stay on the right), then Like / Comment / Save. Feed cards and place pages' "What friends said" show only the trip's score, never the stay's (owner Nov 2026: two ratings were confusing; the stay score shows on the postcard back and the friend's trip page); opens as a postcard (postcard/[id] with the friend's trip id), owner Nov 2026. Real trips from people

@@ -42,8 +42,12 @@ export default function StayPage() {
   const loved = isLoved(taste.lovedHotels, stay.name, place.name);
   async function toggleLove() {
     setBusy(true);
-    if (loved) await unloveHotel(stay!.name, place!.name);
-    else await loveHotel({ name: stay!.name, place: place!.name, country, slug, custom: false });
+    try {
+      if (loved) await unloveHotel(stay!.name, place!.name);
+      else await loveHotel({ name: stay!.name, place: place!.name, country, slug, custom: false });
+    } catch {
+      // Nothing changed; the button shows as it was.
+    }
     setBusy(false);
   }
   // Why, from your hotel taste ("Ikos, a brand you love", "Over your usual budget").

@@ -1,12 +1,12 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 
 import { AccentTitle } from '@/components/AccentTitle';
 import { Avatar } from '@/components/Avatar';
 import { Row } from '@/components/cards';
 import { ListCover } from '@/components/lists';
-import { FriendTripPostcard, ProfileStats, ProfileTop, TripsSection, profilePostcardWidth } from '@/components/profile';
+import { FeaturedTrip, FriendTripPostcard, ProfileStats, ProfileTop, TripsSection, profilePostcardWidth } from '@/components/profile';
 import { SafetySheet } from '@/components/SafetySheet';
 import { Text } from '@/components/Text';
 import { TravelMapCard } from '@/components/TravelMap';
@@ -28,7 +28,9 @@ import { useTripPhoto } from '@/lib/useTripPhoto';
  * "Everyone". The database decides (profile_card, and the rules on trips and boards); this page just shows it.
  */
 export default function UserProfile() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, trip } = useLocalSearchParams<{ id: string; trip?: string }>();
+  const page = useRef<ComponentRef<typeof ScrollView>>(null);
+  const [reportTrip, setReportTrip] = useState<string | null>(null);
   const { session } = useAuth();
   const me = session?.user.id ?? '';
   const [card, setCard] = useState<ProfileCard | null | undefined>(undefined);
@@ -86,8 +88,13 @@ export default function UserProfile() {
 
   const first = card.name.split(' ')[0];
   const isMe = card.status === 'me';
-  const been: MapPlace[] = trips.map((t) => ({ name: t.place, country: countryOf({ name: t.place, country: t.country }), href: `/friend-trip/${t.id}` }));
+  const been: MapPlace[] = trips.map((t) => ({ name: t.place, country: countryOf({ name: t.place, country: t.country }), href: `/user/${id}?trip=${t.id}` }));
   const cardWidth = profilePostcardWidth();
+  // Tapping one of their trips shows it at the top as the postcard you can turn over (no separate trip page).
+  const openTrip = (t: { id: string }) => {
+    router.setParams({ trip: t.id });
+    page.current?.scrollTo({ y: 0, animated: true });
+  };
 
   async function toggleFollow() {
     if (!card) return;
@@ -104,7 +111,7 @@ export default function UserProfile() {
   }
 
   return (
-    <Screen>
+    <Screen ref={page}>
       <View style={{ paddingHorizontal: GUTTER, paddingTop: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <BackButton />
         {!isMe && (
@@ -143,6 +150,19 @@ export default function UserProfile() {
             </View>
           )}
         </View>
+      )}
+
+      {!!trip && (
+        <FeaturedTrip
+          id={trip}
+          footer={(t) =>
+            !isMe && (
+              <Pressable onPress={() => setReportTrip(t.id)} accessibilityRole="button" hitSlop={8} style={{ alignSelf: 'flex-end' }}>
+                <Text variant="tiny">Report this trip</Text>
+              </Pressable>
+            )
+          }
+        />
       )}
 
       {card.seeStats && card.trips != null && <ProfileStats trips={card.trips} countries={card.countries ?? 0} />}
@@ -186,11 +206,14 @@ export default function UserProfile() {
           trips={trips}
           when={(t) => isoMonth(t.month)}
           score={(t) => t.score}
-          render={(t) => <FriendTripPostcard key={t.id} trip={t} width={cardWidth} />}
+          render={(t) => <FriendTripPostcard key={t.id} trip={t} width={cardWidth} onOpen={openTrip} />}
           empty={<Text variant="bodySoft">{first} hasn’t shared a trip yet.</Text>}
         />
       )}
 
+      {!isMe && reportTrip && (
+        <SafetySheet target={{ userId: card.id, tripId: reportTrip, name: first }} visible onClose={() => setReportTrip(null)} onBlocked={() => router.back()} />
+      )}
       {!isMe && <SafetySheet target={{ userId: card.id, name: card.name }} visible={safety} onClose={() => setSafety(false)} onBlocked={() => router.back()} />}
     </Screen>
   );

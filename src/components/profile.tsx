@@ -1,12 +1,15 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { FlatList, Pressable, ScrollView, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, ScrollView, View } from 'react-native';
 
 import { appWidth, colors, fonts, GUTTER, radius } from '@/constants/theme';
 import { tripPic, tripPlace, type FriendTrip } from '@/lib/friendTrips';
+import { useFriendTrip, type RealFriendTrip } from '@/lib/friendsFeed';
+import type { FeedItem } from '@/lib/sample';
 import { TASTE_LABELS } from '@/lib/taste';
 import { AccentTitle } from './AccentTitle';
 import { TripPostcard } from './cards';
+import { FlipPostcard } from './FeedPostcards';
 import { ChevronIcon } from './Icons';
 import { Text } from './Text';
 import { Chip, toneFill, type Tone } from './ui';
@@ -273,32 +276,58 @@ export const profilePostcardWidth = () => Math.round(Math.min(appWidth() * 0.8, 
 /** "Their words" in curly quotes, however they were written. */
 export const quoted = (s: string | null | undefined) => (s && s.trim() ? `“${s.trim().replace(/^[“"]+|[”"]+$/g, '')}”` : null);
 
-/** A friend's trip on their profile, as the same postcard as the Friends feed (owner, Nov 2026). Tap to open it. */
-export function FriendTripPostcard({ trip, width }: { trip: FriendTrip; width: number }) {
+/** A friend's trip as the feed's postcard data. */
+export function friendTripItem(trip: FriendTrip): FeedItem {
   const pic = tripPic(trip, 0);
+  return {
+    id: trip.id,
+    who: trip.who,
+    face: trip.face,
+    faceUri: trip.faceUrl ?? null,
+    place: tripPlace(trip),
+    region: trip.region,
+    country: trip.country,
+    month: trip.month.toUpperCase(),
+    photo: pic?.photo ?? null,
+    photoUri: pic?.uri ?? null,
+    quote: quoted(trip.quote),
+    score: trip.score,
+    stayType: trip.stay?.type ?? '',
+    stayName: trip.stay?.name ?? '',
+    stayScore: trip.stay?.score ?? null,
+    slug: trip.slug,
+  };
+}
+
+/**
+ * A friend's trip on their profile, as the same postcard as the Friends feed (owner, Nov 2026). Tapping it shows it
+ * at the top of the profile (`onOpen`), where it turns over (there's no separate trip page any more).
+ */
+export function FriendTripPostcard({ trip, width, onOpen }: { trip: FriendTrip; width: number; onOpen: (trip: FriendTrip) => void }) {
   const place = tripPlace(trip);
   return (
     <TripPostcard
-      item={{
-        id: trip.id,
-        who: trip.who,
-        face: trip.face,
-        place,
-        region: trip.region,
-        month: trip.month.toUpperCase(),
-        photo: pic?.photo ?? null,
-        photoUri: pic?.uri ?? null,
-        quote: quoted(trip.quote),
-        score: trip.score,
-        stayType: trip.stay?.type ?? '',
-        stayName: trip.stay?.name ?? '',
-        stayScore: trip.stay?.score ?? null,
-        slug: trip.slug,
-      }}
+      item={friendTripItem(trip)}
       width={width}
       who={false}
-      onPress={() => router.push(`/friend-trip/${trip.id}`)}
-      accessibilityLabel={`${trip.who}'s ${place} trip, ${trip.month}, ${trip.score.toFixed(1)} out of 10. Open the trip`}
+      onPress={() => onOpen(trip)}
+      accessibilityLabel={`${trip.who}'s ${place} trip, ${trip.month}, ${trip.score.toFixed(1)} out of 10. Show it at the top`}
     />
+  );
+}
+
+/**
+ * The trip you came to see, at the top of a friend's profile (owner, Nov 2026: "remove that page and link it to their
+ * trip on their profile"). The feed's flip postcard (tap to turn over), with Like / Comment / Save under it. `id` is a
+ * sample trip id ("maya-hydra") or a real trip's id. `footer` gets the trip once it's loaded (e.g. "Report this trip").
+ */
+export function FeaturedTrip({ id, footer }: { id: string; footer?: (trip: FriendTrip | RealFriendTrip) => React.ReactNode }) {
+  const { trip, loading } = useFriendTrip(id);
+  if (!trip) return loading ? <ActivityIndicator color={colors.accent} style={{ marginTop: 28 }} /> : null;
+  return (
+    <View style={{ paddingHorizontal: GUTTER, marginTop: 22, gap: 8 }}>
+      <FlipPostcard key={trip.id} item={friendTripItem(trip)} who={false} link={false} />
+      {footer?.(trip)}
+    </View>
   );
 }

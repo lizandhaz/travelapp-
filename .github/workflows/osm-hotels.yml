@@ -10,25 +10,35 @@ on:
       - 'scripts/fetch-osm-hotels.mjs'
       - '.github/workflows/osm-hotels.yml'
   workflow_dispatch:
+    inputs:
+      sitting:
+        description: 'Which sitting this is (the job starts the next one itself; leave as 1)'
+        default: '1'
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: osm-hotels-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    # OpenStreetMap's free service is slow (about a minute a place, 91 places): give it time.
-    timeout-minutes: 180
+    # OpenStreetMap's free service is slow, so the download works in 40-minute sittings: each saves what it has to the
+    # branch, then starts the next sitting until every place is done (at most 8 sittings).
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Download hotels from OpenStreetMap
+        id: fetch
+        env:
+          OSM_BUDGET_MIN: '40'
+          OSM_LAST_SITTING: ${{ fromJSON(inputs.sitting || '1') >= 6 && '1' || '' }}
         run: node scripts/fetch-osm-hotels.mjs
       - name: Commit the new list
         run: |
@@ -36,7 +46,12 @@ jobs:
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git add src/lib/osmHotels.ts
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
-          git commit -m "Refresh hotel list from OpenStreetMap"
+          git commit -m "Hotel list from OpenStreetMap (sitting ${{ inputs.sitting || '1' }})"
           # The branch may have moved on while the download ran: put this on top, then save.
           for i in 1 2 3; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push && exit 0; sleep 5; done
           exit 1
+      - name: Start the next sitting if places are still missing
+        if: steps.fetch.outputs.complete == 'false' && fromJSON(inputs.sitting || '1') < 8
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run osm-hotels.yml --ref "${GITHUB_REF_NAME}" -f sitting=$(( ${{ inputs.sitting || '1' }} + 1 ))

@@ -155,15 +155,8 @@ src/
     people.tsx            People (real; followers & following, owner Nov 2026): search by name or @username with Follow / Follow back /
                           Requested / Following; tabs Followers / Following / Requests (?tab=); remove a follower, unfollow, accept or
                           decline (each asks once); Invite friends (share sheet with your @username)
-    postcard/[id].tsx     A friend's trip, opened from a postcard in the friends feed (id = the trip's id) or from Postcards (the Postcard's id).
-                          Editorial, following on from the postcard (owner Nov 2026: "it looked too much like a form"): the postcard's front as a
-                          big header (their photo, else the place's, else MapBackdrop: the travel map with a pin) that opens up gently (scale + fade),
-                          the place in serif over it ("Hydra, Greece"; the region never repeats the place; tap → the place), score stamp, month;
-                          then their face (→ profile) and one sentence ("Maya went as a couple · 6 nights · June 2026 · would go back"; no pronouns),
-                          their words big in italic serif (the focus), the top tip as a small sage note in plain text, "Where Maya stayed and ate"
-                          as tappable cards (the stay → its page when we have one, with their score; restaurants → the place), Like/Comment/Save,
-                          more photos when there are several, one main button "See Maya's whole trip", and two small links (More about Hydra →,
-                          Maya's profile →). Anything missing is left out. No "Postcard" labels
+    postcard/[id].tsx     A friend's trip, opened from a postcard in the feed (trip id) or from Postcards (the Postcard's id): components/TripStory.
+    friend-trip/[id].tsx  The same TripStory (one full trip page), from Saved, profiles and older links (sample id "maya-hydra" or a real trip's id)
     person/[who]/         A sample friend's profile, laid out like You (owner Nov 2026: "everyone's profile the same as mine"; lib/samplePeople.ts):
                           index.tsx: picture/initials, name, @handle · home town, followers & following counts at the top, bio, Follow/Following
                           (local only) + "Follows you", stats tiles, their taste, travel map (open={false}), "<Name>'s boards" and
@@ -171,9 +164,6 @@ src/
                           board.tsx?i=: one board's places. Linked from friends' avatars on feed cards, place pages' "What friends said"
                           (FriendName), friend-trip and postcard pages ("See <who>'s profile"). Place pages also show "See <who>'s trip →"
                           (FriendTripLink) under each friend's quote
-    friend-trip/[id].tsx  A friend's trip (sample id "maya-hydra", or a real trip's id via useFriendTrip): their score, who with, nights, quote, photos,
-                          then "<who>'s picks": one cream card of matching rows (icon or small photo, name, line, score stamp) under small labels
-                          (Where they stayed (→ stay page when it has one), Where they ate, What they did, Top tips; owner Nov 2026: the old mix looked clunky), "More about <place>"
     stays/[slug].tsx      "See all stays" for a place (owner Nov 2026: dozens of hotels): search box, style chips (Luxury, Boutique, Design,
                           Family, All-inclusive, Villas, Good value), the same price slider (stays without a price only at "Any price"),
                           then every stay best for you first (lib/rankedStays.ts), loved ones on top. Place pages show 8 + a "See all N" card
@@ -254,6 +244,14 @@ src/
                           bestSummary(), monthLine(); tests/bestTime.test.mjs
     AreaMap.tsx           The real map of a place (Apple Maps, mutedStandard; numbered pins (overlay buttons) with name labels always shown, starting fitted to all pins; `preview` = still, tap to
                           open). AreaMap.web.tsx shows the drawn map instead, as react-native-maps doesn't run on the web
+    TripStory.tsx         A friend's whole trip as a travel story (owner Nov 2026: "like a magazine travel story"): photo header (back, postmark,
+                          the place in serif + the country as a spaced label, their score stamp tilted over the bottom edge, opens up gently);
+                          "Maya · as a couple · 6 nights · would go back" (no pronouns) + Like/Comment/Save + Went with; their words big, signed
+                          "— Maya"; their photos as a strip (tap → full-screen viewer, swipe, "2 / 5"); "Maya's Hydra": Stay / Eat / Do as a light
+                          list (small photo or icon, their note, a small score; stay → stay page, others → the place); a small map of the places we
+                          can pin (placeMaps by name; tap → the place); "Know before you go" (every tip, numbered, quiet italic); "Fancy Hydra?"
+                          Want to go + Save to a board (no "plan a trip like this": rule 6); the latest comments (CommentsPreview); small links;
+                          Report/block for real trips. Empty sections are left out
     TripActions.tsx       Like (heart + count), Comment (sheet: comments, then the box to write in along the bottom (owner's preference, Nov 2026),
                           lifted above the keyboard by useKeyboardOverlap (measures the sheet against the keyboard's top; KeyboardAvoidingView
                           doesn't work in an iOS page sheet)) and Save (a sheet: "Save <place>"

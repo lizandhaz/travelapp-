@@ -99,7 +99,11 @@ src/
                           A PhotoFrontPostcard (big photo front: place in serif, score stamp, plain small-caps month (Postmark, "JUN 2026", no circle; owner Nov 2026); then who, one line of words,
                           "Stayed at … / Their trip →", Like/Comment/Save), B FlipPostcard (the photo front; tap turns it over with an
                           Animated rotateY to a real postcard back: "<who> wrote" + words | postmark, stamp, place, Stayed at, Their trip),
-                          C PinboardGrid (two columns of small tilted postcards with a pin, stamp, name, who · month, ♥ count; tap → the
+                          C PostcardPost (owner's favourite, Nov 2026: "bigger, one at a time, like an Instagram post"): who + "Hydra, Greece"
+                          (→ place) at the top, then the postcard full width (white border, pin, slight alternating tilt; the photo front, or
+                          WrittenCard scaled up), Like/Comment/Save, "Liked by …" when known, their words as a caption (name bold, 2 lines +
+                          "more"), "Stayed at … / Their trip →", when they posted it. (PinboardGrid, the earlier two-column version, is unused.)
+                          Earlier C PinboardGrid (two columns of small tilted postcards with a pin, stamp, name, who · month, ♥ count; tap → the
                           postcard; with no photo, WrittenCard: the written side on cream: postmark + stamp, the place in italic serif, a
                           short line of their words or the stay, faint writing lines; a "With photos / Without photos" preview switch for C).
                           All use the trip's photo, else the place's, else (C) the written card. No friends: a slim "Follow friends to see their

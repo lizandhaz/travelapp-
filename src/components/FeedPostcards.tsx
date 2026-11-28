@@ -117,15 +117,16 @@ function Who({ item }: { item: FeedItem }) {
 const Actions = ({ item }: { item: FeedItem }) => <TripActions id={idOf(item)} who={item.who} place={item.place} slug={item.slug} country={item.country} />;
 
 /** "Their trip →", and the stay when there is one. */
-function TheirTrip({ item }: { item: FeedItem }) {
+function TheirTrip({ item, hideStay = false }: { item: FeedItem; /** The card above already says where they stayed. */ hideStay?: boolean }) {
+  const stay = hideStay ? null : item.stayName;
   return (
     <Pressable onPress={() => openTrip(item)} accessibilityRole="link" accessibilityLabel={`${item.who}'s whole trip`} hitSlop={6} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-      {!!item.stayName && (
+      {!!stay && (
         <Text variant="tiny" numberOfLines={1} style={{ flex: 1 }}>
-          Stayed at <Text variant="tiny" style={{ color: colors.ink, fontFamily: fonts.sansSemiBold }}>{item.stayName}</Text>
+          Stayed at <Text variant="tiny" style={{ color: colors.ink, fontFamily: fonts.sansSemiBold }}>{stay}</Text>
         </Text>
       )}
-      <Text variant="small" style={{ color: colors.accentText, fontFamily: fonts.sansSemiBold, marginLeft: item.stayName ? 0 : 'auto' }}>
+      <Text variant="small" style={{ color: colors.accentText, fontFamily: fonts.sansSemiBold, marginLeft: stay ? 0 : 'auto' }}>
         Their trip →
       </Text>
     </Pressable>
@@ -316,36 +317,115 @@ function PinCard({ item, width, tilt, noPhoto = false }: { item: FeedItem; width
  */
 function WrittenCard({ item, width, height }: { item: FeedItem; width: number; height: number }) {
   const quote = quoteOf(item);
-  const size = fitWordSize(item.place, width - 28, 22, 14);
+  const big = width >= 250; // one big postcard a row (the feed post)
+  const pad = big ? 22 : 10;
+  const size = fitWordSize(item.place, width - pad * 2 - 8, big ? 44 : 22, 14);
   const narrow = width < 160; // small phones: two lines of words, no writing lines
   return (
-    <View style={{ height, borderRadius: 4, overflow: 'hidden', backgroundColor: colors.cream, padding: 10, justifyContent: 'space-between' }}>
+    <View style={{ height, borderRadius: 4, overflow: 'hidden', backgroundColor: colors.cream, padding: pad, justifyContent: 'space-between' }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', paddingTop: 2 }}>
-        <Postmark month={item.month} size={40} />
-        <ScoreStamp score={item.score} size="sm" label={`${item.score.toFixed(1)} out of 10`} />
+        <Postmark month={item.month} size={big ? 54 : 40} />
+        <ScoreStamp score={item.score} size={big ? 'md' : 'sm'} label={`${item.score.toFixed(1)} out of 10`} />
       </View>
       <View style={{ gap: 6 }}>
         <View>
           <Text {...fitLines(item.place)} style={{ fontFamily: fonts.displayItalic, fontSize: size, lineHeight: Math.round(size * 1.15), color: colors.ink }}>
             {item.place}
           </Text>
-          <Text variant="label" style={{ fontSize: 9 }}>
+          <Text variant="label" style={{ fontSize: big ? 11 : 9 }}>
             {item.region}
           </Text>
         </View>
         <View style={{ height: 1, backgroundColor: colors.line }} />
-        <Text numberOfLines={narrow ? 2 : 3} style={{ fontFamily: fonts.displayItalic, fontSize: narrow ? 12 : 12.5, lineHeight: narrow ? 16 : 17, color: colors.ink }}>
+        <Text numberOfLines={big ? 5 : narrow ? 2 : 3} style={{ fontFamily: fonts.displayItalic, fontSize: big ? 19 : narrow ? 12 : 12.5, lineHeight: big ? 27 : narrow ? 16 : 17, color: colors.ink }}>
           {quote ? `“${quote}”` : item.stayName ? `Stayed at ${item.stayName}` : `${item.month}`}
         </Text>
       </View>
       {/* Faint lines, like the writing side of a postcard (not on small phones, where the words need the room) */}
       {!narrow && (
-        <View style={{ gap: 9 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          {[0, 1].map((i) => (
+        <View style={{ gap: big ? 14 : 9 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          {(big ? [0, 1, 2] : [0, 1]).map((i) => (
             <View key={i} style={{ height: 1, backgroundColor: colors.line, opacity: 0.6 }} />
           ))}
         </View>
       )}
+    </View>
+  );
+}
+
+// ─────────────────────────────── C. One postcard at a time (the chosen design) ───────────────────────────────
+
+/**
+ * The pinboard postcard, big and one at a time like a social post (owner, Nov 2026: "make these bigger and do one at a
+ * time, like an Instagram post"): who posted it and where at the top; the postcard itself full width (a white border,
+ * a pin, a slight tilt; the photo with the place, score stamp and month, or the written side on cream); then Like /
+ * Comment / Save, "Liked by…" when we know, their words as a caption (name in bold, "more" for long ones), the stay
+ * and "Their trip →", and when they posted it, small, at the end.
+ */
+export function PostcardPost({ item, index = 0, noPhoto = false }: { item: FeedItem; index?: number; noPhoto?: boolean }) {
+  const width = appWidth() - GUTTER * 2;
+  const inner = width - 16;
+  const { photo, uri } = photoOf(item);
+  const has = !noPhoto && !!(photo || uri);
+  const height = Math.round(Math.min(520, inner * (has ? 1.12 : 1.02)));
+  const r = useReactions(idOf(item));
+  const [open, setOpen] = useState(false);
+  const quote = quoteOf(item);
+  const tilt = index % 2 ? 0.7 : -0.7;
+  const long = !!quote && quote.length > 90;
+  return (
+    <View style={{ gap: 12 }}>
+      {/* Who and where */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <Pressable disabled={!personHref(item.who)} onPress={() => router.push(personHref(item.who) as never)} accessibilityRole="link" accessibilityLabel={`${item.who}. Open their profile`} hitSlop={6}>
+          <Avatar face={item.face} uri={item.faceUri} name={item.who} size={38} />
+        </Pressable>
+        <View style={{ flex: 1 }}>
+          <Text numberOfLines={1} style={{ fontFamily: fonts.sansSemiBold, fontSize: 15, color: colors.ink }}>
+            {item.who}
+          </Text>
+          <Pressable onPress={() => router.push(`/place/${item.slug}`)} accessibilityRole="link" accessibilityLabel={`${item.place}, ${item.region}. Open ${item.place}`} hitSlop={4}>
+            <Text variant="tiny" numberOfLines={1}>
+              {item.place}, {item.region}
+            </Text>
+          </Pressable>
+        </View>
+      </View>
+
+      {/* The postcard */}
+      <Pressable onPress={() => openTrip(item)} accessibilityRole="link" accessibilityLabel={`${label(item)}. Open their postcard`} style={({ pressed }) => ({ transform: [{ rotate: `${tilt}deg` }, { scale: pressed ? 0.985 : 1 }] })}>
+        <View style={{ backgroundColor: colors.bg, borderRadius: 10, padding: 8, borderWidth: 1, borderColor: colors.line, shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 4 }}>
+          {has ? <Front item={item} width={inner} height={height} /> : <WrittenCard item={item} width={inner} height={height} />}
+        </View>
+        <View style={{ position: 'absolute', top: -7, alignSelf: 'center', width: 16, height: 16, borderRadius: 8, backgroundColor: colors.accent, borderWidth: 2.5, borderColor: colors.bg }} />
+      </Pressable>
+
+      {/* Like / Comment / Save */}
+      <View style={{ paddingHorizontal: 2, gap: 8, marginTop: 2 }}>
+        <Actions item={item} />
+        {r.likers.length > 0 && (
+          <Text variant="small" style={{ color: colors.ink }}>
+            Liked by <Text variant="small" style={{ fontFamily: fonts.sansSemiBold, color: colors.ink }}>{r.likers[0]}</Text>
+            {r.likes > 1 ? ` and ${r.likes - 1} ${r.likes - 1 === 1 ? 'other' : 'others'}` : ''}
+          </Text>
+        )}
+        {/* Their words as a caption (only when there's a photo: the written card already shows them) */}
+        {has && !!quote && (
+          <Pressable onPress={() => setOpen(!open)} disabled={!long} accessibilityRole={long ? 'button' : 'text'} accessibilityLabel={`${item.who}: ${quote}`} accessibilityHint={long && !open ? 'Shows all of it' : undefined}>
+            <Text numberOfLines={open ? undefined : 2} style={{ fontSize: 15, lineHeight: 21, color: colors.ink, fontFamily: fonts.sans }}>
+              <Text style={{ fontFamily: fonts.sansSemiBold }}>{item.who} </Text>
+              <Text style={{ fontFamily: fonts.displayItalic, fontSize: 16 }}>“{quote}”</Text>
+            </Text>
+            {long && !open && <Text variant="small">more</Text>}
+          </Pressable>
+        )}
+        <TheirTrip item={item} hideStay={!has && !quote} />
+        {!!item.posted && (
+          <Text variant="tiny" style={{ marginTop: 2 }}>
+            {item.posted}
+          </Text>
+        )}
+      </View>
     </View>
   );
 }

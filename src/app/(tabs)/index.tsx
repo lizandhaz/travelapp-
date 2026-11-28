@@ -4,7 +4,7 @@ import { Pressable, View } from 'react-native';
 
 import { AccentTitle } from '@/components/AccentTitle';
 import { Row } from '@/components/cards';
-import { FlipPostcard, PhotoFrontPostcard, PinboardGrid } from '@/components/FeedPostcards';
+import { FlipPostcard, PhotoFrontPostcard, PostcardPost } from '@/components/FeedPostcards';
 import { CollectionTile } from '@/components/explore';
 import { AddPersonIcon, SendIcon } from '@/components/Icons';
 import { PhotoStamp } from '@/components/Photo';
@@ -183,10 +183,17 @@ export default function Home() {
 
 /** The friends feed in the chosen postcard design. */
 function Feed({ items, style, noPhotos = false }: { items: FeedItem[]; style: FeedStyle; noPhotos?: boolean }) {
-  if (style === 'c') return <PinboardGrid items={items} noPhotos={noPhotos} />;
   return (
-    <View style={{ gap: 30 }}>
-      {items.map((f) => (style === 'b' ? <FlipPostcard key={f.id ?? `${f.who}-${f.place}`} item={f} /> : <PhotoFrontPostcard key={f.id ?? `${f.who}-${f.place}`} item={f} />))}
+    <View style={{ gap: style === 'c' ? 40 : 30 }}>
+      {items.map((f, i) =>
+        style === 'c' ? (
+          <PostcardPost key={f.id ?? `${f.who}-${f.place}`} item={f} index={i} noPhoto={noPhotos} />
+        ) : style === 'b' ? (
+          <FlipPostcard key={f.id ?? `${f.who}-${f.place}`} item={f} />
+        ) : (
+          <PhotoFrontPostcard key={f.id ?? `${f.who}-${f.place}`} item={f} />
+        ),
+      )}
     </View>
   );
 }
@@ -196,7 +203,7 @@ function StylePicker({ style, onChange, noPhotos, onNoPhotos }: { style: FeedSty
   const options: [FeedStyle, string][] = [
     ['a', 'A · Photo'],
     ['b', 'B · Flip'],
-    ['c', 'C · Pinboard'],
+    ['c', 'C · Postcard'],
   ];
   return (
     <View style={{ gap: 6 }}>

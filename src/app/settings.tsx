@@ -20,7 +20,8 @@ import { useTaste } from '@/lib/taste';
 /** Settings: what your scores use, blocked people, privacy policy, sign out and deleting your account (plan Step J). */
 export default function Settings() {
   const { profile, session, signOut, refreshProfile } = useAuth();
-  const hotelLine = hotelPrefsLine(useTaste().hotelPrefs);
+  const tasteNow = useTaste();
+  const hotelLine = hotelPrefsLine(tasteNow.hotelPrefs, tasteNow.lovedHotels.length);
   const [removing, setRemoving] = useState(false);
   const [useViews, setUseViews] = useState(true);
   const [cleared, setCleared] = useState<string | null>(null);

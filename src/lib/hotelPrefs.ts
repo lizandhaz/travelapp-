@@ -37,8 +37,9 @@ export async function forgetHotelPrefs(user?: string | null): Promise<void> {
 }
 
 /** A short line for what you told us: "Ikos, Four Seasons · £300 to £600 a night". */
-export function hotelPrefsLine(p: HotelPrefs): string | null {
+export function hotelPrefsLine(p: HotelPrefs, lovedCount = 0): string | null {
   const names = p.brands.map((id) => BRANDS.find((b) => b.id === id)?.name).filter(Boolean) as string[];
   const bits = [names.length > 2 ? `${names.slice(0, 2).join(', ')} +${names.length - 2}` : names.join(', '), p.budget ? BUDGETS[p.budget].sub : ''].filter(Boolean);
+  if (!bits.length && lovedCount) bits.push(`${lovedCount} ${lovedCount === 1 ? 'hotel' : 'hotels'} you love`);
   return bits.length ? bits.join(' · ') : null;
 }

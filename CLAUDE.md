@@ -157,7 +157,13 @@ src/
     friend-trip/[id].tsx  A friend's trip (sample id "maya-hydra", or a real trip's id via useFriendTrip): their score, who with, nights, quote, photos,
                           then "<who>'s picks": one cream card of matching rows (icon or small photo, name, line, score stamp) under small labels
                           (Where they stayed (→ stay page when it has one), Where they ate, What they did, Top tips; owner Nov 2026: the old mix looked clunky), "More about <place>"
-    hotels.tsx            "Hotels you love" (owner Nov 2026: "I love Ikos, Four Seasons, luxury but not too expensive"): brand chips
+    stays/[slug].tsx      "See all stays" for a place (owner Nov 2026: dozens of hotels): search box, style chips (Luxury, Boutique, Design,
+                          Family, All-inclusive, Villas, Good value), the same price slider (stays without a price only at "Any price"),
+                          then every stay best for you first (lib/rankedStays.ts), loved ones on top. Place pages show 8 + a "See all N" card
+    hotels.tsx            "Hotels you love": a forgiving hotel search over every stay we know ("ecos" finds Ikos Kissamos; lib/placeStays
+                          searchHotels + lib/stayQuery), ♥ to love one, "Add it yourself" (name + place) when it isn't found, loved hotels as
+                          pills (lib/lovedHotels.ts, on the phone per account; shown first on their place page as "♥ You loved this", on You,
+                          and fed to taste at weight 1). Then (owner Nov 2026: "I love Ikos, Four Seasons, luxury but not too expensive"): brand chips
                           (PICK_BRANDS), a budget a night (Good value / Comfortable / Luxury, sensibly priced £300–600 / Money no object)
                           and styles (All-inclusive, Villas…); kept on the phone per account (lib/hotelPrefs.ts). From Settings → Your
                           taste and the "Tuned to … · Change" pill under a place page's Where to stay
@@ -290,6 +296,13 @@ src/
                           love", class, styles and budget (far over budget caps the fit), with one reason. match.ts stayVerdict() uses it:
                           friend's score (or 7.6) moved up to about ±1.6, less upward room near 10
     hotelPrefs.ts         Hotels you love on the phone (per account), hotelPrefsLine(); forgotten on Delete account
+    lovedHotels.ts        Hotels you marked as loved (name, place, slug, custom = added by you), on the phone per account
+    stayCatalog.ts        More real hotels per place with a rough price, area, styles and class (Crete ~47, incl. Ikos Kissamos, opened
+                          30 Apr 2026); GUIDE_AREAS links places to stay-guide areas with other names. Names must be real
+    placeStays.ts         staysFor(slug): the page's stays + the catalogue + its stay-guide area's stays ("Price to check"); findPlaceStay,
+                          searchHotels (every stay we know), slugForPlaceName ("Kissamos" → crete)
+    stayQuery.ts          Forgiving hotel matching (pure; tests/stayQuery.test.mjs): partial words, one or two slips, sound-alikes, place words
+    rankedStays.ts        rankStays(taste, slug): a place's stays as shown (loved first, then your score, "We think you'd like it" at 8+)
     score.ts              formatScore, clampScore, scoreWord
     fit.ts                fitWordSize(): a font size that keeps a place name's longest word on one line (Fraunces is wide,
                           wider on iPhone: 0.74 × size per letter), and fitLines(): one line per word and shrink-to-fit on iPhone, so a

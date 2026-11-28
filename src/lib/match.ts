@@ -24,7 +24,7 @@
  *     a lot down for a poor one, so a place that isn't for them reads 5–7, not 8.
  */
 
-import { buildHotelTaste, EMPTY_HOTEL_TASTE, hotelFit, type HotelEvent, type HotelPrefs, type HotelTaste } from './hotels';
+import { buildHotelTaste, EMPTY_HOTEL_TASTE, hotelFit, type HotelEvent, type HotelPrefs, type HotelStyle, type HotelTaste } from './hotels';
 
 export type Tags = Record<string, number>;
 
@@ -889,6 +889,9 @@ export type StayInput = {
   friendScore: number | null;
   /** In a city (a city hotel, not a resort). */
   city?: boolean;
+  /** Styles and class when the catalogue knows them. */
+  styles?: HotelStyle[];
+  tier?: number | null;
 };
 
 /** How far hotel taste moves a stay's score once we know it: up to about ±1.6. */
@@ -905,7 +908,7 @@ export function stayVerdict(profile: Profile, stay: StayInput): { score: number;
   const pref = profile.stayTypes[stay.type];
   if (pref != null) parts.push([0.6, 0.5 + 0.25 * Math.tanh(pref)]); // a kind of stay you rate well: up to +; badly: up to −
   const hotels = profile.hotels ?? EMPTY_HOTEL_TASTE;
-  const h = stay.name ? hotelFit(hotels, { name: stay.name, type: stay.label ?? stay.type, priceFrom: stay.priceFrom, city: stay.city }) : null;
+  const h = stay.name ? hotelFit(hotels, { name: stay.name, type: stay.label ?? stay.type, priceFrom: stay.priceFrom, city: stay.city, styles: stay.styles, tier: stay.tier }) : null;
   if (!hotels.band && profile.price != null && stay.priceFrom != null) {
     // Your usual price is a small plus; pricier counts against it; cheaper is roughly neutral.
     const r = Math.log(stay.priceFrom / profile.price);

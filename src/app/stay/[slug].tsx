@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
 import { Linking, Pressable, View } from 'react-native';
 
 import { BedIcon, ChevronIcon } from '@/components/Icons';
@@ -7,7 +8,8 @@ import { Text } from '@/components/Text';
 import { BackButton, Button, Card, ExampleTag, Screen, SectionHeader } from '@/components/ui';
 import { colors, fonts, GUTTER, radius } from '@/constants/theme';
 import { sampleWouldReturn } from '@/lib/friendTrips';
-import { placeDetails } from '@/lib/placeDetails';
+import { isLoved, loveHotel, unloveHotel } from '@/lib/lovedHotels';
+import { findPlaceStay } from '@/lib/placeStays';
 import { parseStaySub, sampleCountry } from '@/lib/placeFeatures';
 import { getPlace } from '@/lib/sample';
 import { personHref } from '@/lib/samplePeople';
@@ -23,15 +25,27 @@ export default function StayPage() {
   const { slug, name } = useLocalSearchParams<{ slug: string; name: string }>();
   const taste = useTaste();
   const place = getPlace(slug);
-  const stay = placeDetails[slug]?.stays.find((s) => s.name === name);
+  // Any stay we know here: the page's own, the catalogue or the stay guide (lib/placeStays.ts).
+  const stay = name ? findPlaceStay(slug, name) : null;
+  const [busy, setBusy] = useState(false);
   if (!place || !stay) return <NotFound />;
 
   const country = sampleCountry(slug);
   const { priceFrom, friend } = parseStaySub(stay.sub);
   // The words after the price, unless they just say who stayed ("from £280 a night · Sophie stayed").
-  const about = stay.sub?.split(' · ').slice(1).join(' · ') || null;
+  const about = stay.source === 'page' ? stay.sub?.split(' · ').slice(1).join(' · ') || null : null;
   const description = about && !/ stayed$/.test(about) ? about : null;
-  const yours = taste.forItem({ slug, kind: 'Stay', name: stay.name, friends: '' });
+  const yours = {
+    score: taste.stayScoreFor(stay, slug),
+    note: friend && stay.score != null && taste.usingFriends ? `${friend} stayed and gave it ${stay.score.toFixed(1)}` : taste.knowsHotels || taste.profile.evidence > 0 ? 'Worked out for you' : 'Popular with travellers',
+  };
+  const loved = isLoved(taste.lovedHotels, stay.name, place.name);
+  async function toggleLove() {
+    setBusy(true);
+    if (loved) await unloveHotel(stay!.name, place!.name);
+    else await loveHotel({ name: stay!.name, place: place!.name, country, slug, custom: false });
+    setBusy(false);
+  }
   // Why, from your hotel taste ("Ikos, a brand you love", "Over your usual budget").
   const why = taste.knowsHotels || taste.profile.evidence > 0 ? taste.stayWhy(stay, slug) : null;
   const friendScore = friend ? stay.score : null;
@@ -89,6 +103,7 @@ export default function StayPage() {
           <Fact label="Price per night" value={priceFrom != null ? `From about £${priceFrom}` : 'Varies'} />
           <Fact label="Type" value={stay.type} />
         </View>
+        {!!stay.area && <Fact label="Where" value={`${stay.area}, ${place.name}`} />}
         {!!description && <Text variant="quote">{description}</Text>}
         {!!friend && (
           <Pressable
@@ -128,7 +143,15 @@ export default function StayPage() {
         </Text>
       </View>
 
-      <View style={{ paddingHorizontal: GUTTER, marginTop: 30, marginBottom: 20 }}>
+      <View style={{ paddingHorizontal: GUTTER, marginTop: 30, marginBottom: 20, gap: 10 }}>
+        <Button
+          title={loved ? '♥ You love this hotel' : '♡ I love this hotel'}
+          kind={loved ? 'dark' : 'outline'}
+          disabled={busy}
+          onPress={toggleLove}
+          accessibilityState={{ selected: loved }}
+          accessibilityHint={loved ? 'Tap to take it off your hotels you love' : 'Adds it to your hotels you love, so we suggest stays like it'}
+        />
         <Button
           title="Save to a board"
           kind="outline"

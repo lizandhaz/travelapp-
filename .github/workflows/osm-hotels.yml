@@ -1,0 +1,41 @@
+# Downloads hotel names from OpenStreetMap into src/lib/osmHotels.ts and commits it to the same branch.
+# Runs when the download script changes on a working branch, or by hand: Actions → "Refresh hotel list" → Run workflow.
+# OpenStreetMap data is free (ODbL); see scripts/fetch-osm-hotels.mjs.
+name: Refresh hotel list
+
+on:
+  push:
+    branches: ['claude/**']
+    paths:
+      - 'scripts/fetch-osm-hotels.mjs'
+      - '.github/workflows/osm-hotels.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: osm-hotels-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Download hotels from OpenStreetMap
+        run: node scripts/fetch-osm-hotels.mjs
+      - name: Commit the new list
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add src/lib/osmHotels.ts
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Refresh hotel list from OpenStreetMap"
+          # The branch may have moved on while the download ran: put this on top, then save.
+          for i in 1 2 3; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push && exit 0; sleep 5; done
+          exit 1

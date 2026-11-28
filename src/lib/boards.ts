@@ -1,4 +1,5 @@
 import { APP_NAME } from '@/constants/brand';
+import { boardCounts, type BoardLayout } from './boardShape';
 import { shareText } from './share';
 import { myUserId, supabase } from './supabase';
 import { tasteChanged } from './tasteEvents';
@@ -33,8 +34,10 @@ export type Board = {
   kind: 'list' | 'wish';
   visibility: Visibility;
   updatedAt: string;
-  /** A chosen cover photo (one of the app's photos), or null for the photo collage. */
+  /** A chosen cover photo (one of the app's photos), or null for the default (the destination's photo, or a collage). */
   cover: string | null;
+  /** One place with its spots, or several places (lib/boardShape.ts). */
+  layout: BoardLayout;
   /** Newest first. */
   items: BoardItem[];
 };
@@ -42,7 +45,7 @@ export type Board = {
 export type SavePlace = Place & { slug?: string | null; kind?: ItemKind; parentName?: string | null; parentSlug?: string | null };
 
 const SELECT =
-  'id, name, kind, visibility, updated_at, cover, board_items ( id, place_slug, name, country, created_at, kind, parent_name, parent_slug, share_id )';
+  'id, name, kind, visibility, updated_at, cover, layout, board_items ( id, place_slug, name, country, created_at, kind, parent_name, parent_slug, share_id )';
 
 type Row = {
   id: string;
@@ -51,6 +54,7 @@ type Row = {
   visibility: Visibility;
   updated_at: string;
   cover: string | null;
+  layout: BoardLayout | null;
   board_items:
     | {
         id: string;
@@ -74,6 +78,7 @@ function fromRow(r: Row): Board {
     visibility: r.visibility,
     updatedAt: r.updated_at,
     cover: r.cover ?? null,
+    layout: r.layout === 'destination' && r.kind !== 'wish' ? 'destination' : 'collection',
     items: [...(r.board_items ?? [])]
       .sort((a, b) => b.created_at.localeCompare(a.created_at))
       .map((i) => ({
@@ -114,8 +119,8 @@ export async function fetchBoard(id: string): Promise<Board | null> {
   return data ? fromRow(data as unknown as Row) : null;
 }
 
-export async function createBoard(name: string, visibility: Visibility): Promise<string> {
-  const { data, error } = await supabase.from('boards').insert({ name: name.trim(), visibility }).select('id').single();
+export async function createBoard(name: string, visibility: Visibility, layout: BoardLayout = 'collection'): Promise<string> {
+  const { data, error } = await supabase.from('boards').insert({ name: name.trim(), visibility, layout }).select('id').single();
   if (error) throw new Error(friendlyError(error));
   return (data as { id: string }).id;
 }
@@ -136,7 +141,7 @@ export async function ensureWishList(): Promise<string> {
   return (data as { id: string }).id;
 }
 
-export async function updateBoard(id: string, changes: { name?: string; visibility?: Visibility; cover?: string | null }): Promise<void> {
+export async function updateBoard(id: string, changes: { name?: string; visibility?: Visibility; cover?: string | null; layout?: BoardLayout }): Promise<void> {
   const { error } = await supabase
     .from('boards')
     .update({ ...changes, ...(changes.name != null ? { name: changes.name.trim() } : {}) })
@@ -178,11 +183,10 @@ export function findOnBoard(board: Board, place: Place): BoardItem | undefined {
   return board.items.find((i) => key(i) === key(place));
 }
 
+/** "1 hotel · 2 restaurants · Just me" (one place) or "3 destinations · 8 spots · Followers" (a collection). */
 export function boardMeta(board: Board) {
-  const n = placesOn(board.items).length;
-  const spots = board.items.length - n;
   const who = board.visibility === 'friends' ? 'Followers' : 'Just me';
-  return `${n} ${n === 1 ? 'place' : 'places'}${spots ? ` · ${spots} ${spots === 1 ? 'spot' : 'spots'}` : ''} · ${who}`;
+  return `${boardCounts(board.items, board.layout)} · ${who}`;
 }
 
 /**

@@ -6,7 +6,8 @@ import { ListCover, WishStar } from '@/components/lists';
 import { Text } from '@/components/Text';
 import { BackButton, Button, Card, ErrorNotice, PageTitle, Screen } from '@/components/ui';
 import { colors, fonts, GUTTER, radius } from '@/constants/theme';
-import { addToBoard, boardMeta, ensureWishList, fetchBoards, findOnBoard, removeFromBoard, WISH_LIST_NAME, type Board, type ItemKind, type SavePlace } from '@/lib/boards';
+import { boardDestination, isSamePlace } from '@/lib/boardShape';
+import { addToBoard, boardMeta, updateBoard, ensureWishList, fetchBoards, findOnBoard, removeFromBoard, WISH_LIST_NAME, type Board, type ItemKind, type SavePlace } from '@/lib/boards';
 
 /**
  * "Save to a list" from a place page (?place=…&country=…&slug=…):
@@ -26,6 +27,8 @@ export default function SaveToList() {
   }>();
   const spot = !!kind && kind !== 'place';
   const target: SavePlace = { name: place ?? '', country, slug: slug || null, kind: spot ? kind : 'place', parentName: spot ? parent || null : null, parentSlug: spot ? parentSlug || null : null };
+  // The place this is in (the place itself, or a hotel's place), to match a one-place board's destination.
+  const targetPlace = spot ? { name: parent ?? '', slug: parentSlug || null } : { name: place ?? '', slug: slug || null };
   const [boards, setBoards] = useState<Board[] | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<{ message: string } | null>(null);
@@ -48,7 +51,15 @@ export default function SaveToList() {
       const id = board?.id ?? (await ensureWishList());
       const item = board ? findOnBoard(board, target) : undefined;
       if (item) await removeFromBoard(item.id);
-      else await addToBoard(id, target);
+      else {
+        await addToBoard(id, target);
+        // Something from another place on a one-place board: it becomes a collection, keeping its place as a section.
+        const dest = board?.layout === 'destination' ? boardDestination(board.items) : null;
+        if (board && dest && !isSamePlace(dest.place, targetPlace)) {
+          await updateBoard(board.id, { layout: 'collection' });
+          if (!dest.item) await addToBoard(board.id, { name: dest.place.name, country: dest.place.country, slug: dest.place.slug });
+        }
+      }
       setBoards(await fetchBoards());
     } catch (e) {
       setError({ message: e instanceof Error ? e.message : 'Something went wrong.' });
@@ -127,7 +138,11 @@ export default function SaveToList() {
       ) : (
         <View style={{ paddingHorizontal: GUTTER, gap: 10 }}>
           {row(wish, WISH_LIST_NAME, wish ? boardMeta(wish) : 'Places you’d love to go', true)}
-          {lists.map((b) => row(b, b.name, boardMeta(b)))}
+          {lists.map((b) => {
+            const dest = b.layout === 'destination' ? boardDestination(b.items) : null;
+            const other = dest && !isSamePlace(dest.place, targetPlace) && !findOnBoard(b, target);
+            return row(b, b.name, dest ? `${dest.place.name} · ${other ? 'adding this makes it a collection' : boardMeta(b)}` : boardMeta(b));
+          })}
           <ErrorNotice error={error} />
           <View style={{ flexDirection: 'row', gap: 12, marginTop: 10 }}>
             <Button

@@ -114,12 +114,21 @@ src/
                           at the top (tap → people.tsx), Find friends / Add a trip buttons, stats (Countries and % "Of the world" open CountriesSheet, owner Nov 2026), Your taste (outline tags with ›, each opens taste/[tag]), travel map card (tap → map), "Your boards" (owner Nov 2026, was "Your collections": your boards + saved friends' trips, each opens; See all
                           → Saved), your trips as postcards (the feed's TripPostcard, a sideways row; owner Nov 2026):
                           Newest (default) / Oldest / Top rated, and a year filter
-    list/[id].tsx         One board: cover (chosen photo, or a collage of its places) with the name, Share/Edit circles, places as a
-                          2-column grid of photo cards (score stamp, "N saved spots", × to remove; tap → its saved hotels/restaurants
-                          in a sheet with "Open <place>", or the place page); "Hotels, restaurants & more" for spots whose place isn't
-                          on the board; on Want to go, "With Maya" and "+ Invite" under each place (InviteSheet); a small "+ Add a place" pill at the top, under the cover (owner Nov 2026; opens a search sheet so the keyboard never hides the suggestions; "Cancel" closes it, never "Done"); Delete
-    list/new.tsx          New board, or rename/cover/who-can-see with ?id=; cover photo picker (Collage, the board's places, a dozen
-                          favourites); with ?place= (and kind/parent for a spot) it also adds that
+    list/[id].tsx         One board, in one of two layouts (owner Nov 2026; `boards.layout`, lib/boardShape.ts):
+                          **destination** ("Crete 2027"): the place is the theme, not an item (its photo as the default cover, "CRETE, GREECE"
+                          label, counts "1 hotel · 2 restaurants"), spots under ● Where to stay / ● Where to eat / ● Things to do (cards of rows,
+                          tap → stay page or place, ×), "Elsewhere" for anything from another place (+ "Make it a collection"), "More about
+                          Crete"; "+ Add to Crete" opens a sheet searching the place's hotels, restaurants and things to do (lib/boardSpots.ts,
+                          "Saved ✓"; anything else typed can be added as a stay / somewhere to eat / a thing to do), plus "Add a different
+                          place instead": the same place says "Crete is already this board's place", another asks "Make … a collection?".
+                          **collection**: each place as its own section (photo banner with your score, country · N saved spots, ×) with its
+                          spots grouped underneath; places known only from their spots get a section too; counts "3 destinations · 8 spots";
+                          Want to go is always a collection ("With Maya" / "+ Invite"). Empty boards suggest what to add. Delete at the bottom
+    list/new.tsx          New board: "What's this board for?" cards (A trip to one place / A collection of places); one place → pick it (the
+                          name, cover and label come from it); name, cover photo (the place's photos first; the default tile is the place's
+                          photo or "Collage"), who can see. Edit (?id=) can change the type (one place only with at most one place on it;
+                          choosing one place for an empty board asks which place). From "Save to a board" (?place=, or a spot's kind/parent)
+                          the place (or the spot's place) starts as the destination and the thing is added
     collection/[id].tsx   One Explore collection (places or things) as a 2-column grid, best for you first
     taste/[tag].tsx       One page for every taste (owner Nov 2026), opened from the tags under "Your taste" on any profile: "For your love of
                           <taste>", Spots for you (tastes that are search topics: food, ski, spas, walking, nightlife, history, culture, golf,
@@ -303,6 +312,9 @@ src/
     placeStays.ts         staysFor(slug): the page's stays + the catalogue + its stay-guide area's stays ("Price to check"); findPlaceStay,
                           searchHotels (every stay we know), slugForPlaceName ("Kissamos" → crete)
     stayQuery.ts          Forgiving hotel matching (pure; tests/stayQuery.test.mjs): partial words, one or two slips, sound-alikes, place words
+    boardShape.ts         Board layouts (pure; tests/boardShape.test.mjs): destinationGroups (each place + its spots), boardDestination,
+                          boardCounts ("1 hotel · 2 restaurants" / "3 destinations · 8 spots"), SPOT_SECTIONS, canBeDestination, isSamePlace
+    boardSpots.ts         spotOptions(slug, query): a place's hotels, restaurants and things to do for "Add to Crete"
     rankedStays.ts        rankStays(taste, slug): a place's stays as shown (loved first, then your score, "We think you'd like it" at 8+)
     score.ts              formatScore, clampScore, scoreWord
     fit.ts                fitWordSize(): a font size that keeps a place name's longest word on one line (Fraunces is wide,
@@ -438,6 +450,11 @@ docs/plan.md              Step-by-step plan
   200 each. Owner-only RLS: read, add (only name/place/country/slug/custom), delete; no edits. A trigger tidies names and sets `review_status`
   'new' for hotels people add themselves (custom), null otherwise; people can't set it. **The owner reviews added hotels** in the Supabase
   dashboard → Table Editor → loved_hotels (filter custom = true), sets 'added' once it's in stayCatalog/stayGuide or 'not_added'.
+- **Board types** (`20261207120000_board_layouts.sql`, owner Nov 2026; tested on local Postgres incl. refusals): `boards.layout`
+  'destination' | 'collection' (default collection; Want to go always collection; updatable with name/visibility/cover). A destination
+  board's place is its place item, or the place its spots are in. Existing boards were sorted once: everything in one place → destination
+  (and its old chosen cover cleared so the destination's photo shows), two or more places or empty → collection; boards' order kept.
+  save.tsx: saving something from another place to a one-place board makes it a collection (keeping its place as a section).
 - **Place views** (`20261124120000_place_views.sql`): `place_views` (owner_id + place_slug, views, seconds, first/last viewed). Owner-only: select and delete directly; recording only via `record_place_view(slug, name, country, seconds)` (security definer, own row only, at most 600 s a visit). The place page records a visit when you leave it (3 s minimum, `lib/views.ts`). Settings → Your matches: "Use the places I look at" (stored on the phone; off = nothing recorded or used) and "Clear the places I've looked at". Mention viewing history in the privacy policy (plan Step J).
 - **Testing without Supabase access:** run `npx expo start --web`, and in Playwright use `page.route('https://<project>.supabase.co/**', …)` to stand in for `/auth/v1/otp`, `/auth/v1/verify` and `/rest/v1/...`. This exercises the real supabase-js code.
 

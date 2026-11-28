@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import { useState } from 'react';
 import { Animated, Easing, Pressable, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
@@ -24,6 +24,8 @@ import { TripActions } from './TripActions';
  * a pin; tap turns it over to a real postcard back. Like / Comment / Save and "Their trip" stay with each card.
  */
 
+/** The small line under the place: its country or region, left out when it only repeats the name ("Sri Lanka, SRI LANKA"). */
+const regionOf = (item: FeedItem) => (item.region.trim().toLowerCase() === item.place.trim().toLowerCase() ? '' : item.region);
 const idOf = (item: FeedItem) => item.id ?? friendTripId(item);
 const quoteOf = (item: FeedItem) => (item.quote ? item.quote.replace(/^[“"]+|[”"]+$/g, '') : null);
 /** The trip's photo, else the place's, else none. */
@@ -57,40 +59,37 @@ export function Postmark({ month, onPhoto = false, size = 50 }: { month: string;
   );
 }
 
-/** The photo front: the photo (or blush with the name), the place in serif, the score stamp and the postmark. */
-function Front({ item, width, height, hint }: { item: FeedItem; width: number; height: number; hint?: string }) {
+/**
+ * The photo front: the photo, the place in serif, the score stamp and the postmark. No photo of the trip or the place:
+ * a travel map with a pin (owner, Nov 2026: "I like the travel map the most"). `compact` is the small size for a
+ * profile's two-column grid of trips.
+ */
+export function PostcardFront({ item, width, height, hint, compact = false }: { item: FeedItem; width: number; height: number; hint?: string; compact?: boolean }) {
   const { photo, uri } = photoOf(item);
-  const has = !!(photo || uri);
-  // No photo of the trip or the place: a travel map with a pin (owner, Nov 2026: "I like the travel map the most").
-  if (!has) return <MapFront item={item} width={width} height={height} hint={hint} />;
-  const size = fitWordSize(item.place, width - 36 - 80, 40, 22);
+  if (!(photo || uri)) return <MapFront item={item} width={width} height={height} hint={hint} compact={compact} />;
+  const pad = compact ? 12 : 18;
+  const size = compact ? fitWordSize(item.place, width - pad * 2, 22, 13) : fitWordSize(item.place, width - 36 - 80, 40, 22);
   return (
-    <View style={{ height, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.blushSoft }}>
-      {has ? (
-        <>
-          <PhotoFill photo={photo} uri={uri} />
-          <LinearGradient colors={['rgba(0,0,0,0.25)', 'transparent']} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 90 }} />
-          <Shade strength={0.6} />
-        </>
-      ) : (
-        <LinearGradient colors={[colors.blushSoft, colors.champagneSoft]} style={{ position: 'absolute', inset: 0 }} />
-      )}
-      <View style={{ position: 'absolute', top: 18, left: 18 }}>
-        <Postmark month={item.month} onPhoto={has} size={52} />
+    <View style={{ height, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.sand }}>
+      <PhotoFill photo={photo} uri={uri} />
+      <LinearGradient colors={['rgba(0,0,0,0.25)', 'transparent']} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: compact ? 64 : 90 }} />
+      <Shade strength={0.6} />
+      <View style={{ position: 'absolute', top: pad, left: pad }}>
+        <Postmark month={item.month} onPhoto size={compact ? 40 : 52} />
       </View>
-      <View style={{ position: 'absolute', top: 12, right: 12 }}>
-        <ScoreStamp score={item.score} size="md" label={`${item.score.toFixed(1)} out of 10`} />
+      <View style={{ position: 'absolute', top: compact ? 8 : 12, right: compact ? 8 : 12 }}>
+        <ScoreStamp score={item.score} size={compact ? 'sm' : 'md'} label={`${item.score.toFixed(1)} out of 10`} />
       </View>
-      <View style={{ position: 'absolute', left: 18, right: 18, bottom: 16 }}>
-        <Text {...fitLines(item.place)} style={{ fontFamily: fonts.displayBold, fontSize: size, lineHeight: Math.round(size * 1.12), color: has ? colors.onDark : colors.ink }}>
+      <View style={{ position: 'absolute', left: pad, right: pad, bottom: compact ? 11 : 16 }}>
+        <Text {...fitLines(item.place)} style={{ fontFamily: fonts.displayBold, fontSize: size, lineHeight: Math.round(size * 1.12), color: colors.onDark }}>
           {item.place}
         </Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Text variant="label" style={{ color: has ? colors.onDark : colors.muted }}>
-            {item.region}
+          <Text variant="label" numberOfLines={1} style={{ color: colors.onDark, flexShrink: 1, ...(compact && { fontSize: 9, letterSpacing: 1.2 }) }}>
+            {regionOf(item)}
           </Text>
           {!!hint && (
-            <Text variant="tiny" style={{ color: has ? colors.onDark : colors.accentText, opacity: 0.9 }}>
+            <Text variant="tiny" style={{ color: colors.onDark, opacity: 0.9 }}>
               {hint}
             </Text>
           )}
@@ -133,23 +132,27 @@ export function MapBackdrop({ place, country, width, height }: { place: string; 
   );
 }
 
-function MapFront({ item, width, height, hint }: { item: FeedItem; width: number; height: number; hint?: string }) {
+function MapFront({ item, width, height, hint, compact = false }: { item: FeedItem; width: number; height: number; hint?: string; compact?: boolean }) {
+  const pad = compact ? 12 : 18;
+  const size = compact ? fitWordSize(item.place, width - pad * 2, 22, 13) : fitWordSize(item.place, width - 40, 38, 22);
   return (
     <View style={{ height, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.skySoft, borderWidth: 1, borderColor: colors.line }}>
       <MapBackdrop place={item.place} country={item.country ?? item.region.split(',').pop()?.trim() ?? ''} width={width} height={height} />
-      <View style={{ position: 'absolute', top: 16, left: 18 }}>
-        <Postmark month={item.month} size={52} />
+      <View style={{ position: 'absolute', top: compact ? 11 : 16, left: pad }}>
+        <Postmark month={item.month} size={compact ? 40 : 52} />
       </View>
-      <View style={{ position: 'absolute', top: 12, right: 12 }}>
-        <ScoreStamp score={item.score} size="md" label={`${item.score.toFixed(1)} out of 10`} />
+      <View style={{ position: 'absolute', top: compact ? 8 : 12, right: compact ? 8 : 12 }}>
+        <ScoreStamp score={item.score} size={compact ? 'sm' : 'md'} label={`${item.score.toFixed(1)} out of 10`} />
       </View>
-      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 18, paddingTop: 30, paddingBottom: 16 }}>
+      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: pad, paddingTop: 30, paddingBottom: compact ? 11 : 16 }}>
         <LinearGradient colors={['rgba(231,234,235,0)', colors.skySoft]} style={{ position: 'absolute', inset: 0 }} />
-        <Text {...fitLines(item.place)} style={{ fontFamily: fonts.displayBold, fontSize: fitWordSize(item.place, width - 40, 38, 22), color: colors.ink }}>
+        <Text {...fitLines(item.place)} style={{ fontFamily: fonts.displayBold, fontSize: size, lineHeight: Math.round(size * 1.12), color: colors.ink }}>
           {item.place}
         </Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Text variant="label">{item.region}</Text>
+          <Text variant="label" numberOfLines={1} style={{ flexShrink: 1, ...(compact && { fontSize: 9, letterSpacing: 1.2 }) }}>
+            {regionOf(item)}
+          </Text>
           <Hint hint={hint} />
         </View>
       </View>
@@ -158,10 +161,11 @@ function MapFront({ item, width, height, hint }: { item: FeedItem; width: number
 }
 
 /** Who posted it: their face and name (→ profile) and when. */
-function Who({ item }: { item: FeedItem }) {
+function Who({ item, profile }: { item: FeedItem; profile?: Href | null }) {
+  const href = profile ?? (personHref(item.who) as Href | null);
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-      <Pressable disabled={!personHref(item.who)} onPress={() => router.push(personHref(item.who) as never)} accessibilityRole="link" accessibilityLabel={`${item.who}. Open their profile`} hitSlop={6}>
+      <Pressable disabled={!href} onPress={() => href && router.push(href)} accessibilityRole="link" accessibilityLabel={`${item.who}. Open their profile`} hitSlop={6}>
         <Avatar face={item.face} uri={item.faceUri} name={item.who} size={32} />
       </Pressable>
       <Text numberOfLines={1} style={{ flex: 1, fontFamily: fonts.sansSemiBold, fontSize: 15, color: colors.ink }}>
@@ -175,10 +179,10 @@ function Who({ item }: { item: FeedItem }) {
 const Actions = ({ item }: { item: FeedItem }) => <TripActions id={idOf(item)} who={item.who} place={item.place} slug={item.slug} country={item.country} />;
 
 /**
- * A friend's trip as a postcard you tap to turn over. On their profile (`who={false}`, `link={false}`) it's the trip
- * itself, so it leaves out who posted it and the "Their trip →" link.
+ * A friend's trip as a postcard you tap to turn over. On the trip's own page (`link={false}`) it leaves out the
+ * "Their trip →" link. `profile` is where the face goes for a real person (sample friends are found by name).
  */
-export function FlipPostcard({ item, who = true, link = true }: { item: FeedItem; who?: boolean; link?: boolean }) {
+export function FlipPostcard({ item, link = true, profile }: { item: FeedItem; link?: boolean; profile?: Href | null }) {
   const width = appWidth() - GUTTER * 2;
   const height = Math.round(Math.min(380, width * 0.86));
   const [turn] = useState(() => new Animated.Value(0));
@@ -201,14 +205,14 @@ export function FlipPostcard({ item, who = true, link = true }: { item: FeedItem
         style={{ height }}
       >
         <Animated.View style={[face, { transform: [{ perspective: 1200 }, { rotateY: front }] }]} pointerEvents={back ? 'none' : 'auto'}>
-          <Front item={item} width={width} height={height} hint="Tap to turn over ↻" />
+          <PostcardFront item={item} width={width} height={height} hint="Tap to turn over ↻" />
         </Animated.View>
         <Animated.View style={[face, { transform: [{ perspective: 1200 }, { rotateY: rear }] }]} pointerEvents={back ? 'auto' : 'none'}>
           <PostcardBack item={item} quote={quote} height={height} link={link} />
         </Animated.View>
       </Pressable>
       <View style={{ gap: 8, paddingHorizontal: 2 }}>
-        {who && <Who item={item} />}
+        <Who item={item} profile={profile} />
         <Actions item={item} />
       </View>
     </View>
@@ -241,7 +245,7 @@ function PostcardBack({ item, quote, height, link }: { item: FeedItem; quote: st
             {item.place}
           </Text>
           <Text variant="label" style={{ fontSize: 10 }}>
-            {item.region}
+            {regionOf(item)}
           </Text>
         </View>
         {!!item.stayName && (

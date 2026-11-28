@@ -173,8 +173,10 @@ src/
                           the phone; retake from Settings → Your taste). Answers feed taste.tsx: an `interest` signal for the types, and "been"
                           places as trip signals with `told: true` (shape taste, never shown as "yours"; reason "Like X, where you've been");
                           Want to go places are saved to the real board
-    place/[slug].tsx      A sample place: photo, one-tap "Want to go" (on the photo and under the score), score card with friends inside (owner Nov 2026: faces, "Sam gave it 8.8" or
-                          "3 friends · average 8.9", a short quote, "1 of 1 friend would go back"; tap → every review in a sheet; hidden with no friends),
+    place/[slug].tsx      A sample place: photo, one-tap "Want to go" (on the photo and under the score), score card (owner Nov 2026, made ~35% shorter: stamp with a small ⓘ (tap → "How we worked this out")
+                          beside "Your score" and "3 friends · avg 8.9" / "↺ All would go back" (one friend: "Sam gave it 8.8" / "Would go back"; none:
+                          "Worked out for you"); why as one short line ("✦ Like Positano · Good with friends", shortReason()); the best quote (2 lines)
+                          with the faces (3 + "+N") and "Harriet · See all 3 ›"; the quote and friends line open every review in a sheet),
                           InviteRow once on Want to go ("Going with someone?" + Invite, one line), On the map, Best time to go (components/BestTime.tsx), where to stay,
                           then "More about <place>" (tap to open: where to eat, things to do and top tips; owner Nov 2026: keep the page short; the Culture section was removed, its data stays for matching), "I've been" (opens Add a trip with the place filled in)
     stay/[slug].tsx       One hotel, villa or Airbnb (?name=, from a place page's Where to stay card; owner Nov 2026): a sage band with type, name and

@@ -117,42 +117,6 @@ function SaveOption({ title, sub, onPress, selected = false }: { title: string; 
  * On your own trip: who liked it and what friends said (plan Step H), with a box to reply. Shows nothing
  * until someone has liked or commented.
  */
-/**
- * The latest comments on a friend's trip (up to two), then "See all N comments" / "Add a comment", which opens the same
- * comments sheet as the speech bubble. Used on the trip story page.
- */
-export function CommentsPreview({ id, who }: { id: string; who: string }) {
-  const r = useReactions(id);
-  const [open, setOpen] = useState(false);
-  const [draft, setDraft] = useState('');
-  const send = () => {
-    addComment(id, draft);
-    setDraft('');
-  };
-  const latest = r.comments.slice(-2);
-  return (
-    <View style={{ gap: 12 }}>
-      {latest.map((c, i) => (
-        <View key={i} style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
-          <Avatar name={c.who} size={28} />
-          <Text variant="small" style={{ flex: 1, color: colors.ink, lineHeight: 20 }}>
-            <Text variant="strong" style={{ fontSize: 14 }}>
-              {c.who}
-            </Text>
-            {`  ${c.text}`}
-          </Text>
-        </View>
-      ))}
-      <Pressable onPress={() => setOpen(true)} accessibilityRole="button" hitSlop={8} style={{ alignSelf: 'flex-start' }}>
-        <Text variant="link">{r.comments.length > 2 ? `See all ${r.comments.length} comments` : r.comments.length ? 'Add a comment' : `Be the first to say something to ${who}`}</Text>
-      </Pressable>
-      <Modal visible={open} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setOpen(false)}>
-        <CommentSheet who={who} comments={r.comments} draft={draft} setDraft={setDraft} send={send} onClose={() => setOpen(false)} />
-      </Modal>
-    </View>
-  );
-}
-
 export function TripLikesAndComments({ id }: { id: string }) {
   const r = useReactions(id);
   const [draft, setDraft] = useState('');

@@ -174,7 +174,11 @@ function Who({ item }: { item: FeedItem }) {
 
 const Actions = ({ item }: { item: FeedItem }) => <TripActions id={idOf(item)} who={item.who} place={item.place} slug={item.slug} country={item.country} />;
 
-export function FlipPostcard({ item }: { item: FeedItem }) {
+/**
+ * A friend's trip as a postcard you tap to turn over. On their profile (`who={false}`, `link={false}`) it's the trip
+ * itself, so it leaves out who posted it and the "Their trip →" link.
+ */
+export function FlipPostcard({ item, who = true, link = true }: { item: FeedItem; who?: boolean; link?: boolean }) {
   const width = appWidth() - GUTTER * 2;
   const height = Math.round(Math.min(380, width * 0.86));
   const [turn] = useState(() => new Animated.Value(0));
@@ -200,11 +204,11 @@ export function FlipPostcard({ item }: { item: FeedItem }) {
           <Front item={item} width={width} height={height} hint="Tap to turn over ↻" />
         </Animated.View>
         <Animated.View style={[face, { transform: [{ perspective: 1200 }, { rotateY: rear }] }]} pointerEvents={back ? 'auto' : 'none'}>
-          <PostcardBack item={item} quote={quote} height={height} />
+          <PostcardBack item={item} quote={quote} height={height} link={link} />
         </Animated.View>
       </Pressable>
       <View style={{ gap: 8, paddingHorizontal: 2 }}>
-        <Who item={item} />
+        {who && <Who item={item} />}
         <Actions item={item} />
       </View>
     </View>
@@ -212,7 +216,7 @@ export function FlipPostcard({ item }: { item: FeedItem }) {
 }
 
 /** The back of a real postcard: their words on the left, a thin line, then the stamp, postmark and stay on the right. */
-function PostcardBack({ item, quote, height }: { item: FeedItem; quote: string | null; height: number }) {
+function PostcardBack({ item, quote, height, link }: { item: FeedItem; quote: string | null; height: number; link: boolean }) {
   return (
     <View style={{ height, borderRadius: radius.lg, backgroundColor: colors.cream, borderWidth: 1, borderColor: colors.line, padding: 16, flexDirection: 'row' }}>
       <View style={{ flex: 1.15, paddingRight: 14, justifyContent: 'space-between' }}>
@@ -250,11 +254,13 @@ function PostcardBack({ item, quote, height }: { item: FeedItem; quote: string |
             </Text>
           </View>
         )}
-        <Pressable onPress={() => openTrip(item)} accessibilityRole="link" accessibilityLabel={`${item.who}'s whole trip`} hitSlop={8}>
-          <Text variant="small" style={{ color: colors.accentText, fontFamily: fonts.sansSemiBold }}>
-            Their trip →
-          </Text>
-        </Pressable>
+        {link && (
+          <Pressable onPress={() => openTrip(item)} accessibilityRole="link" accessibilityLabel={`${item.who}'s trip on their profile`} hitSlop={8}>
+            <Text variant="small" style={{ color: colors.accentText, fontFamily: fonts.sansSemiBold }}>
+              Their trip →
+            </Text>
+          </Pressable>
+        )}
       </View>
     </View>
   );

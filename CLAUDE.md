@@ -155,14 +155,17 @@ src/
     people.tsx            People (real; followers & following, owner Nov 2026): search by name or @username with Follow / Follow back /
                           Requested / Following; tabs Followers / Following / Requests (?tab=); remove a follower, unfollow, accept or
                           decline (each asks once); Invite friends (share sheet with your @username)
-    postcard/[id].tsx     A friend's trip, opened from a postcard in the feed (trip id) or from Postcards (the Postcard's id): components/TripStory.
-    friend-trip/[id].tsx  The same TripStory (one full trip page), from Saved, profiles and older links (sample id "maya-hydra" or a real trip's id)
+    postcard/[id].tsx     A friend's trip from the feed ("Their trip →", trip id) or Postcards (the Postcard's id). **There's no separate trip page**
+                          (owner Nov 2026: the travel-story page was "too much going on"): it redirects (components/TripRedirect) to the friend's
+                          profile with ?trip=<id>, where the trip shows at the top as the flip postcard (FeaturedTrip)
+    friend-trip/[id].tsx  The same redirect, from Saved, place pages' "See <who>'s trip →" and older links (sample id "maya-hydra" or a real trip's id)
     person/[who]/         A sample friend's profile, laid out like You (owner Nov 2026: "everyone's profile the same as mine"; lib/samplePeople.ts):
                           index.tsx: picture/initials, name, @handle · home town, followers & following counts at the top, bio, Follow/Following
                           (local only) + "Follows you", stats tiles, their taste, travel map (open={false}), "<Name>'s boards" and
-                          "<Name>'s trips" (photo stamps, Newest/Oldest/Top rated + years). follows.tsx: Followers/Following lists (?tab=).
+                          "<Name>'s trips" (photo stamps, Newest/Oldest/Top rated + years). ?trip=<id> shows that trip under Follow as the flip
+                          postcard (profile.tsx FeaturedTrip; Like/Comment/Save under it); tapping a trip in the row swaps it in and scrolls up. follows.tsx: Followers/Following lists (?tab=).
                           board.tsx?i=: one board's places. Linked from friends' avatars on feed cards, place pages' "What friends said"
-                          (FriendName), friend-trip and postcard pages ("See <who>'s profile"). Place pages also show "See <who>'s trip →"
+                          (FriendName) and the feed postcard's avatar. Place pages also show "See <who>'s trip →"
                           (FriendTripLink) under each friend's quote
     stays/[slug].tsx      "See all stays" for a place (owner Nov 2026: dozens of hotels): search box, style chips (Luxury, Boutique, Design,
                           Family, All-inclusive, Villas, Good value), the same price slider (stays without a price only at "Any price"),
@@ -179,8 +182,8 @@ src/
     privacy.tsx           The privacy policy (plain-English draft; readable signed in or out)
     user/[id].tsx         A real person's profile (owner, Nov 2026), laid out like You: picture, name, @handle · Public/Private profile, follower
                           counts, Follow / Follow back / Requested / Following, ••• Report or block; then only what they share with you
-                          (profile_card: stats + travel map, boards, trips as stamps → friend-trip/[id]); "This profile is private" when nothing.
-                          Opened from People (tap a person) and a real friend's trip ("See <who>'s profile")
+                          (profile_card: stats + travel map, boards, trips); "This profile is private" when nothing. ?trip=<id> shows that trip at the
+                          top like person/[who] (+ a small "Report this trip"). Opened from People (tap a person) and a real friend's trip
     setup.tsx             First-time setup (Step I, owner Nov 2026): 3 tap-only steps (holidays you love, who you go with, tap places once for Been
                           / twice for Want to go), "Skip for now". Home opens it once for anyone with nothing to go on (lib/startTaste.ts, kept on
                           the phone; retake from Settings → Your taste). Answers feed taste.tsx: an `interest` signal for the types, and "been"
@@ -244,14 +247,7 @@ src/
                           bestSummary(), monthLine(); tests/bestTime.test.mjs
     AreaMap.tsx           The real map of a place (Apple Maps, mutedStandard; numbered pins (overlay buttons) with name labels always shown, starting fitted to all pins; `preview` = still, tap to
                           open). AreaMap.web.tsx shows the drawn map instead, as react-native-maps doesn't run on the web
-    TripStory.tsx         A friend's whole trip as a travel story (owner Nov 2026: "like a magazine travel story"): photo header (back, postmark,
-                          the place in serif + the country as a spaced label, their score stamp tilted over the bottom edge, opens up gently);
-                          "Maya · as a couple · 6 nights · would go back" (no pronouns) + Like/Comment/Save + Went with; their words big, signed
-                          "— Maya"; their photos as a strip (tap → full-screen viewer, swipe, "2 / 5"); "Maya's Hydra": Stay / Eat / Do as a light
-                          list (small photo or icon, their note, a small score; stay → stay page, others → the place); a small map of the places we
-                          can pin (placeMaps by name; tap → the place); "Know before you go" (every tip, numbered, quiet italic); "Fancy Hydra?"
-                          Want to go + Save to a board (no "plan a trip like this": rule 6); the latest comments (CommentsPreview); small links;
-                          Report/block for real trips. Empty sections are left out
+    TripRedirect.tsx      tripProfileHref() + the redirect postcard/[id] and friend-trip/[id] use (a friend's trip opens on their profile)
     TripActions.tsx       Like (heart + count), Comment (sheet: comments, then the box to write in along the bottom (owner's preference, Nov 2026),
                           lifted above the keyboard by useKeyboardOverlap (measures the sheet against the keyboard's top; KeyboardAvoidingView
                           doesn't work in an iOS page sheet)) and Save (a sheet: "Save <place>"

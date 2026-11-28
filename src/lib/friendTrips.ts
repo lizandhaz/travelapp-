@@ -35,8 +35,6 @@ export type FriendTrip = {
   eats: PlaceDetail['eats'];
   dos: PlaceDetail['dos'];
   tips: PlaceDetail['tips'];
-  /** Other places on the same trip (real trips' extra stops). */
-  alsoVisited?: { name: string; nights: number | null }[];
 };
 
 /** How many photos a trip has (sample or real). */

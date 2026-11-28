@@ -97,7 +97,7 @@ src/
     (tabs)/index.tsx      **Postcard design preview (owner Nov 2026, temporary):** "From your friends" has a "Preview: choose a postcard design"
                           switch (A · Photo / B · Flip / C · Pinboard, lib/feedStyle.ts, remembered on the phone) over components/FeedPostcards.tsx:
                           A PhotoFrontPostcard (big photo front: place in serif, score stamp, plain small-caps month (Postmark, "JUN 2026", no circle; owner Nov 2026); then who, one line of words,
-                          "Stayed at … / Their trip →", Like/Comment/Save), B FlipPostcard (the photo front; tap turns it over with an
+                          "Stayed at … / Their trip →", Like/Comment/Save), B FlipPostcard (owner's pick, Nov 2026; the photo front, or with no photo TypeFront: soft blush, month + stamp, the place big in italic serif with a terracotta swash, the region; tap turns it over with an
                           Animated rotateY to a real postcard back: "<who> wrote" + words | postmark, stamp, place, Stayed at, Their trip),
                           C PostcardPost (owner's favourite, Nov 2026: "bigger, one at a time, like an Instagram post"): who + "Hydra, Greece"
                           (→ place) at the top, then the postcard full width (white border, pin, slight alternating tilt; the photo front, or
@@ -105,7 +105,7 @@ src/
                           "more"), "Stayed at … / Their trip →", when they posted it. (PinboardGrid, the earlier two-column version, is unused.)
                           Earlier C PinboardGrid (two columns of small tilted postcards with a pin, stamp, name, who · month, ♥ count; tap → the
                           postcard; with no photo, WrittenCard: the written side on cream: postmark + stamp, the place in italic serif, a
-                          short line of their words or the stay, faint writing lines; a "With photos / Without photos" preview switch for C).
+                          short line of their words or the stay, faint writing lines; a "With photos / Without photos" preview switch for B and C).
                           All use the trip's photo, else the place's, else (C) the written card. No friends: a slim "Follow friends to see their
                           trips here. [Find friends]" banner, and EXAMPLE once beside "Meanwhile, some example trips". Remove the other two
                           designs, the switch and feedStyle.ts once the owner chooses.

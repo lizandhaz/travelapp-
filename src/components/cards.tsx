@@ -1,20 +1,15 @@
 import { router } from 'expo-router';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Pressable, ScrollView, View, type ViewStyle } from 'react-native';
 
-import { colors, fonts, GUTTER, radius, appWidth } from '@/constants/theme';
-import type { BoardItem, FeedItem, RowItem, TasteItem } from '@/lib/sample';
+import { colors, fonts, GUTTER, radius } from '@/constants/theme';
+import type { BoardItem, RowItem, TasteItem } from '@/lib/sample';
 import { useTaste } from '@/lib/taste';
 import { fitLines, fitWordSize } from '@/lib/fit';
 import { Avatar } from './Avatar';
-import { MonthPill } from './MonthPill';
 import { PhotoFill, PhotoTile, Shade } from './Photo';
 import { ScoreStamp } from './ScoreStamp';
 import { Text } from './Text';
-import { Card, ExampleTag } from './ui';
-import { TripActions } from './TripActions';
-import { friendTripId, tripPic, tripPlace } from '@/lib/friendTrips';
-import { personHref } from '@/lib/samplePeople';
+import { tripPic, tripPlace } from '@/lib/friendTrips';
 import { useFriendTrip } from '@/lib/friendsFeed';
 
 const openPlace = (slug: string | null, topic?: string) => slug && router.push(topic ? { pathname: '/place/[slug]', params: { slug, topic } } : `/place/${slug}`);
@@ -109,171 +104,6 @@ export function TasteCard({ item, width = 220 }: { item: TasteItem; width?: numb
       <Text variant="tiny" style={{ marginTop: 4, color: colors.ink }}>
         ✦ {note}
       </Text>
-    </Pressable>
-  );
-}
-
-/** One friend's trip in the Friends feed: the trip postcard, with who posted it and Like / Comment / Save. */
-export function FeedCard({ item }: { item: FeedItem }) {
-  // Opens as a postcard first, like a Postcard (owner, Nov 2026); their whole trip is below it.
-  const id = item.id ?? friendTripId(item);
-  const label = `${item.who}'s ${item.place} trip, ${item.month}${item.posted ? `, posted ${item.posted.toLowerCase()}` : ''}. ${item.score.toFixed(1)} out of 10. Open their postcard`;
-  return (
-    <TripPostcard
-      item={item}
-      width={appWidth() - GUTTER * 2}
-      onPress={() => router.push(`/postcard/${id}`)}
-      accessibilityLabel={label}
-      example={!item.id}
-      actions={<TripActions id={id} who={item.who} place={item.place} slug={item.slug} country={item.country} />}
-    />
-  );
-}
-
-/**
- * A trip as a postcard: the look of the Friends feed, shared by the feed and every profile's trips (owner, Nov 2026:
- * "the same style as the postcards in the friends feed"). With photos: a big photo with the month, place and score
- * stamp, then their words and the stay on a sage strip. Without: a cream mini postcard (no "Greetings from", too
- * cheesy) with the place in italic, the score as a tilted stamp, and their words left of the middle line and the stay
- * on the right. `who` shows who posted it (the feed); profiles leave it off, as it's their page. `actions` goes at the
- * bottom (Like / Comment / Save in the feed).
- */
-export function TripPostcard({
-  item,
-  width,
-  onPress,
-  accessibilityLabel,
-  who = true,
-  example = false,
-  actions,
-  more = 'Their trip →',
-}: {
-  item: FeedItem;
-  width: number;
-  onPress: () => void;
-  accessibilityLabel: string;
-  who?: boolean;
-  example?: boolean;
-  actions?: React.ReactNode;
-  /** The little link by the stay ("Their trip →"; "Your trip →" on You). */
-  more?: string;
-}) {
-  const hasPhoto = !!(item.photoUri || item.photo);
-  // The place name shrinks so a long word fits beside the score stamp (card minus padding and stamp).
-  const feedSize = fitWordSize(item.place, width - 36 - 70, 34, 20);
-  // The feed's photo is 380 tall at full width; smaller cards (profiles) keep the same shape.
-  const photoHeight = Math.round(Math.min(380, width * 1.08));
-  const quote = item.quote ? item.quote.replace(/^[“"]+|[”"]+$/g, '') : null;
-  const profile = (onPhoto: boolean) =>
-    who ? (
-      <>
-        <Pressable disabled={!personHref(item.who)} onPress={() => router.push(personHref(item.who) as never)} accessibilityRole="link" accessibilityLabel={`${item.who}. Open their profile`} hitSlop={6} style={onPhoto ? { borderWidth: 2, borderColor: colors.onDark, borderRadius: 22 } : undefined}>
-          <Avatar face={item.face} uri={item.faceUri} name={item.who} size={36} />
-        </Pressable>
-        <Text style={{ flex: 1, fontFamily: fonts.sansSemiBold, fontSize: 15, color: onPhoto ? colors.onDark : colors.ink }}>
-          {item.who}
-          {!!item.posted && <Text style={{ fontFamily: fonts.sans, fontSize: 13, color: onPhoto ? colors.onDark : colors.muted }}> · {item.posted}</Text>}
-        </Text>
-      </>
-    ) : (
-      <View style={{ flex: 1 }} />
-    );
-  return (
-    <Pressable onPress={onPress} accessibilityRole="link" accessibilityLabel={accessibilityLabel} style={({ pressed }) => [{ width }, pressed && { opacity: 0.92 }]}>
-      <Card>
-        {hasPhoto ? (
-          <View style={{ height: photoHeight }}>
-            <PhotoFill photo={item.photo} uri={item.photoUri} />
-            <LinearGradient colors={['rgba(0,0,0,0.38)', 'transparent']} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 110 }} />
-            <Shade strength={0.6} />
-            <View style={{ position: 'absolute', top: 14, left: 14, right: 14, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              {profile(true)}
-              {example && <ExampleTag onPhoto />}
-              <MonthPill month={item.month} onPhoto />
-            </View>
-            <View style={{ position: 'absolute', left: 18, right: 18, bottom: 18, flexDirection: 'row', alignItems: 'flex-end', gap: 12 }}>
-              <View style={{ flex: 1 }}>
-                <Text {...fitLines(item.place)} style={{ fontFamily: fonts.displayBold, fontSize: feedSize, lineHeight: Math.round(feedSize * 1.12), color: colors.onDark }}>{item.place}</Text>
-                <Text variant="label" style={{ color: colors.onDark, marginTop: 2 }}>
-                  {item.region}
-                </Text>
-              </View>
-              <ScoreStamp score={item.score} size="md" label="Destination" />
-            </View>
-          </View>
-        ) : (
-          <View style={{ backgroundColor: colors.cream, padding: 16, gap: 14 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              {profile(false)}
-              {example && <ExampleTag />}
-              <MonthPill month={item.month} />
-            </View>
-            <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
-              <View style={{ flex: 1 }}>
-                <Text {...fitLines(item.place)} style={{ fontFamily: fonts.displayItalic, fontSize: feedSize + 4, lineHeight: Math.round((feedSize + 4) * 1.1), color: colors.ink }}>
-                  {item.place}
-                </Text>
-                <Text variant="label" style={{ marginTop: 2 }}>
-                  {item.region}
-                </Text>
-              </View>
-              <View style={{ transform: [{ rotate: '4deg' }], marginTop: 4 }}>
-                <ScoreStamp score={item.score} size="md" label="Destination" />
-              </View>
-            </View>
-            {(!!quote || !!item.stayName) && (
-              <View style={{ flexDirection: 'row', borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 14 }}>
-                {!!quote && (
-                  <Text numberOfLines={who ? undefined : 5} style={{ flex: 1.1, fontFamily: fonts.displayItalic, fontSize: 17, lineHeight: 24, color: colors.ink, paddingRight: item.stayName ? 14 : 0 }}>
-                    “{quote}”
-                  </Text>
-                )}
-                {!!quote && !!item.stayName && <View style={{ width: 1, backgroundColor: colors.line }} />}
-                {!!item.stayName && (
-                  <View style={{ flex: 1, paddingLeft: quote ? 14 : 0, gap: 3 }}>
-                    <Text variant="label" style={{ fontSize: 10 }}>
-                      Stayed at
-                    </Text>
-                    <Text variant="strong" style={{ fontSize: 14.5, lineHeight: 19 }}>
-                      {item.stayName}
-                    </Text>
-                    {!!item.stayType && <Text variant="tiny">{item.stayType}</Text>}
-                    <Text variant="small" style={{ color: colors.accentText, marginTop: 6 }}>
-                      {more}
-                    </Text>
-                  </View>
-                )}
-              </View>
-            )}
-            {actions}
-          </View>
-        )}
-        {hasPhoto && (!!quote || !!item.stayName || !!actions) && (
-          <View style={{ padding: 16, gap: 14 }}>
-            {!!quote && (
-              <Text variant="quote" numberOfLines={who ? undefined : 4}>
-                {item.quote}
-              </Text>
-            )}
-            {!!item.stayName && (
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.sageSoft, borderRadius: radius.md, padding: 10 }}>
-                <View style={{ flex: 1 }}>
-                  <Text variant="label" style={{ fontSize: 10 }}>
-                    Stayed at{item.stayType ? ` · ${item.stayType}` : ''}
-                  </Text>
-                  <Text variant="strong" numberOfLines={1} style={{ fontSize: 15 }}>
-                    {item.stayName}
-                  </Text>
-                </View>
-                <Text variant="small" style={{ color: colors.accentText }}>
-                  {more}
-                </Text>
-              </View>
-            )}
-            {actions}
-          </View>
-        )}
-      </Card>
     </Pressable>
   );
 }

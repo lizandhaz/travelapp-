@@ -86,7 +86,8 @@ export default function Home() {
   return (
     <Screen tabBar>
       <View style={{ paddingHorizontal: GUTTER, paddingTop: 16, flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' }}>
-        <Wordmark />
+        {/* On a 320-wide phone the tagline doesn't fit beside the two buttons, so it's left off there. */}
+        <Wordmark tagline={width >= 360} />
         <View style={{ flexDirection: 'row', gap: 10, marginTop: 2 }}>
           <IconCircle label="Find friends" onPress={() => router.push('/people')}>
             <AddPersonIcon color={colors.ink} />
@@ -120,7 +121,8 @@ export default function Home() {
                   <View style={{ position: 'absolute', left: 20, right: 20, bottom: 20, flexDirection: 'row', alignItems: 'flex-end', gap: 10 }}>
                     <View style={{ flex: 1 }}>
                       <Text {...fitLines(p.name)} style={{ fontFamily: fonts.displayBold, fontSize: nameSize, lineHeight: Math.round(nameSize * 1.12), color: colors.onDark }}>{p.name}</Text>
-                      <Text variant="label" style={{ color: colors.onDark, marginTop: 4 }} numberOfLines={1}>
+                      {/* Two lines rather than "QUEENSLAND, AUS…". */}
+                      <Text variant="label" style={{ color: colors.onDark, marginTop: 4 }} numberOfLines={2}>
                         {p.sub}
                       </Text>
                     </View>
@@ -148,7 +150,8 @@ export default function Home() {
       {/* A line across, then what friends rated, newest first */}
       <View style={{ height: 1, backgroundColor: colors.line, marginHorizontal: GUTTER, marginTop: 34 }} />
       <View style={{ marginTop: 28 }}>
-        <SectionHeader action={realFeed && realFeed.length > 0 ? 'Find friends' : undefined} onAction={() => router.push('/people')}>
+        {/* No "Find friends" link here: it's the button at the top of Home (and in the banner when you follow nobody yet). */}
+        <SectionHeader>
           <AccentTitle before="From your" accent="friends" variant="heading" />
         </SectionHeader>
         <View style={{ paddingHorizontal: GUTTER, gap: 18 }}>
@@ -180,8 +183,9 @@ export default function Home() {
 function Feed({ items }: { items: FeedItem[] }) {
   return (
     <View style={{ gap: 30 }}>
-      {items.map((f) => (
-        <FlipPostcard key={f.id ?? `${f.who}-${f.place}`} item={f} />
+      {/* "Tap to turn over" only on the first card: said once, not on every postcard. */}
+      {items.map((f, i) => (
+        <FlipPostcard key={f.id ?? `${f.who}-${f.place}`} item={f} hint={i === 0} />
       ))}
     </View>
   );

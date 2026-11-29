@@ -172,7 +172,12 @@ export default function ListScreen() {
         <View style={{ padding: GUTTER, paddingTop: 14, gap: 16 }}>
           <BackButton />
           {error ? (
-            <Text variant="body">{error.message}</Text>
+            <>
+              <Text variant="body" accessibilityRole="alert">
+                {error.message}
+              </Text>
+              <Button title="Try again" kind="outline" onPress={() => load()} style={{ alignSelf: 'flex-start' }} />
+            </>
           ) : board === null ? (
             <Text variant="body">That board couldn’t be found. It may have been deleted.</Text>
           ) : (
@@ -356,7 +361,7 @@ export default function ListScreen() {
           <ScrollView contentContainerStyle={{ paddingHorizontal: GUTTER, gap: 12, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
             {sheet === 'spot' && dest ? (
               <>
-                <Input value={spotQuery} onChangeText={setSpotQuery} placeholder={`Search hotels, restaurants and things to do`} accessibilityLabel={`Search ${dest.place.name}'s hotels, restaurants and things to do`} autoCorrect={false} autoFocus icon={<SearchIcon color={colors.muted} />} />
+                <Input value={spotQuery} onChangeText={setSpotQuery} placeholder="Hotels, food, things to do" accessibilityLabel={`Search ${dest.place.name}'s hotels, restaurants and things to do`} autoCorrect={false} autoFocus icon={<SearchIcon color={colors.muted} />} />
                 <SpotChoices options={spotOptions(destSlug, spotQuery)} saved={savedNames} busy={busy} onAdd={addSpot} />
                 <CustomSpot query={spotQuery} place={dest.place.name} saved={savedNames} busy={busy} onAdd={addSpot} />
                 <Pressable onPress={() => setSheet('place')} accessibilityRole="button" style={{ paddingVertical: 8 }}>
@@ -630,7 +635,8 @@ function SpotRow({ item, onRemove, slug, showPlace = false, first = false }: { i
           </Text>
         )}
       </Pressable>
-      <Pressable onPress={onRemove} accessibilityRole="button" accessibilityLabel={`Remove ${item.name} from this board`} hitSlop={8}>
+      {/* A 32-point box (48 with its slop), so the thin × is easy to hit. */}
+      <Pressable onPress={onRemove} accessibilityRole="button" accessibilityLabel={`Remove ${item.name} from this board`} hitSlop={8} style={{ width: 32, height: 32, alignItems: 'center', justifyContent: 'center' }}>
         <Text style={{ fontFamily: fonts.sansSemiBold, fontSize: 18, color: colors.muted }}>×</Text>
       </Pressable>
     </View>

@@ -5,7 +5,7 @@ import { getPlace, places } from './sample';
 import { OSM_HOTELS } from './osmHotels';
 import { GUIDE_AREAS, STAY_CATALOG } from './stayCatalog';
 import { STAY_GUIDE } from './stayGuide';
-import { fold, stayMatchRank } from './stayQuery';
+import { fold, prepareQuery, prepareStay, rankPrepared, type PreparedStay } from './stayQuery';
 
 /**
  * Every place to stay we know for a place page (owner, Nov 2026: "not enough hotels"): the page's own picks
@@ -160,6 +160,8 @@ export type HotelHit = {
 };
 
 let everything: HotelHit[] | null = null;
+// Each hotel's words tidied once (same order as `everything`), so a search doesn't redo it for ~11,000 hotels per letter.
+let prepared: PreparedStay[] = [];
 function allHotels(): HotelHit[] {
   if (everything) return everything;
   const seen = new Set<string>();
@@ -188,14 +190,16 @@ function allHotels(): HotelHit[] {
     }
   }
   everything = list;
+  prepared = list.map((h) => prepareStay({ name: h.name, where: `${h.where} ${h.country}` }));
   return list;
 }
 
 /** Hotels for what's typed, best first: forgiving of partial names, slips and sound-alikes (lib/stayQuery.ts). */
 export function searchHotels(query: string, limit = 12): HotelHit[] {
-  if (query.trim().length < 2) return [];
+  const q = query.trim().length >= 2 ? prepareQuery(query) : null;
+  if (!q) return [];
   return allHotels()
-    .map((h, i) => ({ h, i, r: stayMatchRank(query, { name: h.name, where: `${h.where} ${h.country}` }) }))
+    .map((h, i) => ({ h, i, r: rankPrepared(q, prepared[i]) }))
     .filter((x): x is { h: HotelHit; i: number; r: number } => x.r != null)
     .sort((a, b) => a.r - b.r || a.i - b.i)
     .slice(0, limit)

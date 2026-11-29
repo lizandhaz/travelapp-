@@ -58,16 +58,13 @@ export function PlaceFacts({ detail }: { detail: PlaceDetail }) {
           ))}
         </View>
       )}
+      {/* Who it suits, as one line of text rather than a row of chips. */}
       {detail.goodFor.length > 0 && (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10, borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 10 }}>
           <Text variant="label">Good for</Text>
-          {detail.goodFor.map((g) => (
-            <View key={g} style={{ backgroundColor: tint(colors.sage, 0.35), borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4 }}>
-              <Text variant="small" style={{ color: colors.ink }}>
-                {g}
-              </Text>
-            </View>
-          ))}
+          <Text variant="small" style={{ color: colors.ink, flex: 1 }}>
+            {detail.goodFor.join(' · ')}
+          </Text>
         </View>
       )}
     </View>
@@ -897,7 +894,7 @@ export function PlaceMapSection({ slug, name }: { slug: string; name: string }) 
           {/* The name leads; a small line only when it adds something (owner, Nov 2026: "Eat" under every restaurant
               in "Where to eat" said nothing new); the score sits quietly on the right. */}
           <View style={{ flex: 1, gap: 1 }}>
-            <Text variant="strong" numberOfLines={1} style={{ fontSize: 15 }}>
+            <Text variant="strong" numberOfLines={2} style={{ fontSize: 15 }}>
               {s.name}
             </Text>
             {(() => {

@@ -21,8 +21,6 @@ export const STYLE_LABEL: Record<HotelStyle, string> = {
   city: 'City hotels',
 };
 
-/** The class words, 1–5. */
-export const TIER_LABEL = ['', 'Simple', 'Comfortable', 'Upscale', 'Luxury', 'Ultra-luxury'];
 
 export type Brand = { id: string; name: string; tier: number; styles: HotelStyle[]; re: RegExp; /** Offered on the "Hotels you love" page. */ pick?: boolean };
 

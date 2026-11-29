@@ -322,6 +322,8 @@ export const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
+    // Lets a box be narrower than the text field's natural width (the web gives inputs a wide default).
+    minWidth: 0,
     paddingVertical: 15,
     fontFamily: fonts.sans,
     fontSize: 17,

@@ -32,7 +32,9 @@ export function wishPlaces(items: BoardItem[]): MapPlace[] {
 
 /** Your map's places, loaded each time the screen comes into view (for the full-screen map). */
 export function useTravelPlaces() {
-  const [data, setData] = useState<{ been: MapPlace[]; wish: MapPlace[]; countries: number; failed?: string } | null>(null);
+  const [data, setData] = useState<{ been: MapPlace[]; wish: MapPlace[]; countries: number; failed?: string; retry?: () => void } | null>(null);
+  // Bumped by "Try again" after a failed load, which runs the load again.
+  const [attempt, setAttempt] = useState(0);
   useFocusEffect(
     useCallback(() => {
       let active = true;
@@ -46,11 +48,19 @@ export function useTravelPlaces() {
           });
         })
         // A failed load says so, rather than an empty map that looks like you've been nowhere (overnight audit).
-        .catch((e: Error) => active && setData({ been: [], wish: [], countries: 0, failed: e.message }));
+        .catch((e: Error) => {
+          if (!active) return;
+          const retry = () => {
+            setData(null);
+            setAttempt((n) => n + 1);
+          };
+          setData({ been: [], wish: [], countries: 0, failed: e.message, retry });
+        });
       return () => {
         active = false;
       };
-    }, []),
+      // eslint-disable-next-line react-hooks/exhaustive-deps -- `attempt` is only here to run the load again
+    }, [attempt]),
   );
   return data;
 }

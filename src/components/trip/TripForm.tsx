@@ -549,7 +549,7 @@ export function TripForm({
               <LockIcon color={colors.ink} size={22} strokeWidth={1.8} />
               <View style={{ flex: 1 }}>
                 <Text variant="strong">Just me</Text>
-                <Text variant="tiny">{visibility === 'private' ? 'Only you will ever see this trip.' : 'Your followers can see it. Trips are only shared once you’re home.'}</Text>
+                <Text variant="tiny">{visibility === 'private' ? 'Only you will ever see this trip.' : 'Off: your followers can see it.'}</Text>
               </View>
               <Switch
                 value={visibility === 'private'}
@@ -624,7 +624,8 @@ function SheetRow({
       >
         <View style={{ width: 22, alignItems: 'center' }}>{icon}</View>
         <View style={{ flex: 1 }}>
-          <Text variant="body" numberOfLines={1} style={{ fontFamily: fonts.sansMedium }}>
+          {/* Wraps on a small phone rather than "When did yo… Choose". */}
+          <Text variant="body" numberOfLines={2} style={{ fontFamily: fonts.sansMedium }}>
             {title}
           </Text>
           {/* A long answer goes under the title, so neither gets squashed. */}

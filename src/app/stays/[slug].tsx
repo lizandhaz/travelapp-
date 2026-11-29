@@ -8,7 +8,7 @@ import { PriceSlider } from '@/components/place';
 import { ScoreStamp } from '@/components/ScoreStamp';
 import { Text } from '@/components/Text';
 import { BackButton, Chip, Input, PageTitle, Screen } from '@/components/ui';
-import { colors, fonts, GUTTER, radius } from '@/constants/theme';
+import { colors, fonts, GUTTER } from '@/constants/theme';
 import { hotelInfo } from '@/lib/hotels';
 import { parseStaySub } from '@/lib/placeFeatures';
 import { rankStays, type RankedStay } from '@/lib/rankedStays';
@@ -76,14 +76,15 @@ export default function AllStays() {
       </ScrollView>
       {new Set(known).size >= 2 && <PriceSlider prices={known} value={maxPrice} onChange={setMaxPrice} shown={shown.length} total={all.length} />}
 
-      <View style={{ paddingHorizontal: GUTTER, gap: 10, paddingBottom: 40 }}>
+      {/* A clean list with thin lines between hotels, not a bordered box around each of dozens (overnight audit). */}
+      <View style={{ paddingHorizontal: GUTTER, paddingBottom: 40 }}>
         {shown.length === 0 && (
           <Text variant="small" style={{ paddingVertical: 12 }}>
             No stays match. Try another filter, or slide the price right.
           </Text>
         )}
-        {shown.map((s) => (
-          <StayLine key={s.name} stay={s} slug={slug} />
+        {shown.map((s, i) => (
+          <StayLine key={s.name} stay={s} slug={slug} first={i === 0} />
         ))}
         {maxPrice != null && all.some((_, i) => priced[i] == null) && (
           <Text variant="tiny" style={{ marginTop: 4 }}>
@@ -95,7 +96,7 @@ export default function AllStays() {
   );
 }
 
-function StayLine({ stay: s, slug }: { stay: RankedStay; slug: string }) {
+function StayLine({ stay: s, slug, first }: { stay: RankedStay; slug: string; first: boolean }) {
   const { priceFrom } = parseStaySub(s.sub);
   const bits = [s.type, s.stars ? '★'.repeat(s.stars) : null, s.area, priceFrom != null ? `from £${priceFrom}` : s.custom ? 'Added by you' : 'Price to check'].filter(Boolean);
   const friend = s.sub?.match(/·\s*([A-Z][\w'-]*) stayed/)?.[1];
@@ -105,7 +106,7 @@ function StayLine({ stay: s, slug }: { stay: RankedStay; slug: string }) {
       onPress={() => router.push({ pathname: '/stay/[slug]', params: { slug, name: s.name } })}
       accessibilityRole="link"
       accessibilityLabel={[s.name, s.loved ? 'You loved this' : null, bits.map((x) => (/^★+$/.test(x ?? '') ? `${x!.length} stars` : x)).join(', '), s.because, s.score != null ? `${formatScore(s.score)} out of 10` : null].filter(Boolean).join('. ')}
-      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radius.lg, borderWidth: s.featured ? 2 : 1, borderColor: s.featured ? colors.olive : colors.line, backgroundColor: pressed ? colors.sageSoft : colors.card })}
+      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, borderTopWidth: first ? 0 : 1, borderTopColor: colors.line, opacity: pressed ? 0.6 : 1 })}
     >
       <View style={{ flex: 1, gap: 3 }}>
         {s.loved ? (
@@ -120,12 +121,12 @@ function StayLine({ stay: s, slug }: { stay: RankedStay; slug: string }) {
         <Text numberOfLines={2} style={{ fontFamily: fonts.display, fontSize: 18, lineHeight: 22, color: colors.ink }}>
           {s.name}
         </Text>
-        <Text variant="tiny" numberOfLines={1}>
+        <Text variant="tiny" numberOfLines={2}>
           {bits.join(' · ')}
           {friend ? ` · ${friend} stayed` : ''}
         </Text>
         {!!s.because && (
-          <Text variant="tiny" numberOfLines={1} style={{ color: s.against ? colors.muted : colors.olive }}>
+          <Text variant="tiny" numberOfLines={2} style={{ color: s.against ? colors.muted : colors.olive }}>
             {s.because}
           </Text>
         )}

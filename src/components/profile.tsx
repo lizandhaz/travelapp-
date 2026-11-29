@@ -129,15 +129,16 @@ export function FollowRow({ title, on, followsYou, onPress, disabled, accessibil
  * boxes "look a bit generic"; "lighter and more editorial"). The travel map sits directly under it, so stats and map
  * read as one section. `onCountries` makes Countries and "% of the world" tappable (You: the countries you've been to).
  */
-export function ProfileStats({ trips, countries, onCountries }: { trips: number; countries: number; onCountries?: () => void }) {
+export function ProfileStats({ trips, countries, onCountries, known = true }: { trips: number; countries: number; onCountries?: () => void; /** False while trips are loading or couldn't load: dashes, not a misleading 0. */ known?: boolean }) {
   const hint = 'Shows the countries you’ve been to.';
+  const open = known ? onCountries : undefined;
   return (
     <View style={{ marginHorizontal: GUTTER, marginTop: 24, flexDirection: 'row', alignItems: 'stretch', borderTopWidth: 1, borderColor: colors.line, paddingTop: 16, paddingBottom: 4 }}>
-      <Stat label={trips === 1 ? 'Trip' : 'Trips'} value={trips} />
+      <Stat label={trips === 1 ? 'Trip' : 'Trips'} value={known ? trips : '–'} />
       <View style={{ width: 1, backgroundColor: colors.line }} />
-      <Stat label={countries === 1 ? 'Country' : 'Countries'} value={countries} onPress={onCountries} a11y={`${countries} ${countries === 1 ? 'country' : 'countries'}. ${hint}`} />
+      <Stat label={countries === 1 ? 'Country' : 'Countries'} value={known ? countries : '–'} onPress={open} a11y={`${countries} ${countries === 1 ? 'country' : 'countries'}. ${hint}`} />
       <View style={{ width: 1, backgroundColor: colors.line }} />
-      <Stat label="Of the world" value={worldShare(countries)} onPress={onCountries} a11y={`${worldShare(countries)} of the world. ${hint}`} />
+      <Stat label="Of the world" value={known ? worldShare(countries) : '–'} onPress={open} a11y={`${worldShare(countries)} of the world. ${hint}`} />
     </View>
   );
 }

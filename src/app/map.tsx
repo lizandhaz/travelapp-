@@ -3,7 +3,7 @@ import { ActivityIndicator, View } from 'react-native';
 import { AccentTitle } from '@/components/AccentTitle';
 import { TravelMapFull } from '@/components/TravelMap';
 import { Text } from '@/components/Text';
-import { BackButton, PageTitle, Screen } from '@/components/ui';
+import { BackButton, Button, PageTitle, Screen } from '@/components/ui';
 import { colors, GUTTER } from '@/constants/theme';
 import { useTravelPlaces } from '@/lib/travelPlaces';
 
@@ -19,9 +19,12 @@ export default function MapScreen() {
         <AccentTitle before="Your travel" accent="map" />
       </PageTitle>
       {data?.failed ? (
-        <Text variant="body" accessibilityRole="alert" style={{ paddingHorizontal: GUTTER }}>
-          {data.failed}
-        </Text>
+        <View style={{ paddingHorizontal: GUTTER, gap: 14, alignItems: 'flex-start' }}>
+          <Text variant="body" accessibilityRole="alert">
+            {data.failed}
+          </Text>
+          {!!data.retry && <Button title="Try again" kind="outline" onPress={data.retry} />}
+        </View>
       ) : data ? (
         <TravelMapFull been={data.been} wish={data.wish} />
       ) : (

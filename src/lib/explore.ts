@@ -259,7 +259,7 @@ const TRAVEL_TIME = /\b(flight|drive|train|eurostar|ferry)\b/i;
  * ranks (taste, season and how easy the journey is; nearbyTrips.ts) follow RHYTHM, each followed by two of the other
  * cards (stays, food, gems…), and their line becomes the place's kind plus at most one reason. Places it doesn't rank
  * (ones you've been to) follow in the same rhythm. The London-only travel times from the prototype ("2h 16m by
- * Eurostar") stay only when `nearLondon`. No city: the feed's own order.
+ * Eurostar") stay only when `nearLondon`, with or without a city set. No city: the feed's own order.
  */
 export function curateExploreFeed(feed: FeedItem[], featured: readonly { slug: string }[], nearby: readonly NearbyGroup[] = [], nearLondon = false): FeedItem[] {
   const seen = new Set(featured.map(({ slug }) => slug));
@@ -273,7 +273,9 @@ export function curateExploreFeed(feed: FeedItem[], featured: readonly { slug: s
     placesBySlug.set(tile.slug, tile);
     return true;
   });
-  if (!nearby.some((g) => g.places.length)) return unique;
+  // London's travel times only make sense from London: without a nearby city they give way to the place's kind too.
+  const plain = (tile: FeedItem) => (!nearLondon && TRAVEL_TIME.test(tile.sub) && tile.slug ? { ...tile, sub: kicker(tile.slug) || tile.sub } : tile);
+  if (!nearby.some((g) => g.places.length)) return unique.map(plain);
 
   const pools = new Map(
     nearby.map(({ id, places }) => [
@@ -297,7 +299,7 @@ export function curateExploreFeed(feed: FeedItem[], featured: readonly { slug: s
   const picked = new Set(picks.map(({ tile }) => tile));
   const rest = unique
     .filter((tile) => tile.kind === 'place' && !picked.has(tile))
-    .map((tile) => (!nearLondon && TRAVEL_TIME.test(tile.sub) && tile.slug ? { ...tile, sub: kicker(tile.slug) || tile.sub } : tile));
+    .map(plain);
   const things = unique.filter((tile) => tile.kind !== 'place');
   return [...[...picks.map(({ card }) => card), ...rest].flatMap((card) => [card, ...things.splice(0, 2)]), ...things];
 }

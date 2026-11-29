@@ -89,23 +89,19 @@ export function ListCover({ board, style }: { board: Board; style?: ViewStyle })
 }
 
 /**
- * One-tap "Want to go": a pill on a photo (variant "photo") or a full-width
- * button (variant "block"). Teal with a tick once it's on your list.
+ * One-tap "Want to go" on a place page: a full-width button, olive with a tick once it's on your board.
  */
 export function WantToGoButton({
   saved,
   busy,
   onPress,
-  variant,
   style,
 }: {
   saved: boolean;
   busy?: boolean;
   onPress: () => void;
-  variant: 'photo' | 'block';
   style?: ViewStyle;
 }) {
-  const block = variant === 'block';
   return (
     <Pressable
       onPress={onPress}
@@ -123,17 +119,17 @@ export function WantToGoButton({
           justifyContent: 'center',
           gap: 7,
           borderRadius: radius.pill,
-          paddingHorizontal: block ? 18 : 14,
-          paddingVertical: block ? 14 : 9,
-          backgroundColor: saved ? colors.olive : block ? colors.card : 'rgba(255,255,255,0.94)',
-          borderWidth: block && !saved ? 1.5 : 0,
+          paddingHorizontal: 18,
+          paddingVertical: 14,
+          backgroundColor: saved ? colors.olive : colors.card,
+          borderWidth: saved ? 0 : 1.5,
           borderColor: colors.olive,
         },
         style,
       ]}
     >
-      <WishStar size={block ? 16 : 14} color={saved ? colors.onDark : colors.olive} />
-      <Text style={{ fontFamily: fonts.sansSemiBold, fontSize: block ? 16 : 14, color: saved ? colors.onDark : colors.olive }}>
+      <WishStar size={16} color={saved ? colors.onDark : colors.olive} />
+      <Text style={{ fontFamily: fonts.sansSemiBold, fontSize: 16, color: saved ? colors.onDark : colors.olive }}>
         {saved ? 'Want to go ✓' : 'Want to go'}
       </Text>
     </Pressable>

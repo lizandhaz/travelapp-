@@ -13,6 +13,9 @@ import { searchDepartureCities } from '@/lib/nearbyTrips';
 
 type Preference = Parameters<typeof setDeparturePreference>[1];
 
+// Shown before you type, so the page isn't an empty box (the app is British: UK and Irish cities first).
+const POPULAR = ['London', 'Manchester', 'Birmingham', 'Edinburgh', 'Glasgow', 'Bristol', 'Dublin'];
+
 export default function DepartureCityScreen() {
   const { session } = useAuth();
   const userId = session?.user.id;
@@ -22,7 +25,11 @@ export default function DepartureCityScreen() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const mounted = useRef(false);
-  const matches = useMemo(() => searchDepartureCities(query), [query]);
+  const typed = !!query.trim();
+  const matches = useMemo(
+    () => (query.trim() ? searchDepartureCities(query) : POPULAR.flatMap((name) => searchDepartureCities(name, 1).filter((c) => c.name === name))),
+    [query],
+  );
 
   useEffect(() => {
     mounted.current = true;
@@ -92,16 +99,17 @@ export default function DepartureCityScreen() {
             {preference && <Text variant="strong">From {preference.city.name}, {preference.city.region}</Text>}
             {!!message && <Notice tone="info">{message}</Notice>}
             <Input value={query} onChangeText={setQuery} placeholder="Search for a city or region" accessibilityLabel="Search for a city or region" autoCorrect={false} editable={!busy} />
+            {!typed && matches.length > 0 && <Text variant="label">Popular</Text>}
             {matches.length > 0 ? (
               <Card>
-                {matches.map((city) => (
-                  <Pressable key={city.id} disabled={busy} accessibilityRole="button" accessibilityState={{ selected: city.id === preference?.city.id }} onPress={() => pick({ city, source: 'manual' })} style={{ paddingHorizontal: 16, paddingVertical: 11 }}>
+                {matches.map((city, i) => (
+                  <Pressable key={city.id} disabled={busy} accessibilityRole="button" accessibilityState={{ selected: city.id === preference?.city.id }} onPress={() => pick({ city, source: 'manual' })} style={{ paddingHorizontal: 16, paddingVertical: 11, borderTopWidth: i ? 1 : 0, borderTopColor: colors.line }}>
                     <Text variant="strong">{city.name}</Text>
                     <Text variant="small">{city.region}</Text>
                   </Pressable>
                 ))}
               </Card>
-            ) : !!query.trim() && <Text variant="bodySoft">No cities found. Try a nearby town or a different spelling.</Text>}
+            ) : typed && <Text variant="bodySoft">No cities found. Try a nearby town or a different spelling.</Text>}
             {canUseDeviceLocation && <Button title="Use my location" kind="outline" disabled={busy} onPress={() => setExplaining(true)} />}
             {preference && <Button title="Remove saved city" kind="outline" disabled={busy} onPress={() => pick(null)} />}
           </>

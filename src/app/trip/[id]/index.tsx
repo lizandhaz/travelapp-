@@ -93,12 +93,11 @@ export default function TripScreen() {
   const h = screenW * 0.95;
   // Big, but each word on one line and clear of the score stamp (lib/fit.ts).
   const titleSize = fitWordSize(main.name, screenW - GUTTER * 2 - 100, 46, 28);
+  // One quiet line: how it was and who can see it. Not "1 stay · 2 restaurants · 1 tip", which are the sections just below.
   const summary = [
-    more.length ? `${trip.stops.length} places` : null,
-    trip.stay ? '1 stay' : null,
-    trip.restaurants.length ? `${trip.restaurants.length} ${trip.restaurants.length === 1 ? 'restaurant' : 'restaurants'}` : null,
-    trip.tip ? '1 tip' : null,
+    trip.note ? scoreWord(trip.score) : null,
     trip.wouldReturn === true ? 'Would go back' : trip.wouldReturn === false ? 'Wouldn’t go back' : null,
+    trip.visibility === 'private' ? 'Just me' : 'Followers can see it',
   ].filter(Boolean);
 
   return (
@@ -130,7 +129,8 @@ export default function TripScreen() {
         <Card style={{ flexDirection: 'row' }}>
           <Info label="With" big={companionsLabel(trip.companions) ?? '–'} small={trip.companions ? (trip.companions === 'solo' ? 'just you' : trip.companions === 'work' ? 'a work trip' : 'together') : 'not added'} />
           <Info label="How long" big={nights ? String(nights) : '–'} small={nights ? (nights === 1 ? 'night' : 'nights') : 'not added'} border />
-          <Info label="When" {...whenInfo(trip)} border />
+          {/* The month is already on the photo; "When" only adds something with exact dates ("10–17 Aug 2026"). */}
+          {!!trip.dates && <Info label="When" {...whenInfo(trip.dates)} border />}
         </Card>
         <TripPeople tripId={trip.id} />
 
@@ -155,7 +155,7 @@ export default function TripScreen() {
             </Text>
           )}
           <Text variant="small">
-            {[trip.note ? scoreWord(trip.score) : null, ...summary, trip.visibility === 'private' ? 'Just me' : 'Followers'].filter(Boolean).join(' · ')}
+            {summary.join(' · ')}
           </Text>
           <Text variant="tiny">Added {addedOn(trip.createdAt)}</Text>
         </View>
@@ -322,10 +322,8 @@ function TripPhoto({ path, index }: { path: string; index: number }) {
   );
 }
 
-/** "When" on the trip: the month and year, or with exact dates "10–17" / "Aug 2026" (or "28 Aug" / "– 3 Sep 2026"). */
-function whenInfo(trip: Trip): { big: string; small: string } {
-  if (!trip.dates) return { big: MONTH_NAMES_SHORT[monthIndexOf(trip.month)], small: String(yearOf(trip.month)) };
-  const { start, end } = trip.dates;
+/** "When" on a trip with exact dates: "10–17" / "Aug 2026" (or "28 Aug" / "– 3 Sep 2026"). */
+function whenInfo({ start, end }: NonNullable<Trip['dates']>): { big: string; small: string } {
   const sameMonth = start.slice(0, 7) === end.slice(0, 7);
   return sameMonth
     ? { big: `${dayOf(start)}–${dayOf(end)}`, small: `${MONTH_NAMES_SHORT[monthIndexOf(start)]} ${yearOf(start)}` }

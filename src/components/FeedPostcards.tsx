@@ -106,7 +106,6 @@ const Hint = ({ hint, onDark = false }: { hint?: string; onDark?: boolean }) =>
     </Text>
   ) : null;
 
-/** The front without a photo: a muted travel map around the place with a terracotta pin, and the place's name. */
 /**
  * A muted map of the area around a place with a terracotta pin, filling its parent (absolute). Used by the feed's
  * no-photo postcard front and the trip page's header.
@@ -132,6 +131,7 @@ export function MapBackdrop({ place, country, width, height }: { place: string; 
   );
 }
 
+/** The front without a photo: a muted travel map around the place with a terracotta pin, and the place's name. */
 function MapFront({ item, width, height, hint, compact = false }: { item: FeedItem; width: number; height: number; hint?: string; compact?: boolean }) {
   const pad = compact ? 12 : 18;
   const size = compact ? fitWordSize(item.place, width - pad * 2, 22, 13) : fitWordSize(item.place, width - 40, 38, 22);
@@ -180,9 +180,10 @@ const Actions = ({ item }: { item: FeedItem }) => <TripActions id={idOf(item)} w
 
 /**
  * A friend's trip as a postcard you tap to turn over. On the trip's own page (`link={false}`) it leaves out the
- * "Their trip →" link. `profile` is where the face goes for a real person (sample friends are found by name).
+ * "Their trip →" link. `profile` is where the face goes for a real person (sample friends are found by name). `hint`
+ * shows "Tap to turn over" (the feed shows it on its first card only).
  */
-export function FlipPostcard({ item, link = true, profile }: { item: FeedItem; link?: boolean; profile?: Href | null }) {
+export function FlipPostcard({ item, link = true, profile, hint = true }: { item: FeedItem; link?: boolean; profile?: Href | null; hint?: boolean }) {
   const width = appWidth() - GUTTER * 2;
   const height = Math.round(Math.min(380, width * 0.86));
   const [turn] = useState(() => new Animated.Value(0));
@@ -205,7 +206,7 @@ export function FlipPostcard({ item, link = true, profile }: { item: FeedItem; l
         style={{ height }}
       >
         <Animated.View style={[face, { transform: [{ perspective: 1200 }, { rotateY: front }] }]} pointerEvents={back ? 'none' : 'auto'}>
-          <PostcardFront item={item} width={width} height={height} hint="Tap to turn over ↻" />
+          <PostcardFront item={item} width={width} height={height} hint={hint ? 'Tap to turn over ↻' : undefined} />
         </Animated.View>
         <Animated.View style={[face, { transform: [{ perspective: 1200 }, { rotateY: rear }] }]} pointerEvents={back ? 'auto' : 'none'}>
           <PostcardBack item={item} quote={quote} height={height} link={link} />

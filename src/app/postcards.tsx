@@ -129,9 +129,8 @@ export default function Postcards() {
         ) : live == null ? (
           <ActivityIndicator color={colors.accent} />
         ) : activity.length === 0 ? (
-          <Card style={{ padding: 16 }}>
-            <Text variant="bodySoft">When friends like or comment on your trips, or start following you, it shows up here.</Text>
-          </Card>
+          // A quiet line, not a box (overnight audit: fewer boxes).
+          <Text variant="bodySoft">When friends like or comment on your trips, or start following you, it shows up here.</Text>
         ) : (
           activity.map((p, i) => <LiveRow key={`${p.kind}-${p.actorId}-${p.createdAt}-${i}`} p={p} isNew={!seenAt || p.createdAt > seenAt} />)
         )}

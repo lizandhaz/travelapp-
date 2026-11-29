@@ -1,9 +1,8 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
-
+import { currentAccount, getForAccount, removeForAccount, setForAccount } from './accountStore';
 import { tasteChanged } from './tasteEvents';
 
 /**
- * What your scores are allowed to use, switched in Settings → Your scores. Stored on the phone.
+ * What your scores are allowed to use, switched in Settings → Your scores. Stored on the phone, for each account.
  * Everything is on unless you turn it off. (The places you look at have their own switch in views.ts,
  * because turning that off also stops them being recorded.)
  */
@@ -18,29 +17,34 @@ export type MatchSettings = {
 
 const KEY = 'match-settings';
 export const DEFAULT_MATCH_SETTINGS: MatchSettings = { trips: true, saves: true, friends: true };
-let cached: MatchSettings | null = null;
+// Remembered for the account it was read for, so signing in as someone else reads theirs.
+let cached: { user: string | null; settings: MatchSettings } | null = null;
 
 /** Forget these settings on this phone (when an account is deleted). */
-export async function forgetMatchSettings() {
+export async function forgetMatchSettings(user?: string | null) {
   cached = null;
-  await AsyncStorage.removeItem(KEY).catch(() => {});
+  await removeForAccount(KEY, user).catch(() => {});
 }
 
 export async function getMatchSettings(): Promise<MatchSettings> {
-  if (cached) return cached;
+  const user = await currentAccount();
+  if (cached && cached.user === user) return cached.settings;
+  let settings: MatchSettings;
   try {
-    const raw = await AsyncStorage.getItem(KEY);
-    cached = { ...DEFAULT_MATCH_SETTINGS, ...(raw ? (JSON.parse(raw) as Partial<MatchSettings>) : {}) };
+    const raw = await getForAccount(KEY, user);
+    settings = { ...DEFAULT_MATCH_SETTINGS, ...(raw ? (JSON.parse(raw) as Partial<MatchSettings>) : {}) };
   } catch {
-    cached = { ...DEFAULT_MATCH_SETTINGS };
+    settings = { ...DEFAULT_MATCH_SETTINGS };
   }
-  return cached;
+  cached = { user, settings };
+  return settings;
 }
 
 export async function setMatchSetting(key: keyof MatchSettings, on: boolean): Promise<MatchSettings> {
+  const user = await currentAccount();
   const next = { ...(await getMatchSettings()), [key]: on };
-  cached = next;
-  await AsyncStorage.setItem(KEY, JSON.stringify(next)).catch(() => {});
+  cached = { user, settings: next };
+  await setForAccount(KEY, JSON.stringify(next), user).catch(() => {});
   tasteChanged();
   return next;
 }

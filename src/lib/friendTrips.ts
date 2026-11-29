@@ -37,8 +37,6 @@ export type FriendTrip = {
   tips: PlaceDetail['tips'];
 };
 
-/** How many photos a trip has (sample or real). */
-export const photoCount = (t: FriendTrip) => t.photoUrls?.length ?? t.photos.length;
 
 /** Photo i of a trip, as props for PhotoFill / PhotoTile / PhotoStamp: { photo } or { uri }, or null. */
 export function tripPic(t: FriendTrip, i: number): { photo?: PhotoName; uri?: string } | null {

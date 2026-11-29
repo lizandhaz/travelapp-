@@ -75,12 +75,12 @@ export async function deleteMyAccount(): Promise<void> {
   // Also forget what was kept only on this phone (overnight audit): saved friends' trips and likes on example trips,
   // setup answers, score settings, hotels you love and the departure city. "Delete account" deletes everything, here too.
   await Promise.all([
-    forgetLocalReactions(),
-    forgetStartTaste(),
-    forgetMatchSettings(),
+    forgetLocalReactions(me),
+    forgetStartTaste(me),
+    forgetMatchSettings(me),
     forgetHotelPrefs(me),
     forgetLovedHotels(me),
-    forgetViewsSetting(),
+    forgetViewsSetting(me),
     me ? setDeparturePreference(me, null).catch(() => {}) : Promise.resolve(),
   ]);
   await supabase.auth.signOut();

@@ -5,7 +5,6 @@ import { ActivityIndicator, Pressable, View } from 'react-native';
 import { AccentTitle } from '@/components/AccentTitle';
 import { SavedTripCard } from '@/components/cards';
 import { useSavedTrips } from '@/lib/reactions';
-import { PlusIcon } from '@/components/Icons';
 import { ListCover, WishStar } from '@/components/lists';
 import { LovedHotelsCover } from '@/components/profile';
 import { Text } from '@/components/Text';
@@ -92,7 +91,8 @@ export default function Saved() {
               )}
               <View style={{ flex: 1 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                  <WishStar />
+                  {/* The star once: beside the name only when a photo, not the big star, fills the tile. */}
+                  {!!wish && <WishStar />}
                   <Text variant="subheading">{WISH_LIST_NAME}</Text>
                 </View>
                 <Text variant="small">{wish && wish.items.length ? boardMeta(wish) : 'Places you’d love to go. Save them from any place page.'}</Text>
@@ -105,6 +105,10 @@ export default function Saved() {
             <Text variant="heading" accessibilityRole="header">
               Made by you
             </Text>
+            {/* New boards start from "+ New board" at the top (there used to be a second "New board" tile here too). */}
+            {lists.length === 0 && lovedHotels.length === 0 && (
+              <Text variant="small">Group places you’d love to go, like “Greek islands” or “Summer 2027”. Start one with + New board.</Text>
+            )}
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14 }}>
               {lists.map((b) => (
                 <Pressable key={b.id} style={{ width: '47%' }} onPress={() => router.push(`/list/${b.id}`)} accessibilityRole="button" accessibilityLabel={`${b.name}, ${boardMeta(b)}`}>
@@ -129,28 +133,6 @@ export default function Saved() {
                   </Text>
                 </Pressable>
               )}
-              {/* Same shape as a list: a square, then a name and a line underneath. */}
-              <Pressable onPress={() => router.push('/list/new')} accessibilityRole="button" accessibilityLabel="New board" style={{ width: '47%' }}>
-                <View
-                  style={{
-                    aspectRatio: 1,
-                    borderRadius: radius.lg,
-                    borderWidth: 1.5,
-                    borderStyle: 'dashed',
-                    borderColor: colors.line,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' }}>
-                    <PlusIcon color={colors.stamp} size={22} strokeWidth={2.4} />
-                  </View>
-                </View>
-                <Text variant="strong" style={{ marginTop: 8 }}>
-                  New board
-                </Text>
-                <Text variant="tiny">Start a board</Text>
-              </Pressable>
             </View>
           </View>
 

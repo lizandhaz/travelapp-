@@ -94,7 +94,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     flexDirection: 'row',
     alignItems: 'flex-end',
-    backgroundColor: 'rgba(242,237,226,0.97)',
+    backgroundColor: colors.tabBar,
     borderTopWidth: 1,
     borderTopColor: colors.line,
     paddingHorizontal: 8,

@@ -95,8 +95,11 @@ export default function You() {
           { label: 'Following', n: follows?.following.length, onPress: () => router.push({ pathname: '/people', params: { tab: 'following' } }) },
         ]}
       >
-        {/* One quiet link, not two big buttons: adding a trip is the + in the tab bar. */}
-        <QuietLink title="Find friends" onPress={() => router.push('/people')} />
+        {/* Two quiet links, not two big buttons: adding a trip is the + in the tab bar. */}
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 18 }}>
+          <QuietLink title="Edit profile" onPress={() => router.push('/edit-profile')} />
+          <QuietLink title="Find friends" onPress={() => router.push('/people')} />
+        </View>
       </ProfileTop>
 
       {/* Stats and the map are one section: the line of numbers, then where they are. */}

@@ -1,7 +1,7 @@
 import { plain } from './knownPlaces';
 import { isLoved } from './lovedHotels';
 import { stayKind } from './placeFeatures';
-import { staysFor, type PlaceStay } from './placeStays';
+import { canScoreStay, staysFor, type PlaceStay } from './placeStays';
 import type { useTaste } from './taste';
 
 export type RankedStay = PlaceStay & {
@@ -11,6 +11,8 @@ export type RankedStay = PlaceStay & {
   custom: boolean;
   against: boolean;
 };
+
+const isPicked = (s: PlaceStay) => s.source === 'page' || s.source === 'catalog';
 
 /**
  * A place's stays in the order you see them on its page and on "See all stays" (owner, Nov 2026): every stay we know
@@ -30,10 +32,13 @@ export function rankStays(taste: ReturnType<typeof useTaste>, slug: string, firs
   const stays: RankedStay[] = [...yours, ...known]
     .map((s) => {
       const loved = isLoved(lovedHere, s.name);
-      const why = stayPersonal ? taste.stayWhy(s, slug) : null;
-      return { ...s, loved, custom: yours.includes(s), score: stayPersonal ? taste.stayScoreFor(s, slug) : s.score, match: null, because: loved ? null : (why?.reason ?? null), against: !loved && !!why?.against, featured: false };
+      const scored = canScoreStay(s);
+      const why = stayPersonal && scored ? taste.stayWhy(s, slug) : null;
+      return { ...s, loved, custom: yours.includes(s), score: !scored ? null : stayPersonal ? taste.stayScoreFor(s, slug) : s.score, match: null, because: loved ? null : (why?.reason ?? null), against: !loved && !!why?.against, featured: false };
     })
     .sort((a, b) => (stayPersonal ? (b.score ?? 0) - (a.score ?? 0) : 0))
+    // Hand-picked stays (with prices and friends) before the rest: the guide's and OpenStreetMap's names come after.
+    .sort((a, b) => Number(isPicked(b)) - Number(isPicked(a)))
     .sort((a, b) => Number(b.loved) - Number(a.loved))
     .sort((a, b) => Number(first.includes(b.name)) - Number(first.includes(a.name)));
   const top = stays.find((s) => !s.loved);

@@ -32,6 +32,7 @@ export const colors = {
   skyDeep: '#5b7389', // misty sky, deep enough for white initials
   gold: '#b9975b', // hidden-gem pins on place maps
   onDark: '#faf7f0', // text on photos and dark buttons
+  tabBar: 'rgba(242,237,226,0.97)', // the tab bar: the old oat milk, almost solid (kept when the pages turned white)
 } as const;
 
 /** Font family names, loaded in src/app/_layout.tsx. */

@@ -106,7 +106,6 @@ const Hint = ({ hint, onDark = false }: { hint?: string; onDark?: boolean }) =>
     </Text>
   ) : null;
 
-/** The front without a photo: a muted travel map around the place with a terracotta pin, and the place's name. */
 /**
  * A muted map of the area around a place with a terracotta pin, filling its parent (absolute). Used by the feed's
  * no-photo postcard front and the trip page's header.
@@ -132,6 +131,7 @@ export function MapBackdrop({ place, country, width, height }: { place: string; 
   );
 }
 
+/** The front without a photo: a muted travel map around the place with a terracotta pin, and the place's name. */
 function MapFront({ item, width, height, hint, compact = false }: { item: FeedItem; width: number; height: number; hint?: string; compact?: boolean }) {
   const pad = compact ? 12 : 18;
   const size = compact ? fitWordSize(item.place, width - pad * 2, 22, 13) : fitWordSize(item.place, width - 40, 38, 22);

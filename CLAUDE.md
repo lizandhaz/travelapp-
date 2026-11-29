@@ -393,7 +393,8 @@ src/
     tasteEvents.ts        tasteChanged()/onTasteChanged(): saveTrip/deleteTrip, list changes and new views call it
     views.ts              Place pages you've looked at: recordPlaceView, fetchPlaceViews, clearPlaceViews, on/off setting
     matchSettings.ts      What scores may use (trips, saves, friends; stored on the phone per account): getMatchSettings/setMatchSetting
-    accountStore.ts       Small settings kept on the phone per signed-in account (setup answers, score switches, the views switch); an older
+    accountStore.ts       Small settings kept on the phone per signed-in account (setup answers, score switches, the views switch, saved
+                          friends' trips and likes on example trips); an older
                           one-per-phone value moves to the first account that reads it (overnight audit, Nov 2026)
     samplePeople.ts       Example profiles for the seven sample friends (Harriet added by the owner, Nov 2026; her trips are "said" entries in placeDetails): getPerson, personHref, tripsOf, statsOf, boardsOf (Want to go +
                           a board themed on the holidays they take most), followers worked out from who follows whom
@@ -407,7 +408,8 @@ src/
                           useFriendTrip(id) (sample or real), postedAgo
     reactions.ts          Likes, comments and saved friends' trips (useReactions, toggleLike, addComment, toggleSavedTrip, useSavedTrips).
                           Real trips (uuid) use the database (trip_likes, trip_comments, trip_reactions()); sample trips keep yours on the
-                          phone on top of sample counts. Saving a friend's trip stays on the phone
+                          phone on top of sample counts. Saving a friend's trip stays on the phone. Kept per account (accountStore) and
+                          reloaded when someone signs in or out
     postcardsLive.ts      Real Postcards: fetchMyPostcards (my_postcards()), fetchSeenAt, markPostcardsSeen, useUnreadPostcards/refreshUnread
     share.ts              shareText() (phone share sheet; copies on web) and tripShareText(); boards.ts shareBoard uses it
     knownStays.ts         Stays for suggestions: the stay guide + the sample place details; searchStays(query, tripPlace, limit, tripCountry)

@@ -61,3 +61,41 @@ export async function fetchProfileCard(userId: string): Promise<ProfileCard | nu
     countries: r.countries == null ? null : Number(r.countries),
   };
 }
+
+/** A handle as it will be saved: lowercase, no "@", no spaces around it. */
+export const tidyHandle = (s: string) => s.trim().toLowerCase().replace(/^@+/, '');
+
+/** Why a handle can't be used, or null when it's fine (the database checks the same rule, and whether it's taken). */
+export function handleProblem(handle: string): string | null {
+  const h = tidyHandle(handle);
+  if (h.length < 3) return 'At least 3 characters.';
+  if (h.length > 30) return 'No more than 30 characters.';
+  if (!/^[a-z0-9_]+$/.test(h)) return 'Letters, numbers and underscores only, with no spaces.';
+  return null;
+}
+
+/**
+ * Save your name and handle (owner, Nov 2026: choose your own handle; supabase/migrations/20261208120000_choose_handle.sql).
+ * The name is saved directly; the handle only through set_handle(), which says when it's taken, reserved or changed
+ * too often. Only what changed is sent. Returns the handle as saved.
+ */
+export async function updateProfile(change: { name?: string; handle?: string }): Promise<void> {
+  const me = await myUserId();
+  if (!me) throw new Error('Not signed in');
+  if (change.handle != null) {
+    const { error } = await supabase.rpc('set_handle', { p_handle: tidyHandle(change.handle) });
+    if (error) {
+      const m = error.message ?? '';
+      if (/HANDLE_TAKEN/.test(m)) throw new Error('That handle is taken. Try another.');
+      if (/HANDLE_RESERVED/.test(m)) throw new Error('That handle isn’t available. Try another.');
+      if (/HANDLE_INVALID/.test(m)) throw new Error('Handles are 3 to 30 letters, numbers or underscores.');
+      if (/HANDLE_LIMIT/.test(m)) throw new Error('You’ve changed your handle a few times lately. Try again in a few weeks.');
+      if (error.code === 'PGRST202' || /set_handle/.test(m)) throw new Error('Choosing a handle isn’t switched on yet. The latest database update hasn’t been run.');
+      throw new Error('Couldn’t save your handle. Check you’re online and try again.');
+    }
+  }
+  if (change.name != null) {
+    const { error } = await supabase.from('profiles').update({ name: change.name.trim() }).eq('id', me);
+    if (error) throw new Error('Couldn’t save your name. Check you’re online and try again.');
+  }
+}

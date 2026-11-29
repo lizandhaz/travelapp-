@@ -123,8 +123,8 @@ src/
                           a section, nothing repeated, nothing cut off with "…". Top to bottom:
                           1. ProfileBar: one small plain icon alone in the top right (settings; other profiles: back left, ••• right).
                           2. ProfileTop: picture (tap to change), name, "@handle" + a small lock when private (+ home town on sample friends),
-                             followers / following (tap → people.tsx), then one quiet "Find friends" link (no "Add a trip" button: that's the
-                             tab bar's +). Other profiles: FollowRow, one compact Follow / Following button with "Follows you" as small text.
+                             followers / following (tap → people.tsx), then two quiet text links, "Edit profile" (edit-profile.tsx) and
+                             "Find friends" (no "Add a trip" button: that's the tab bar's +). Other profiles: FollowRow, one compact Follow / Following button with "Follows you" as small text.
                           3. Stats and map as one section: ProfileStats (one serif line with thin dividers, no boxes; Countries and % "Of the
                              world" open CountriesSheet on You) with TravelMapCard directly under it (no heading of its own; a light key line
                              "9 been · 7 want to go · Open map"; hidden when there are no places at all).
@@ -196,6 +196,8 @@ src/
                           taste and the "Tuned to … · Change" pill under a place page's Where to stay
     settings.tsx          Settings (public-profile note, Your scores: switches for my trips / saved places / friends' scores / places
                           I look at, clear viewed places, Blocked people, Privacy policy, sign out, Delete account), opened from You
+    edit-profile.tsx      Edit profile (owner Nov 2026: handles looked auto-generated): your name and your handle ("@" box; checked as you
+                          type: 3–30 letters, numbers or underscores; the database says if it's taken). lib/profiles.ts updateProfile
     privacy.tsx           The privacy policy (plain-English draft; readable signed in or out)
     user/[id].tsx         A real person's profile (owner, Nov 2026), laid out like You: picture, name, @handle · Public/Private profile, follower
                           counts, Follow / Follow back / Requested / Following, ••• Report or block; then only what they share with you
@@ -471,6 +473,12 @@ docs/plan.md              Step-by-step plan
   - `delete_my_account()`: deletes your trips, place names only you used, then your login (everything else cascades); reports you made stay without your name. The app first deletes your files from storage (lib/safety.ts `deleteMyAccount`), then signs you out.
   - App: `components/SafetySheet.tsx` ("Report or block": reason chips, optional words, Send report; Block <name> asks once more) from People (••• on each person), a friend's real trip ("Report this trip or block <who>") and others' real comments ("Report"); Settings has Blocked people (Unblock), Privacy policy, Delete account (asks once more); `app/privacy.tsx` is a plain-English draft policy, readable signed out and linked from Join ("By joining you agree…"). It still needs a legal check and a contact email before launch.
 - **Public profiles** (`20261203120000_public_profiles.sql`, owner Nov 2026; tested on local Postgres incl. refusals): private is the default; public is the person's choice, 18+ only (the existing is_public trigger, rule 3). `profiles.share_trips` / `share_boards` / `share_stats` ('everyone' | 'followers', default everyone) say who sees each part of a public profile. `shares_with_everyone(owner, what)` (public + adult + 'everyone' + no block either way) is added to `can_see_trip`, `can_see_board` and `can_see_photo` (a public adult's profile picture too) and to new policies on trips and boards, so details, place names and photos follow automatically; "Just me" trips are never shown. `profile_card(user)` gives name, handle, picture, public?, follower counts, follow status both ways, what you may see, and (if stats are visible) shared trip and country counts; nothing for a block either way or an under-18 you don't know. App: Settings → Privacy (Public profile switch for over-18s; Everyone / Followers only for trips, boards, stats and travel map; lib/profiles.ts `updatePrivacy`), `app/user/[id].tsx`.
+- **Choose your handle** (`20261208120000_choose_handle.sql`, owner Nov 2026; tested on local Postgres incl. refusals): handles are made
+  at sign-up (name + four digits) and the column still can't be written directly. `set_handle(p_handle)` (security definer, own profile
+  only) tidies it (lowercase, no "@" or spaces around it), keeps the table's rule (`^[a-z0-9_]{3,30}$`), refuses a few reserved words
+  (admin, support, cova…), someone else's handle, and more than 5 changes in 30 days (counted in `handle_changes`, which nobody reads
+  through the app). Errors start HANDLE_INVALID / HANDLE_RESERVED / HANDLE_TAKEN / HANDLE_LIMIT, which the app turns into plain words.
+  Names are saved directly (the `name` column was always editable).
 - **Waitlist** (`20261129120000_waitlist.sql`): `waitlist` (email, unique ignoring case/spaces; source; created_at). RLS on with no grants or policies, so nobody can read or write it directly; signed-out visitors and users add an email only via `join_waitlist(p_email, p_source)` (security definer, checks the email, ignores repeats, at most 30 new sign-ups a minute). The owner reads it in the Supabase dashboard → Table Editor → waitlist.
 - **Loved hotels** (`20261206120000_loved_hotels.sql`, owner Nov 2026; tested on local Postgres incl. refusals): `loved_hotels` (owner_id,
   name 1–120, place_name, country, place_slug, custom, review_status, created_at), once per person per hotel and place (ignoring case/spaces),

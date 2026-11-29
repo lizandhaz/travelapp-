@@ -191,8 +191,9 @@ function HotelSearch({ loved }: { loved: LovedHotel[] }) {
 
   return (
     <View style={{ gap: 12 }}>
+      {/* Not "Hotels you love" again: that's the page's title just above. */}
       <Text variant="label" accessibilityRole="header">
-        Hotels you love
+        Find a hotel
       </Text>
       <Input
         value={query}

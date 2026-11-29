@@ -140,9 +140,9 @@ export default function Settings() {
             </View>
           ) : (
             <>
-              <Row title="Public profile" sub={`Let anyone on ${APP_NAME} see your trips, not just friends.`} value="Off" />
+              <Row title="Public profile" sub={`Let anyone on ${APP_NAME} see your trips, not just followers.`} value="Off" />
               <Text variant="tiny" style={{ paddingHorizontal: 16, paddingBottom: 14 }}>
-                Public profiles are for over-18s. Until then, your profile is just for friends.
+                Public profiles are for over-18s. Until then, only followers you accept see what you share.
               </Text>
             </>
           )}
@@ -214,7 +214,8 @@ export default function Settings() {
             )}
           </View>
         </Section>
-        <Section label="Privacy">
+        {/* "About", not a second "Privacy" label (the privacy switches are at the top). */}
+        <Section label="About">
           <Pressable onPress={() => router.push('/privacy')} accessibilityRole="link" style={{ padding: 16, flexDirection: 'row', alignItems: 'center' }}>
             <Text variant="strong" style={{ flex: 1 }}>
               Privacy policy

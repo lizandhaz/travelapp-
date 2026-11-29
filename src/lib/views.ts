@@ -1,5 +1,4 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
-
+import { currentAccount, getForAccount, removeForAccount, setForAccount } from './accountStore';
 import { supabase } from './supabase';
 import { tasteChanged } from './tasteEvents';
 
@@ -12,23 +11,26 @@ import { tasteChanged } from './tasteEvents';
 export type PlaceView = { slug: string; name: string; country: string; views: number; seconds: number; lastViewed: string };
 
 const SETTING = 'use-views-for-matches';
-let enabled: boolean | null = null;
+// Remembered for the account it was read for (kept per account on the phone, lib/accountStore.ts).
+let enabled: { user: string | null; on: boolean } | null = null;
 
 /** Forget the on/off setting on this phone (when an account is deleted). */
-export async function forgetViewsSetting() {
+export async function forgetViewsSetting(user?: string | null) {
   enabled = null;
-  await AsyncStorage.removeItem(SETTING).catch(() => {});
+  await removeForAccount(SETTING, user).catch(() => {});
 }
 
 /** Is "use what I look at" switched on? (On unless you've turned it off.) */
 export async function viewsEnabled(): Promise<boolean> {
-  if (enabled == null) enabled = (await AsyncStorage.getItem(SETTING).catch(() => null)) !== 'off';
-  return enabled;
+  const user = await currentAccount();
+  if (enabled?.user !== user) enabled = { user, on: (await getForAccount(SETTING, user).catch(() => null)) !== 'off' };
+  return enabled.on;
 }
 
 export async function setViewsEnabled(on: boolean): Promise<void> {
-  enabled = on;
-  await AsyncStorage.setItem(SETTING, on ? 'on' : 'off').catch(() => {});
+  const user = await currentAccount();
+  enabled = { user, on };
+  await setForAccount(SETTING, on ? 'on' : 'off', user).catch(() => {});
   tasteChanged();
 }
 

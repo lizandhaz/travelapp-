@@ -1,5 +1,4 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
-
+import { getForAccount, removeForAccount, setForAccount } from './accountStore';
 import type { Companions } from './match';
 
 /**
@@ -15,7 +14,7 @@ export const EMPTY_START: StartTaste = { types: [], who: null, been: [], done: f
 
 export async function getStartTaste(): Promise<StartTaste> {
   try {
-    const raw = await AsyncStorage.getItem(KEY);
+    const raw = await getForAccount(KEY);
     return raw ? { ...EMPTY_START, ...(JSON.parse(raw) as Partial<StartTaste>) } : EMPTY_START;
   } catch {
     return EMPTY_START;
@@ -23,12 +22,12 @@ export async function getStartTaste(): Promise<StartTaste> {
 }
 
 /** Forget the first-time setup answers on this phone (when an account is deleted). */
-export async function forgetStartTaste(): Promise<void> {
-  await AsyncStorage.removeItem(KEY).catch(() => {});
+export async function forgetStartTaste(user?: string | null): Promise<void> {
+  await removeForAccount(KEY, user).catch(() => {});
 }
 
 export async function saveStartTaste(t: StartTaste): Promise<void> {
-  await AsyncStorage.setItem(KEY, JSON.stringify(t));
+  await setForAccount(KEY, JSON.stringify(t));
 }
 
 /** The holiday types offered in setup, in the matching engine's words. */

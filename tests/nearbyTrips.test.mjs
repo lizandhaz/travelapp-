@@ -82,3 +82,10 @@ test('a departure city shapes the whole feed quietly: every ranked place in rhyt
   assert.equal(curateExploreFeed(cards, [], ranked, true).find((c) => c.slug === 'paris').sub, 'Weekend · 2h 16m by Eurostar');
   assert.equal(new Set(out.filter((c) => c.kind === 'place').map((c) => c.slug)).size, 9, 'no destination twice');
 });
+
+test('without a city near London, the prototype\'s London travel times give way to the place\'s kind', () => {
+  const cards = [{ slug: 'paris', kind: 'place', name: 'paris', sub: 'Weekend · 2h 16m by Eurostar', photo: null }];
+  const noCity = curateExploreFeed(cards, []);
+  assert.doesNotMatch(noCity[0].sub, /Eurostar/);
+  assert.match(curateExploreFeed(cards, [], [], true)[0].sub, /Eurostar/, 'kept when near London');
+});

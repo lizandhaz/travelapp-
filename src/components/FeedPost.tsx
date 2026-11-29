@@ -1,5 +1,4 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
 import { APP_NAME } from '@/constants/brand';
@@ -12,7 +11,7 @@ import { shareText } from '@/lib/share';
 import { sampleCountry } from '@/lib/placeFeatures';
 import type { Companions } from '@/lib/trips';
 import { Avatar } from './Avatar';
-import { FlipCard, idOf, openTrip, quoteOf, regionOf } from './FeedPostcards';
+import { FlipCard, idOf, openTrip } from './FeedPostcards';
 import { PhotoFill } from './Photo';
 import { ScoreStamp } from './ScoreStamp';
 import { Text } from './Text';
@@ -20,16 +19,14 @@ import { FeedActions } from './TripActions';
 
 /**
  * One post in "Your feed" (owner, Nov 2026, borrowing the structure of a feed like Beli's, in COVA's own style):
- * edge to edge with a hairline between posts, no card box. Top to bottom: their face, "Maya went to Hydra" and our
- * score stamp; a grey details line ("Greece · 6 nights · as a couple"); a strip you swipe sideways (the flip postcard,
- * then their other photos); a short line of their words when it fits; "14 likes · 2 comments"; like, comment, share,
- * Want to go and save; when they posted it. The header and details open the trip; the place's name opens the place.
+ * edge to edge with a hairline between posts, no card box. Top to bottom: their face, their name and our score stamp;
+ * a grey details line ("6 nights · as a couple"); a strip you swipe sideways (the flip postcard, with the place's name and
+ * country on its photo and their words on its back, then their other photos); "14 likes · 2 comments"; like, comment,
+ * share, Want to go and save; when they posted it. The header opens the trip (owner, 30 Nov 2026: the place is said once,
+ * on the postcard, and their words only on its back).
  */
 
 const WITH: Record<Companions, string> = { solo: 'on their own', partner: 'as a couple', friends: 'with friends', family: 'with family', work: 'for work' };
-
-/** A short quote shows under the strip; a long one stays on the back of the postcard (never cut off with "…"). */
-const SHORT_QUOTE = 110;
 
 export type WishBoard = { isOn: (p: { name: string; country: string; slug?: string | null }) => boolean; isBusy: (p: { name: string; country: string }) => boolean; toggle: (p: { name: string; country: string; slug?: string | null }) => void };
 
@@ -55,12 +52,10 @@ function extrasOf(item: FeedItem) {
 
 export function FeedPost({ item, hint = false, wish }: { item: FeedItem; hint?: boolean; wish: WishBoard }) {
   const { nights, companions, more } = extrasOf(item);
-  // While the postcard is turned over its back shows their words, so the line under the strip steps aside.
-  const [turned, setTurned] = useState(false);
   const country = item.country ?? (item.slug ? sampleCountry(item.slug) : item.region.split(',').pop()?.trim() ?? '');
-  const details = [regionOf(item), nights ? `${nights} ${nights === 1 ? 'night' : 'nights'}` : null, companions ? WITH[companions] : null].filter(Boolean).join(' · ');
-  const quote = quoteOf(item);
+  const details = [nights ? `${nights} ${nights === 1 ? 'night' : 'nights'}` : null, companions ? WITH[companions] : null].filter(Boolean).join(' · ');
   const profile = personHref(item.who);
+  // The place is on the postcard now; screen readers can still go straight to its page.
   const openPlace = () => (item.slug ? router.push(`/place/${item.slug}`) : openTrip(item));
   const place = { name: item.place, country, slug: item.slug || null };
 
@@ -75,8 +70,8 @@ export function FeedPost({ item, hint = false, wish }: { item: FeedItem; hint?: 
 
   return (
     <View style={{ paddingTop: 20, paddingBottom: 18, gap: 14 }}>
-      {/* Header: face, sentence and stamp. */}
-      <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingHorizontal: GUTTER }}>
+      {/* Header: face, name and stamp. */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: GUTTER }}>
         <Pressable
           onPress={() => (profile ? router.push(profile as never) : openTrip(item))}
           accessibilityRole="link"
@@ -91,14 +86,9 @@ export function FeedPost({ item, hint = false, wish }: { item: FeedItem; hint?: 
           accessibilityLabel={a11y}
           accessibilityActions={item.slug ? [{ name: 'activate' }, { name: 'openPlace', label: `Open ${item.place}` }] : undefined}
           onAccessibilityAction={(e) => (e.nativeEvent.actionName === 'openPlace' ? openPlace() : openTrip(item))}
-          style={({ pressed }) => ({ flex: 1, gap: 3, opacity: pressed ? 0.7 : 1 })}
+          style={({ pressed }) => ({ flex: 1, gap: 2, minHeight: 44, justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}
         >
-          <Text style={{ fontFamily: fonts.sans, fontSize: 17, lineHeight: 23, color: colors.ink }}>
-            <Text style={{ fontFamily: fonts.sansBold }}>{item.who}</Text> went to{' '}
-            <Text onPress={item.slug ? openPlace : undefined} style={{ fontFamily: fonts.sansBold }}>
-              {item.place}
-            </Text>
-          </Text>
+          <Text style={{ fontFamily: fonts.sansBold, fontSize: 17, lineHeight: 23, color: colors.ink }}>{item.who}</Text>
           {!!details && (
             <Text variant="small" style={{ color: colors.muted }}>
               {details}
@@ -111,7 +101,7 @@ export function FeedPost({ item, hint = false, wish }: { item: FeedItem; hint?: 
       {/* The strip: the postcard first, then their other photos. */}
       {more.length ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} decelerationRate="fast" contentContainerStyle={{ paddingHorizontal: GUTTER, gap: 10 }}>
-          <FlipCard item={item} width={cardW} height={cardH} hint={hint} bare onTurn={setTurned} />
+          <FlipCard item={item} width={cardW} height={cardH} hint={hint} stamp={false} />
           {more.map((p, i) => (
             <Pressable
               key={`${p.photo ?? p.uri}-${i}`}
@@ -126,13 +116,8 @@ export function FeedPost({ item, hint = false, wish }: { item: FeedItem; hint?: 
         </ScrollView>
       ) : (
         <View style={{ paddingHorizontal: GUTTER }}>
-          <FlipCard item={item} width={cardW} height={cardH} hint={hint} bare onTurn={setTurned} />
+          <FlipCard item={item} width={cardW} height={cardH} hint={hint} stamp={false} />
         </View>
-      )}
-
-      {/* A short line of their words; a long note stays on the back of the postcard. */}
-      {!!quote && !turned && quote.length <= SHORT_QUOTE && (
-        <Text style={{ paddingHorizontal: GUTTER, fontFamily: fonts.displayItalic, fontSize: 16, lineHeight: 22, color: colors.ink }}>“{quote}”</Text>
       )}
 
       <View style={{ paddingHorizontal: GUTTER, gap: 10 }}>

@@ -77,7 +77,6 @@ function Navigator() {
             <Stack.Screen name="stay/[slug]" />
             <Stack.Screen name="stays/[slug]" />
             <Stack.Screen name="postcards" />
-            <Stack.Screen name="ask" options={{ presentation: 'modal' }} />
             <Stack.Screen name="settings" />
             <Stack.Screen name="edit-profile" />
             <Stack.Screen name="departure-city" />

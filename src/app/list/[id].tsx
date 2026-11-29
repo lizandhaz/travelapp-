@@ -635,7 +635,8 @@ function SpotRow({ item, onRemove, slug, showPlace = false, first = false }: { i
           </Text>
         )}
       </Pressable>
-      <Pressable onPress={onRemove} accessibilityRole="button" accessibilityLabel={`Remove ${item.name} from this board`} hitSlop={8}>
+      {/* A 32-point box (48 with its slop), so the thin × is easy to hit. */}
+      <Pressable onPress={onRemove} accessibilityRole="button" accessibilityLabel={`Remove ${item.name} from this board`} hitSlop={8} style={{ width: 32, height: 32, alignItems: 'center', justifyContent: 'center' }}>
         <Text style={{ fontFamily: fonts.sansSemiBold, fontSize: 18, color: colors.muted }}>×</Text>
       </Pressable>
     </View>

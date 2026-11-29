@@ -87,8 +87,8 @@ function Action({ onPress, a11y, icon, count, text, selected }: { onPress: () =>
       accessibilityRole="button"
       accessibilityLabel={a11y}
       accessibilityState={selected != null ? { selected } : undefined}
-      hitSlop={8}
-      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, opacity: pressed ? 0.6 : 1 })}
+      hitSlop={12}
+      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 28, opacity: pressed ? 0.6 : 1 })}
     >
       {icon}
       {/* No "0" next to a heart or bubble nobody has tapped yet. */}

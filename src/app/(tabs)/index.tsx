@@ -148,7 +148,8 @@ export default function Home() {
       {/* A line across, then what friends rated, newest first */}
       <View style={{ height: 1, backgroundColor: colors.line, marginHorizontal: GUTTER, marginTop: 34 }} />
       <View style={{ marginTop: 28 }}>
-        <SectionHeader action={realFeed && realFeed.length > 0 ? 'Find friends' : undefined} onAction={() => router.push('/people')}>
+        {/* No "Find friends" link here: it's the button at the top of Home (and in the banner when you follow nobody yet). */}
+        <SectionHeader>
           <AccentTitle before="From your" accent="friends" variant="heading" />
         </SectionHeader>
         <View style={{ paddingHorizontal: GUTTER, gap: 18 }}>
@@ -180,8 +181,9 @@ export default function Home() {
 function Feed({ items }: { items: FeedItem[] }) {
   return (
     <View style={{ gap: 30 }}>
-      {items.map((f) => (
-        <FlipPostcard key={f.id ?? `${f.who}-${f.place}`} item={f} />
+      {/* "Tap to turn over" only on the first card: said once, not on every postcard. */}
+      {items.map((f, i) => (
+        <FlipPostcard key={f.id ?? `${f.who}-${f.place}`} item={f} hint={i === 0} />
       ))}
     </View>
   );

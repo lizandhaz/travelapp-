@@ -118,18 +118,27 @@ src/
     (tabs)/saved.tsx      Saved ("Your boards"; lists are called **boards** in the UI, owner Nov 2026, though the code and database still
                           say boards/lists): your Want to go board and your own boards ("Made by you", + New board), and
                           Friends' trips you've saved (SavedTripCard grid)
-    (tabs)/profile.tsx    You (built from components/profile.tsx; **every profile reads person → stats → taste → map → boards → trips**, owner Nov 2026):
-                          profile picture (tap to change), name, followers / following counts (tap → people.tsx), Find friends / Add a trip buttons;
-                          stats as one light line with thin dividers, no coloured boxes (Countries and % "Of the world" open CountriesSheet); "Your
-                          taste" label then same-height pills on one line that slides sideways (each opens taste/[tag]); travel map card (tap → map);
-                          "Your boards" (your boards + saved friends' trips; See all → Saved); then **your trips as a grid of photo postcards you
-                          scroll down through** (owner Nov 2026: no sideways row, "curated, not like a spreadsheet"; TripsSection + lib/tripGrid.ts):
-                          the first trip big across the page, the rest in two staggered columns (tall beside short, swapped each block; an odd one
-                          out becomes a wide postcard, never half a row). Each tile is the postcard's front (FeedPostcards PostcardFront, `compact`
-                          in columns): the trip's photo, else the place's, else the travel map; place, country, score stamp, month. Tap → the trip.
-                          One slim line of controls: "Newest ▾" beside the heading (a small menu: Newest / Oldest / Top rated) and one row of year
-                          chips when there's more than one year; by date with every year showing, small italic year headings. A dozen trips are drawn
-                          at first, more as you scroll (useTripsWindow; the page's <Screen onScroll>)
+    (tabs)/profile.tsx    You (built from components/profile.tsx). **Every profile is laid out like a clean travel journal** (owner, Nov 2026: "too
+                          many boxes, chips and buttons competing"): white space and hairlines instead of bordered cards, at most one clear action
+                          a section, nothing repeated, nothing cut off with "…". Top to bottom:
+                          1. ProfileBar: one small plain icon alone in the top right (settings; other profiles: back left, ••• right).
+                          2. ProfileTop: picture (tap to change), name, "@handle" + a small lock when private (+ home town on sample friends),
+                             followers / following (tap → people.tsx), then one quiet "Find friends" link (no "Add a trip" button: that's the
+                             tab bar's +). Other profiles: FollowRow, one compact Follow / Following button with "Follows you" as small text.
+                          3. Stats and map as one section: ProfileStats (one serif line with thin dividers, no boxes; Countries and % "Of the
+                             world" open CountriesSheet on You) with TravelMapCard directly under it (no heading of its own; a light key line
+                             "9 been · 7 want to go · Open map"; hidden when there are no places at all).
+                          4. TasteLine: a small label, then "Beaches · Food · Islands · Culture" as plain text, each word → taste/[tag].
+                          5. "Your boards": one row of same-size BoardCards (title up to two lines, just the count under it), with
+                             **"Hotels I love" as a board that makes itself** once you've loved a hotel (LovedHotelsBoard → hotels.tsx; the
+                             ♥ chips row was removed; also a tile in Saved), then saved friends' trips; See all → Saved.
+                          6. **Trips as a grid of photo postcards you scroll down through** (TripsSection + lib/tripGrid.ts): the first trip
+                             big across the page, the rest in two staggered columns (an odd one out becomes a wide postcard, never half a row).
+                             Each tile is only the postcard's front (FeedPostcards PostcardFront, `compact` in columns): the trip's photo, else
+                             the place's, else the travel map; place, country (left out when it repeats the name), score stamp, month. Tap →
+                             the trip. One control, "Newest ▾" beside the heading: a small menu with the order (Newest / Oldest / Top rated)
+                             and the years ("Newest · 2025 ▾"); small italic year headings by date with every year showing. A dozen trips are
+                             drawn at first, more as you scroll (useTripsWindow; the page's <Screen onScroll>). No trips: one line + one button
     list/[id].tsx         One board, in one of two layouts (owner Nov 2026; `boards.layout`, lib/boardShape.ts):
                           **destination** ("Crete 2027"): the place is the theme, not an item (its photo as the default cover, "CRETE, GREECE"
                           label, counts "1 hotel · 2 restaurants"), spots under ● Where to stay / ● Where to eat / ● Things to do (cards of rows,
@@ -180,7 +189,7 @@ src/
                           then every stay best for you first (lib/rankedStays.ts), loved ones on top. Place pages show 8 + a "See all N" card
     hotels.tsx            "Hotels you love": a forgiving hotel search over every stay we know ("ecos" finds Ikos Kissamos; lib/placeStays
                           searchHotels + lib/stayQuery), ♥ to love one, "Add it yourself" (name + place) when it isn't found, loved hotels as
-                          pills (lib/lovedHotels.ts, on the phone per account; shown first on their place page as "♥ You loved this", on You,
+                          pills (lib/lovedHotels.ts, on the phone per account; shown first on their place page as "♥ You loved this", as the "Hotels I love" board on You and Saved,
                           and fed to taste at weight 1). Then (owner Nov 2026: "I love Ikos, Four Seasons, luxury but not too expensive"): brand chips
                           (PICK_BRANDS), a budget a night (Good value / Comfortable / Luxury, sensibly priced £300–600 / Money no object)
                           and styles (All-inclusive, Villas…); kept on the phone per account (lib/hotelPrefs.ts). From Settings → Your
@@ -218,9 +227,9 @@ src/
   components/
     ui.tsx                Screen (+ `useScrollLock()`: sliders call it while dragging so the page holds still, owner Nov 2026), PageTitle, SectionHeader, IconCircle, BackButton, Button (dark/accent/outline, optional icon),
                           Input (optional icon), Field, Chip, Segmented, Card (tone: white/blush/sage/sky), Notice, ErrorNotice
-    profile.tsx           Shared by You and friends' profiles: ProfileTop (picture, name, line, followers/following counts at the top), ProfileStats
-                          (one line, thin dividers), TasteTags / LovedHotelsRow (label + one line of pills), TripsSection (sort menu + year chips +
-                          the grid), useTripsWindow, TripTile / FriendTripTile, friendTripItem, worldShare
+    profile.tsx           Shared by every profile (see (tabs)/profile.tsx): ProfileBar + BarIcon, ProfileTop, QuietLink, FollowRow, ProfileStats,
+                          TasteLine, BoardCard (BOARD_TILE), LovedHotelsBoard / LovedHotelsCover, TripsSection (one menu for order + year, the
+                          grid), useTripsWindow, TripTile / FriendTripTile, friendTripItem, worldShare
     Text.tsx              All text goes through <Text variant="…"> (fonts + colours). A bigger fontSize without a
                           lineHeight gets lineHeight ≈ 1.28× automatically, so big numbers aren't clipped on iPhone
     AccentTitle.tsx       Heading with one italic word and a terracotta swash ("Where did *you* go?")
@@ -233,7 +242,7 @@ src/
                           the feed's postcard: photo or cream mini postcard; also every profile's trips, `who={false}`), BoardTile, PhotoBadge, SavedTripCard
     explore.tsx           CollectionTile, ItemCard, sorting helpers (used by Explore and collection pages)
     lists.tsx             ListCover (photo collage), PlaceThumb, WishStar, WantToGoButton, photoForItem, placeSlugForItem
-    TravelMap.tsx         TravelMapCard (You: calm map zoomed to your places, pins only, one-line key, tap to open) and
+    TravelMap.tsx         TravelMapCard (profiles: calm map zoomed to the places, pins only, under the stats line with a light key; tap to open on You) and
                           TravelMapFull (map screen: names placed so they don't overlap, filters, pinch zoom, place chips)
     place.tsx             Place page pieces (stay/eat/do cards have a bookmark to save that spot to a board under its place): YourScore ("Your score" with no word after it, owner Nov 2026), PlaceFacts (Best time / Stays as plain text, no boxes), PlaceMapSection
                           (on the page: the real map itself, interactive (pinch, drag, tap a pin to open it in the key) + the numbered

@@ -307,11 +307,11 @@ export function BoardTile({ item, height }: { item: BoardItem & { href?: string 
 }
 
 /** A friend's trip you've saved: their photo (or soft blush with the place), "Maya's Hydra trip", month and score. */
-export function SavedTripCard({ id, width = 160 }: { id: string; width?: number }) {
+export function SavedTripCard({ id, width = 160, square = false }: { id: string; width?: number; /** As tall as it's wide (a profile's boards row, where every card matches). */ square?: boolean }) {
   const { trip } = useFriendTrip(id);
   if (!trip) return null;
   const cover = tripPic(trip, 0);
-  const height = Math.round(width * 1.15);
+  const height = square ? width : Math.round(width * 1.15);
   return (
     <Pressable
       onPress={() => router.push(`/friend-trip/${id}`)}

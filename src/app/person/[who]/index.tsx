@@ -1,16 +1,16 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { AccentTitle } from '@/components/AccentTitle';
 import { Avatar } from '@/components/Avatar';
 import { Row } from '@/components/cards';
 import { PhotoTile } from '@/components/Photo';
-import { FriendTripTile, ProfileStats, ProfileTop, TasteTags, TripsSection, useTripsWindow } from '@/components/profile';
+import { BOARD_TILE, BoardCard, FollowRow, FriendTripTile, ProfileBar, ProfileStats, ProfileTop, TasteLine, TripsSection, useTripsWindow } from '@/components/profile';
 import { Text } from '@/components/Text';
 import { TravelMapCard } from '@/components/TravelMap';
-import { BackButton, Button, Screen, SectionHeader } from '@/components/ui';
-import { colors, GUTTER, radius } from '@/constants/theme';
+import { BackButton, Screen, SectionHeader } from '@/components/ui';
+import { GUTTER } from '@/constants/theme';
 import type { FriendTrip } from '@/lib/friendTrips';
 import { countryOf } from '@/lib/knownPlaces';
 import { getPlace } from '@/lib/sample';
@@ -42,69 +42,52 @@ export default function PersonScreen() {
 
   return (
     <Screen onScroll={more.onScroll} scrollEventThrottle={64}>
-      <View style={{ paddingHorizontal: GUTTER, paddingTop: 14 }}>
-        <BackButton />
-      </View>
+      <ProfileBar left={<BackButton />} />
 
       <ProfileTop
         picture={<Avatar face={person.face} name={person.name} size={76} />}
         name={person.name}
-        line={`@${person.handle} · ${person.home} · Example profile`}
+        handle={person.handle}
+        extra={[person.home]}
         counts={[
           { label: 'Followers', n: person.followers.length, onPress: follows('followers') },
           { label: 'Following', n: person.following.length, onPress: follows('following') },
         ]}
       />
 
-      <Text variant="body" style={{ paddingHorizontal: GUTTER, marginTop: 14 }}>
+      <Text variant="body" style={{ paddingHorizontal: GUTTER, marginTop: 16 }}>
         {person.bio}
       </Text>
 
-      <View style={{ paddingHorizontal: GUTTER, marginTop: 16, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <Button
-          title={following ? 'Following' : person.followsYou ? 'Follow back' : 'Follow'}
-          kind={following ? 'outline' : 'accent'}
-          size="sm"
-          style={{ flex: 1 }}
-          onPress={() => setFollowing((f) => !f)}
-          accessibilityLabel={following ? `Following ${person.name}. Tap to unfollow` : `Follow ${person.name}`}
-        />
-        {person.followsYou && (
-          <View style={{ backgroundColor: colors.sageSoft, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 8 }}>
-            <Text variant="small" style={{ color: colors.olive }}>
-              Follows you
-            </Text>
-          </View>
-        )}
-      </View>
+      <FollowRow
+        title={following ? 'Following' : person.followsYou ? 'Follow back' : 'Follow'}
+        on={following}
+        followsYou={person.followsYou}
+        onPress={() => setFollowing((f) => !f)}
+        accessibilityLabel={following ? `Following ${person.name}. Tap to unfollow` : `Follow ${person.name}`}
+        note="Example profile"
+      />
 
       <ProfileStats trips={stats.trips} countries={stats.countries} />
-      <TasteTags label={`${person.name}’s taste`} tastes={tasteOf(person)} />
+      {been.length > 0 && <TravelMapCard been={been} wish={wish} open={false} />}
 
-      {been.length > 0 && <TravelMapCard been={been} wish={wish} countries={stats.countries} title={[`${person.name}’s travel`, 'map']} open={false} />}
+      <TasteLine label={`${person.name}’s taste`} tastes={tasteOf(person)} />
 
       {boards.length > 0 && (
-        <View style={{ marginTop: 30 }}>
+        <View style={{ marginTop: 34 }}>
           <SectionHeader>
             <AccentTitle before={`${person.name}’s`} accent="boards" variant="heading" />
           </SectionHeader>
           <Row gap={14}>
             {boards.map((b, i) => (
-              <Pressable
+              <BoardCard
                 key={b.name}
+                cover={<PhotoTile photo={boardCover(b)} shade={false} style={{ width: BOARD_TILE, height: BOARD_TILE, borderRadius: 0 }} />}
+                title={b.name}
+                meta={`${b.slugs.length} ${b.slugs.length === 1 ? 'place' : 'places'}`}
                 onPress={() => router.push({ pathname: '/person/[who]/board', params: { who: person.id, i: String(i) } })}
-                accessibilityRole="link"
                 accessibilityLabel={`${b.name}, ${b.slugs.length} places`}
-                style={{ width: 140 }}
-              >
-                <PhotoTile photo={boardCover(b)} shade={false} style={{ width: 140, height: 140, borderRadius: radius.lg }} />
-                <Text variant="strong" numberOfLines={1} style={{ marginTop: 8 }}>
-                  {b.name}
-                </Text>
-                <Text variant="tiny">
-                  {b.slugs.length} {b.slugs.length === 1 ? 'place' : 'places'}
-                </Text>
-              </Pressable>
+              />
             ))}
           </Row>
         </View>

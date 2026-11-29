@@ -85,7 +85,7 @@ export function PostcardFront({ item, width, height, hint, compact = false }: { 
           {item.place}
         </Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Text variant="label" numberOfLines={1} style={{ color: colors.onDark, flexShrink: 1, ...(compact && { fontSize: 9, letterSpacing: 1.2 }) }}>
+          <Text variant="label" numberOfLines={2} style={{ color: colors.onDark, flexShrink: 1, ...(compact && { fontSize: 9, letterSpacing: 1.2 }) }}>
             {regionOf(item)}
           </Text>
           {!!hint && (
@@ -150,7 +150,7 @@ function MapFront({ item, width, height, hint, compact = false }: { item: FeedIt
           {item.place}
         </Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Text variant="label" numberOfLines={1} style={{ flexShrink: 1, ...(compact && { fontSize: 9, letterSpacing: 1.2 }) }}>
+          <Text variant="label" numberOfLines={2} style={{ flexShrink: 1, ...(compact && { fontSize: 9, letterSpacing: 1.2 }) }}>
             {regionOf(item)}
           </Text>
           <Hint hint={hint} />

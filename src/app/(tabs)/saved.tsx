@@ -7,9 +7,11 @@ import { SavedTripCard } from '@/components/cards';
 import { useSavedTrips } from '@/lib/reactions';
 import { PlusIcon } from '@/components/Icons';
 import { ListCover, WishStar } from '@/components/lists';
+import { LovedHotelsCover } from '@/components/profile';
 import { Text } from '@/components/Text';
 import { Button, Card, PageTitle, Screen } from '@/components/ui';
 import { colors, GUTTER, radius, appWidth } from '@/constants/theme';
+import { useTaste } from '@/lib/taste';
 import { boardMeta, ensureWishList, fetchBoards, WISH_LIST_NAME, type Board } from '@/lib/boards';
 
 /** Saved: your "Want to go" list, the lists you've made, and friends' trips you've saved. */
@@ -40,6 +42,7 @@ export default function Saved() {
   );
 
   const savedTrips = useSavedTrips();
+  const { lovedHotels } = useTaste();
   const half = Math.floor((appWidth() - GUTTER * 2 - 14) / 2);
   const wish = boards?.find((b) => b.kind === 'wish') ?? null;
   const lists = boards?.filter((b) => b.kind !== 'wish') ?? [];
@@ -112,6 +115,20 @@ export default function Saved() {
                   <Text variant="tiny">{boardMeta(b)}</Text>
                 </Pressable>
               ))}
+              {/* "Hotels I love": a board that makes itself once you've loved a hotel (owner, Nov 2026). */}
+              {lovedHotels.length > 0 && (
+                <Pressable style={{ width: '47%' }} onPress={() => router.push('/hotels')} accessibilityRole="button" accessibilityLabel={`Hotels I love, ${lovedHotels.length} ${lovedHotels.length === 1 ? 'hotel' : 'hotels'}`}>
+                  <View style={{ aspectRatio: 1, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.sand }}>
+                    <LovedHotelsCover hotels={lovedHotels} />
+                  </View>
+                  <Text variant="strong" numberOfLines={1} style={{ marginTop: 8 }}>
+                    Hotels I love
+                  </Text>
+                  <Text variant="tiny">
+                    {lovedHotels.length} {lovedHotels.length === 1 ? 'hotel' : 'hotels'}
+                  </Text>
+                </Pressable>
+              )}
               {/* Same shape as a list: a square, then a name and a line underneath. */}
               <Pressable onPress={() => router.push('/list/new')} accessibilityRole="button" accessibilityLabel="New board" style={{ width: '47%' }}>
                 <View

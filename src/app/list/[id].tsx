@@ -172,7 +172,12 @@ export default function ListScreen() {
         <View style={{ padding: GUTTER, paddingTop: 14, gap: 16 }}>
           <BackButton />
           {error ? (
-            <Text variant="body">{error.message}</Text>
+            <>
+              <Text variant="body" accessibilityRole="alert">
+                {error.message}
+              </Text>
+              <Button title="Try again" kind="outline" onPress={() => load()} style={{ alignSelf: 'flex-start' }} />
+            </>
           ) : board === null ? (
             <Text variant="body">That board couldn’t be found. It may have been deleted.</Text>
           ) : (

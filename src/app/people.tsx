@@ -30,7 +30,10 @@ export default function People() {
 
   const load = useCallback(() => {
     fetchFollows()
-      .then(setFollows)
+      .then((f) => {
+        setFollows(f);
+        setError(null);
+      })
       .catch((e: Error) => setError(e.message));
   }, []);
   useFocusEffect(load);
@@ -142,8 +145,13 @@ export default function People() {
                 ['requests', `Requests${follows?.requests.length ? ` ${follows.requests.length}` : ''}`],
               ]}
             />
+            {/* Couldn't load (no internet): a way to try again rather than a spinner that never stops. */}
             {!follows ? (
-              <ActivityIndicator color={colors.accent} />
+              error ? (
+                <Button title="Try again" kind="outline" size="sm" onPress={load} style={{ alignSelf: 'flex-start' }} />
+              ) : (
+                <ActivityIndicator color={colors.accent} />
+              )
             ) : tab === 'followers' ? (
               follows.followers.length === 0 ? (
                 <Text variant="bodySoft">No followers yet. Invite friends below.</Text>

@@ -1,19 +1,20 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 
 import { AccentTitle } from '@/components/AccentTitle';
 import { Avatar } from '@/components/Avatar';
 import { Row } from '@/components/cards';
 import { ListCover } from '@/components/lists';
-import { FriendTripTile, ProfileStats, ProfileTop, TripsSection, useTripsWindow } from '@/components/profile';
+import { BarIcon, BOARD_TILE, BoardCard, FollowRow, FriendTripTile, ProfileBar, ProfileStats, ProfileTop, TripsSection, useTripsWindow } from '@/components/profile';
 import { SafetySheet } from '@/components/SafetySheet';
 import { Text } from '@/components/Text';
 import { TravelMapCard } from '@/components/TravelMap';
-import { BackButton, Button, Card, LoadFailed, Screen, SectionHeader } from '@/components/ui';
-import { colors, GUTTER, radius } from '@/constants/theme';
+import { BackButton, LoadFailed, Screen, SectionHeader } from '@/components/ui';
+import { colors, GUTTER } from '@/constants/theme';
 import { useAuth } from '@/lib/auth';
 import { boardMeta, fetchBoardsOf, type Board } from '@/lib/boards';
+import { boardCounts } from '@/lib/boardShape';
 import { follow, unfollow } from '@/lib/friends';
 import { fetchTripsOfPerson, type RealFriendTrip } from '@/lib/friendsFeed';
 import { isoMonth } from '@/lib/samplePeople';
@@ -105,19 +106,22 @@ export default function UserProfile() {
 
   return (
     <Screen onScroll={more.onScroll} scrollEventThrottle={64}>
-      <View style={{ paddingHorizontal: GUTTER, paddingTop: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <BackButton />
-        {!isMe && (
-          <Pressable onPress={() => setSafety(true)} accessibilityRole="button" accessibilityLabel={`Report or block ${card.name}`} hitSlop={10}>
-            <Text style={{ fontSize: 20, color: colors.muted, letterSpacing: 1 }}>•••</Text>
-          </Pressable>
-        )}
-      </View>
+      <ProfileBar
+        left={<BackButton />}
+        right={
+          !isMe && (
+            <BarIcon label={`Report or block ${card.name}`} onPress={() => setSafety(true)}>
+              <Text style={{ fontSize: 20, color: colors.muted, letterSpacing: 1 }}>•••</Text>
+            </BarIcon>
+          )
+        }
+      />
 
       <ProfileTop
         picture={<Avatar name={card.name} uri={face} size={76} />}
         name={card.name}
-        line={`@${card.handle} · ${card.isPublic ? 'Public profile' : 'Private profile'}`}
+        handle={card.handle}
+        locked={!card.isPublic}
         counts={[
           { label: 'Followers', n: card.followers, onPress: () => {} },
           { label: 'Following', n: card.following, onPress: () => {} },
@@ -125,34 +129,24 @@ export default function UserProfile() {
       />
 
       {!isMe && (
-        <View style={{ paddingHorizontal: GUTTER, marginTop: 16, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <Button
-            title={card.status === 'following' ? 'Following' : card.status === 'requested' ? 'Requested' : card.followsYou ? 'Follow back' : 'Follow'}
-            kind={card.status === 'none' ? 'accent' : 'outline'}
-            size="sm"
-            style={{ flex: 1 }}
-            disabled={busy}
-            onPress={toggleFollow}
-            accessibilityLabel={card.status === 'none' ? `Follow ${card.name}` : `${card.status === 'following' ? 'Following' : 'Requested'} ${card.name}. Tap to undo`}
-          />
-          {card.followsYou && (
-            <View style={{ backgroundColor: colors.sageSoft, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 8 }}>
-              <Text variant="small" style={{ color: colors.olive }}>
-                Follows you
-              </Text>
-            </View>
-          )}
-        </View>
+        <FollowRow
+          title={card.status === 'following' ? 'Following' : card.status === 'requested' ? 'Requested' : card.followsYou ? 'Follow back' : 'Follow'}
+          on={card.status !== 'none'}
+          followsYou={card.followsYou}
+          disabled={busy}
+          onPress={toggleFollow}
+          accessibilityLabel={card.status === 'none' ? `Follow ${card.name}` : `${card.status === 'following' ? 'Following' : 'Requested'} ${card.name}. Tap to undo`}
+        />
       )}
 
       {card.seeStats && card.trips != null && <ProfileStats trips={card.trips} countries={card.countries ?? 0} />}
-      {card.seeStats && been.length > 0 && <TravelMapCard been={been} wish={[]} countries={card.countries ?? 0} title={[`${first}’s travel`, 'map']} open={false} />}
+      {card.seeStats && been.length > 0 && <TravelMapCard been={been} wish={[]} open={false} />}
 
       {!card.seeTrips && !card.seeBoards && !card.seeStats && (
-        <Card tone="cream" style={{ marginHorizontal: GUTTER, marginTop: 20, padding: 18, gap: 6 }}>
+        <View style={{ marginHorizontal: GUTTER, marginTop: 24, paddingTop: 18, borderTopWidth: 1, borderColor: colors.line, gap: 4 }}>
           <Text variant="subheading">This profile is private</Text>
           <Text variant="small">Follow {first} to see their trips once they accept.</Text>
-        </Card>
+        </View>
       )}
 
       {!card.seeTrips && (card.seeBoards || card.seeStats) && (
@@ -162,19 +156,13 @@ export default function UserProfile() {
       )}
 
       {card.seeBoards && boards.length > 0 && (
-        <View style={{ marginTop: 30 }}>
+        <View style={{ marginTop: 34 }}>
           <SectionHeader>
             <AccentTitle before={`${first}’s`} accent="boards" variant="heading" />
           </SectionHeader>
           <Row gap={14}>
             {boards.map((b) => (
-              <View key={b.id} style={{ width: 140 }} accessible accessibilityLabel={`${b.name}, ${boardMeta(b)}`}>
-                <ListCover board={b} style={{ width: 140, height: 140, borderRadius: radius.lg }} />
-                <Text variant="strong" numberOfLines={1} style={{ marginTop: 8 }}>
-                  {b.name}
-                </Text>
-                <Text variant="tiny">{boardMeta(b)}</Text>
-              </View>
+              <BoardCard key={b.id} cover={<ListCover board={b} style={{ width: BOARD_TILE, borderRadius: 0 }} />} title={b.name} meta={boardCounts(b.items, b.layout)} accessibilityLabel={`${b.name}, ${boardMeta(b)}`} />
             ))}
           </Row>
         </View>

@@ -8,7 +8,6 @@ import { positionOf, toMap } from '@/lib/geo';
 import type { MapPlace } from '@/lib/travelPlaces';
 import { placeLabel } from '@/lib/trips';
 import { WORLD_LAND_PATH, WORLD_VIEWBOX } from '@/lib/worldMap';
-import { AccentTitle } from './AccentTitle';
 import { ChevronIcon } from './Icons';
 import { WishStar } from './lists';
 import { Text } from './Text';
@@ -150,42 +149,47 @@ const cardStyle = {
 };
 
 /**
- * "Your travel map" on You: a calm map zoomed to your places (pins only, no names)
- * and a one-line key. Tap it for the full map with names and zoom.
+ * The travel map on a profile, sitting directly under the stats line so they read as one section (owner, Nov 2026):
+ * a calm map zoomed to the places (pins only, no names), then a light one-line key ("9 been · 7 want to go", and
+ * "Open map" on yours). No heading of its own: the countries count is in the stats above. `open` false makes it a
+ * still picture (other people's profiles).
  */
-/** `title` replaces "Your travel map" (e.g. on a friend's profile: ["Tom's travel", "map"]); `open` false makes it a still picture. */
-export function TravelMapCard({ been, wish, countries, title, open = true }: { been: MapPlace[]; wish: MapPlace[]; countries: number; title?: [string, string]; open?: boolean }) {
+export function TravelMapCard({ been, wish, open = true }: { been: MapPlace[]; wish: MapPlace[]; open?: boolean }) {
   const pins = useMemo(() => [...toPins(wish, 'wish'), ...toPins(been, 'been')], [been, wish]);
   const view = frame(pins, false);
   return (
-    <View style={{ paddingHorizontal: GUTTER, marginTop: 30, gap: 12 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 8 }}>
-        <AccentTitle before={title?.[0] ?? 'Your travel'} accent={title?.[1] ?? 'map'} variant="heading" />
-        <Text variant="small">
-          {countries} {countries === 1 ? 'country' : 'countries'}
-        </Text>
-      </View>
-      <Pressable disabled={!open} onPress={() => router.push('/map')} accessibilityRole={open ? 'button' : 'image'} accessibilityLabel={`${describe(been, wish)}${open ? ' Opens the full map.' : ''}`} style={({ pressed }) => [cardStyle, { opacity: pressed ? 0.9 : 1 }]}>
+    <Pressable
+      disabled={!open}
+      onPress={() => router.push('/map')}
+      accessibilityRole={open ? 'button' : 'image'}
+      accessibilityLabel={`${describe(been, wish)}${open ? ' Opens the full map.' : ''}`}
+      style={({ pressed }) => ({ marginHorizontal: GUTTER, marginTop: 14, gap: 10, opacity: pressed ? 0.9 : 1 })}
+    >
+      <View style={cardStyle}>
         <MapCanvas pins={pins} view={view} size={mapSize(ASPECT)} labels={false} description="" />
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 14, paddingVertical: 11, borderTopWidth: 1, borderTopColor: colors.line }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.accent }} />
-            <Text variant="small" style={{ color: colors.ink }}>
-              {been.length} been
-            </Text>
-          </View>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <WishStar size={10} />
-            <Text variant="small" style={{ color: colors.ink }}>
-              {wish.length} want to go
-            </Text>
-          </View>
-          <View style={{ flex: 1 }} />
-          {open && <Text variant="link">Open</Text>}
-          {open && <ChevronIcon color={colors.accentText} size={14} />}
+      </View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 2 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: colors.accent }} />
+          <Text variant="tiny">{been.length} been</Text>
         </View>
-      </Pressable>
-    </View>
+        {wish.length > 0 && (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <WishStar size={9} />
+            <Text variant="tiny">{wish.length} want to go</Text>
+          </View>
+        )}
+        <View style={{ flex: 1 }} />
+        {open && (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
+            <Text variant="tiny" style={{ color: colors.accentText, fontFamily: fonts.sansSemiBold }}>
+              Open map
+            </Text>
+            <ChevronIcon color={colors.accentText} size={11} />
+          </View>
+        )}
+      </View>
+    </Pressable>
   );
 }
 

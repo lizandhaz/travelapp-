@@ -1,6 +1,6 @@
 import * as ImagePicker from 'expo-image-picker';
 import { Link, router, useFocusEffect } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
+import { Fragment, useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, View } from 'react-native';
 
 import { AccentTitle } from '@/components/AccentTitle';
@@ -8,19 +8,20 @@ import { CountriesSheet } from '@/components/CountriesSheet';
 import { Avatar } from '@/components/Avatar';
 import { PlusIcon, SlidersIcon } from '@/components/Icons';
 import { Text } from '@/components/Text';
-import { LovedHotelsRow, ProfileStats, ProfileTop, TasteTags, TripsSection, useTripsWindow } from '@/components/profile';
+import { BarIcon, BOARD_TILE, BoardCard, LovedHotelsBoard, ProfileBar, ProfileStats, ProfileTop, QuietLink, TasteLine, TripsSection, useTripsWindow } from '@/components/profile';
 import { TravelMapCard } from '@/components/TravelMap';
 import { TripCard } from '@/components/trip/TripCard';
-import { Button, Card, IconCircle, Screen, SectionHeader } from '@/components/ui';
+import { Button, Screen, SectionHeader } from '@/components/ui';
 import { Row, SavedTripCard } from '@/components/cards';
 import { ListCover } from '@/components/lists';
 import { useSavedTrips } from '@/lib/reactions';
 import { fetchFollows, type Follows } from '@/lib/friends';
-import { colors, GUTTER, radius } from '@/constants/theme';
+import { colors, GUTTER } from '@/constants/theme';
 import { useAuth } from '@/lib/auth';
 import { useTaste } from '@/lib/taste';
 import { beenPlaces, wishPlaces } from '@/lib/travelPlaces';
 import { boardMeta, fetchBoards, type Board } from '@/lib/boards';
+import { boardCounts } from '@/lib/boardShape';
 import { fetchMyTrips, setProfilePicture, visitedCountries, type Trip } from '@/lib/trips';
 import { useTripPhoto } from '@/lib/useTripPhoto';
 
@@ -71,67 +72,75 @@ export default function You() {
 
   const more = useTripsWindow(list.length);
 
+  const myBoards = [...boards.filter((b) => b.kind === 'wish'), ...boards.filter((b) => b.kind !== 'wish')];
+  const hasBoards = myBoards.length > 0 || savedTrips.length > 0 || taste.lovedHotels.length > 0;
+
   return (
     <Screen tabBar onScroll={more.onScroll} scrollEventThrottle={64}>
+      {/* Settings: a small icon alone in the corner, away from your name (owner, Nov 2026). */}
+      <ProfileBar
+        right={
+          <BarIcon label="Settings" onPress={() => router.push('/settings')}>
+            <SlidersIcon color={colors.ink} size={21} />
+          </BarIcon>
+        }
+      />
       <ProfileTop
         picture={<ProfilePicture name={name} />}
         name={name}
-        line={`@${profile?.handle ?? '…'} · ${profile?.isPublic ? 'Public profile' : 'Private account'}`}
+        handle={profile?.handle ?? '…'}
+        locked={!!profile && !profile.isPublic}
         counts={[
           { label: 'Followers', n: follows?.followers.length, onPress: () => router.push({ pathname: '/people', params: { tab: 'followers' } }) },
           { label: 'Following', n: follows?.following.length, onPress: () => router.push({ pathname: '/people', params: { tab: 'following' } }) },
         ]}
-        right={
-          <IconCircle label="Settings" onPress={() => router.push('/settings')}>
-            <SlidersIcon color={colors.ink} />
-          </IconCircle>
-        }
-      />
+      >
+        {/* One quiet link, not two big buttons: adding a trip is the + in the tab bar. */}
+        <QuietLink title="Find friends" onPress={() => router.push('/people')} />
+      </ProfileTop>
 
-      <View style={{ paddingHorizontal: GUTTER, marginTop: 20, flexDirection: 'row', gap: 10 }}>
-        <Button title="Find friends" kind="outline" size="sm" style={{ flex: 1 }} onPress={() => router.push('/people')} />
-        <Link href="/add" asChild>
-          <Button title="Add a trip" kind="outline" size="sm" style={{ flex: 1 }} />
-        </Link>
-      </View>
-
+      {/* Stats and the map are one section: the line of numbers, then where they are. */}
       <ProfileStats trips={list.length} countries={countries.length} onCountries={() => setShowCountries(true)} />
       <CountriesSheet visible={showCountries} onClose={() => setShowCountries(false)} countries={countries} trips={list} />
-      <TasteTags label="Your taste" tastes={taste.tastes} />
-      <LovedHotelsRow hotels={taste.lovedHotels} />
+      {trips && been.length + wish.length > 0 && <TravelMapCard been={been} wish={wish} />}
 
-      {trips && <TravelMapCard been={been} wish={wish} countries={countries.length} />}
+      <TasteLine label="Your taste" tastes={taste.tastes} />
 
-      {/* Your boards (owner, Nov 2026; was "Your collections"): your boards and friends' trips you've saved; each opens. */}
-      {(boards.length > 0 || savedTrips.length > 0) && (
-        <View style={{ marginTop: 30 }}>
+      {/* Your boards: your boards, "Hotels I love" (makes itself once you've loved a hotel) and friends' trips you've saved. */}
+      {hasBoards && (
+        <View style={{ marginTop: 34 }}>
           <SectionHeader action="See all" onAction={() => router.navigate('/saved')}>
             <AccentTitle before="Your" accent="boards" variant="heading" />
           </SectionHeader>
           <Row gap={14}>
-            {[...boards.filter((b) => b.kind === 'wish'), ...boards.filter((b) => b.kind !== 'wish')].map((b) => (
-              <Pressable key={b.id} onPress={() => router.push(`/list/${b.id}`)} accessibilityRole="link" accessibilityLabel={`${b.name}, ${boardMeta(b)}`} style={{ width: 140 }}>
-                <ListCover board={b} style={{ width: 140, borderRadius: radius.lg }} />
-                <Text variant="strong" numberOfLines={1} style={{ marginTop: 8 }}>
-                  {b.name}
-                </Text>
-                <Text variant="tiny">{boardMeta(b)}</Text>
-              </Pressable>
+            {myBoards.map((b, i) => (
+              <Fragment key={b.id}>
+                <BoardCard
+                  cover={<ListCover board={b} style={{ width: BOARD_TILE, borderRadius: 0 }} />}
+                  title={b.name}
+                  meta={boardCounts(b.items, b.layout)}
+                  onPress={() => router.push(`/list/${b.id}`)}
+                  accessibilityLabel={`${b.name}, ${boardMeta(b)}`}
+                />
+                {/* Straight after Want to go (or first, if there's no board yet). */}
+                {i === 0 && <LovedHotelsBoard hotels={taste.lovedHotels} />}
+              </Fragment>
             ))}
+            {!myBoards.length && <LovedHotelsBoard hotels={taste.lovedHotels} />}
             {savedTrips.map((id) => (
-              <SavedTripCard key={id} id={id} width={140} />
+              <SavedTripCard key={id} id={id} width={BOARD_TILE} square />
             ))}
           </Row>
         </View>
       )}
 
       {error ? (
-        <Card style={{ marginHorizontal: GUTTER, marginTop: 30, padding: 16, gap: 8 }}>
+        <View style={{ marginHorizontal: GUTTER, marginTop: 34, gap: 8, alignItems: 'flex-start' }}>
           <Text variant="body">{error}</Text>
           <Pressable accessibilityRole="button" onPress={() => load()} hitSlop={8}>
             <Text variant="link">Try again</Text>
           </Pressable>
-        </Card>
+        </View>
       ) : !trips ? (
         <ActivityIndicator color={colors.accent} style={{ marginTop: 30 }} />
       ) : (
@@ -143,12 +152,12 @@ export default function You() {
           count={more.count}
           render={(t, box) => <TripCard key={t.id} trip={t} box={box} />}
           empty={
-            <Card style={{ padding: 20, gap: 12, alignItems: 'flex-start' }}>
+            <View style={{ gap: 14, alignItems: 'flex-start' }}>
               <Text variant="body">No trips yet. Add the last place you went and how it was.</Text>
               <Link href="/add" asChild>
-                <Button title="Add your first trip" />
+                <Button title="Add your first trip" size="sm" />
               </Link>
-            </Card>
+            </View>
           }
         />
       )}

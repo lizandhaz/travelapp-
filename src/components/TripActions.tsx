@@ -7,15 +7,16 @@ import { sampleCountry } from '@/lib/placeFeatures';
 import { addComment, toggleLike, toggleSavedTrip, useReactions } from '@/lib/reactions';
 import { Avatar } from './Avatar';
 import { SafetySheet } from './SafetySheet';
-import { BookmarkIcon, CommentIcon, HeartIcon } from './Icons';
+import { BookmarkIcon, CommentIcon, HeartIcon, ShareIcon } from './Icons';
+import { WishStar } from './lists';
 import { Text } from './Text';
 import { Button, Input } from './ui';
 
 /**
- * Like, comment on, or save a friend's trip (save = put the place on one of your lists).
- * The comments open in a sheet.
+ * The comment and save sheets for a friend's trip, shared by the friend's trip page (TripActions) and the feed
+ * (FeedActions). Save = put the place on one of your boards, or keep their whole trip in Saved.
  */
-export function TripActions({ id, who, place, slug, country }: { id: string; who: string; place: string; slug: string; country?: string }) {
+function useTripSheets({ id, who, place, slug, country }: { id: string; who: string; place: string; slug: string; country?: string }) {
   const r = useReactions(id);
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -24,28 +25,8 @@ export function TripActions({ id, who, place, slug, country }: { id: string; who
     addComment(id, draft);
     setDraft('');
   };
-
-  return (
+  const sheets = (
     <>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 18 }}>
-        <Action
-          onPress={() => toggleLike(id)}
-          a11y={r.liked ? `Unlike ${who}'s trip` : `Like ${who}'s trip`}
-          selected={r.liked}
-          icon={<HeartIcon color={r.liked ? colors.accentDeep : colors.ink} filled={r.liked} size={21} />}
-          count={r.likes}
-        />
-        <Action onPress={() => setOpen(true)} a11y={`Comments on ${who}'s trip, ${r.comments.length}`} icon={<CommentIcon color={colors.ink} size={21} />} count={r.comments.length} />
-        <View style={{ flex: 1 }} />
-        <Action
-          onPress={() => setSaving(true)}
-          a11y={r.saved ? `Saved. Save options for ${who}'s trip` : `Save ${place} or ${who}'s trip`}
-          selected={r.saved}
-          icon={<BookmarkIcon color={r.saved ? colors.olive : colors.ink} filled={r.saved} size={21} />}
-          text={r.saved ? 'Saved' : 'Save'}
-        />
-      </View>
-
       {/* Save: the place (to a list) or their whole trip. */}
       <Modal visible={saving} transparent animationType="fade" onRequestClose={() => setSaving(false)}>
         <View style={{ flex: 1, justifyContent: 'flex-end' }}>
@@ -77,6 +58,105 @@ export function TripActions({ id, who, place, slug, country }: { id: string; who
         <CommentSheet who={who} comments={r.comments} draft={draft} setDraft={setDraft} send={send} onClose={() => setOpen(false)} />
       </Modal>
     </>
+  );
+  return { r, openComments: () => setOpen(true), openSave: () => setSaving(true), sheets };
+}
+
+/** Like, comment on, or save a friend's trip (their trip page). The comments open in a sheet. */
+export function TripActions({ id, who, place, slug, country }: { id: string; who: string; place: string; slug: string; country?: string }) {
+  const { r, openComments, openSave, sheets } = useTripSheets({ id, who, place, slug, country });
+  return (
+    <>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 18 }}>
+        <Action
+          onPress={() => toggleLike(id)}
+          a11y={r.liked ? `Unlike ${who}'s trip` : `Like ${who}'s trip`}
+          selected={r.liked}
+          icon={<HeartIcon color={r.liked ? colors.accentDeep : colors.ink} filled={r.liked} size={21} />}
+          count={r.likes}
+        />
+        <Action onPress={openComments} a11y={`Comments on ${who}'s trip, ${r.comments.length}`} icon={<CommentIcon color={colors.ink} size={21} />} count={r.comments.length} />
+        <View style={{ flex: 1 }} />
+        <Action
+          onPress={openSave}
+          a11y={r.saved ? `Saved. Save options for ${who}'s trip` : `Save ${place} or ${who}'s trip`}
+          selected={r.saved}
+          icon={<BookmarkIcon color={r.saved ? colors.olive : colors.ink} filled={r.saved} size={21} />}
+          text={r.saved ? 'Saved' : 'Save'}
+        />
+      </View>
+      {sheets}
+    </>
+  );
+}
+
+/**
+ * A feed post's actions (owner, Nov 2026, after Beli's layout): "14 likes · 2 comments" above a light row of icons:
+ * like, comment and share on the left; Want to go (the star) and save on the right.
+ */
+export function FeedActions({
+  id,
+  who,
+  place,
+  slug,
+  country,
+  wish,
+  onShare,
+}: {
+  id: string;
+  who: string;
+  place: string;
+  slug: string;
+  country?: string;
+  wish: { saved: boolean; busy: boolean; toggle: () => void };
+  onShare: () => void;
+}) {
+  const { r, openComments, openSave, sheets } = useTripSheets({ id, who, place, slug, country });
+  const comments = r.comments.length;
+  return (
+    <View style={{ gap: 10 }}>
+      {(r.likes > 0 || comments > 0) && (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' }}>
+          {r.likes > 0 && (
+            <Text style={{ fontFamily: fonts.sansSemiBold, fontSize: 14, color: colors.ink }}>
+              {r.likes} {r.likes === 1 ? 'like' : 'likes'}
+            </Text>
+          )}
+          {r.likes > 0 && comments > 0 && <Text style={{ fontFamily: fonts.sans, fontSize: 14, color: colors.muted }}> · </Text>}
+          {comments > 0 && (
+            <Pressable onPress={openComments} accessibilityRole="button" accessibilityLabel={`Read ${comments} ${comments === 1 ? 'comment' : 'comments'}`} hitSlop={8}>
+              <Text style={{ fontFamily: fonts.sansSemiBold, fontSize: 14, color: colors.ink }}>
+                {comments} {comments === 1 ? 'comment' : 'comments'}
+              </Text>
+            </Pressable>
+          )}
+        </View>
+      )}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 20 }}>
+        <Action
+          onPress={() => toggleLike(id)}
+          a11y={r.liked ? `Unlike ${who}'s trip` : `Like ${who}'s trip`}
+          selected={r.liked}
+          icon={<HeartIcon color={r.liked ? colors.accentDeep : colors.ink} filled={r.liked} size={22} />}
+        />
+        <Action onPress={openComments} a11y={`Comment on ${who}'s trip`} icon={<CommentIcon color={colors.ink} size={22} />} />
+        <Action onPress={onShare} a11y={`Share ${who}'s ${place} trip`} icon={<ShareIcon color={colors.ink} size={21} />} />
+        <View style={{ flex: 1 }} />
+        <Action
+          onPress={wish.toggle}
+          a11y={wish.saved ? `${place} is on your Want to go board. Tap to remove` : `Add ${place} to Want to go`}
+          selected={wish.saved}
+          icon={<WishStar size={22} color={wish.saved ? colors.olive : colors.ink} filled={wish.saved} />}
+        />
+        <Action
+          onPress={openSave}
+          a11y={r.saved ? `Saved. Save options for ${who}'s trip` : `Save ${place} or ${who}'s trip`}
+          selected={r.saved}
+          icon={<BookmarkIcon color={r.saved ? colors.olive : colors.ink} filled={r.saved} size={22} />}
+        />
+      </View>
+      {sheets}
+    </View>
   );
 }
 

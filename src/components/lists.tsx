@@ -23,11 +23,11 @@ export function placeSlugForItem(item: Pick<BoardItem, 'slug' | 'name'>): string
 }
 
 /** The four-point star used for "Want to go" (olive). */
-export function WishStar({ size = 12, color = colors.olive }: { size?: number; color?: string }) {
+export function WishStar({ size = 12, color = colors.olive, filled = true }: { size?: number; color?: string; /** false: an outline (the feed's "Add to Want to go"). */ filled?: boolean }) {
   return (
     <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <Svg width={size} height={size} viewBox="0 0 24 24">
-        <Path d="M12 1.5c.6 5.4 2.6 8.4 9.5 10.5-6.9 2.1-8.9 5.1-9.5 10.5-.6-5.4-2.6-8.4-9.5-10.5C9.4 9.9 11.4 6.9 12 1.5z" fill={color} />
+        <Path d="M12 1.5c.6 5.4 2.6 8.4 9.5 10.5-6.9 2.1-8.9 5.1-9.5 10.5-.6-5.4-2.6-8.4-9.5-10.5C9.4 9.9 11.4 6.9 12 1.5z" fill={filled ? color : 'none'} stroke={filled ? 'none' : color} strokeWidth={filled ? 0 : 1.6} strokeLinejoin="round" />
       </Svg>
     </View>
   );

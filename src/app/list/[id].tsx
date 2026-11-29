@@ -361,7 +361,7 @@ export default function ListScreen() {
           <ScrollView contentContainerStyle={{ paddingHorizontal: GUTTER, gap: 12, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
             {sheet === 'spot' && dest ? (
               <>
-                <Input value={spotQuery} onChangeText={setSpotQuery} placeholder={`Search hotels, restaurants and things to do`} accessibilityLabel={`Search ${dest.place.name}'s hotels, restaurants and things to do`} autoCorrect={false} autoFocus icon={<SearchIcon color={colors.muted} />} />
+                <Input value={spotQuery} onChangeText={setSpotQuery} placeholder="Hotels, food, things to do" accessibilityLabel={`Search ${dest.place.name}'s hotels, restaurants and things to do`} autoCorrect={false} autoFocus icon={<SearchIcon color={colors.muted} />} />
                 <SpotChoices options={spotOptions(destSlug, spotQuery)} saved={savedNames} busy={busy} onAdd={addSpot} />
                 <CustomSpot query={spotQuery} place={dest.place.name} saved={savedNames} busy={busy} onAdd={addSpot} />
                 <Pressable onPress={() => setSheet('place')} accessibilityRole="button" style={{ paddingVertical: 8 }}>

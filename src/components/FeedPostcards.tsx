@@ -25,15 +25,15 @@ import { TripActions } from './TripActions';
  */
 
 /** The small line under the place: its country or region, left out when it only repeats the name ("Sri Lanka, SRI LANKA"). */
-const regionOf = (item: FeedItem) => (item.region.trim().toLowerCase() === item.place.trim().toLowerCase() ? '' : item.region);
-const idOf = (item: FeedItem) => item.id ?? friendTripId(item);
-const quoteOf = (item: FeedItem) => (item.quote ? item.quote.replace(/^[“"]+|[”"]+$/g, '') : null);
+export const regionOf = (item: FeedItem) => (item.region.trim().toLowerCase() === item.place.trim().toLowerCase() ? '' : item.region);
+export const idOf = (item: FeedItem) => item.id ?? friendTripId(item);
+export const quoteOf = (item: FeedItem) => (item.quote ? item.quote.replace(/^[“"]+|[”"]+$/g, '') : null);
 /** The trip's photo, else the place's, else none. */
 function photoOf(item: FeedItem): { photo: PhotoName | null; uri: string | null } {
   if (item.photoUri) return { photo: null, uri: item.photoUri };
   return { photo: item.photo ?? getPlace(item.slug)?.photo ?? photoForPlaceName(item.place), uri: null };
 }
-const openTrip = (item: FeedItem) => router.push(`/postcard/${idOf(item)}`);
+export const openTrip = (item: FeedItem) => router.push(`/postcard/${idOf(item)}`);
 const label = (item: FeedItem) => `${item.who}'s ${item.place} trip, ${item.month}${item.posted ? `, posted ${item.posted.toLowerCase()}` : ''}. ${item.score.toFixed(1)} out of 10`;
 
 /** "Jun 2026" → ["JUN", "2026"]. */
@@ -62,11 +62,29 @@ export function Postmark({ month, onPhoto = false, size = 50 }: { month: string;
 /**
  * The photo front: the photo, the place in serif, the score stamp and the postmark. No photo of the trip or the place:
  * a travel map with a pin (owner, Nov 2026: "I like the travel map the most"). `compact` is the small size for a
- * profile's two-column grid of trips.
+ * profile's two-column grid of trips. `bare` (the feed, whose post header already names the place and shows the score):
+ * just the photo and the postmark, no big name or stamp.
  */
-export function PostcardFront({ item, width, height, hint, compact = false }: { item: FeedItem; width: number; height: number; hint?: string; compact?: boolean }) {
+export function PostcardFront({ item, width, height, hint, compact = false, bare = false }: { item: FeedItem; width: number; height: number; hint?: string; compact?: boolean; bare?: boolean }) {
   const { photo, uri } = photoOf(item);
-  if (!(photo || uri)) return <MapFront item={item} width={width} height={height} hint={hint} compact={compact} />;
+  if (!(photo || uri)) return <MapFront item={item} width={width} height={height} hint={hint} compact={compact} bare={bare} />;
+  if (bare)
+    return (
+      <View style={{ height, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.sand }}>
+        <PhotoFill photo={photo} uri={uri} />
+        <LinearGradient colors={['rgba(0,0,0,0.28)', 'transparent']} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 80 }} />
+        <View style={{ position: 'absolute', top: 16, left: 16 }}>
+          <Postmark month={item.month} onPhoto size={48} />
+        </View>
+        {!!hint && (
+          <View style={{ position: 'absolute', right: 12, bottom: 12, backgroundColor: 'rgba(0,0,0,0.32)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}>
+            <Text variant="tiny" style={{ color: colors.onDark }}>
+              {hint}
+            </Text>
+          </View>
+        )}
+      </View>
+    );
   const pad = compact ? 12 : 18;
   const size = compact ? fitWordSize(item.place, width - pad * 2, 22, 13) : fitWordSize(item.place, width - 36 - 80, 40, 22);
   return (
@@ -132,7 +150,7 @@ export function MapBackdrop({ place, country, width, height }: { place: string; 
 }
 
 /** The front without a photo: a muted travel map around the place with a terracotta pin, and the place's name. */
-function MapFront({ item, width, height, hint, compact = false }: { item: FeedItem; width: number; height: number; hint?: string; compact?: boolean }) {
+function MapFront({ item, width, height, hint, compact = false, bare = false }: { item: FeedItem; width: number; height: number; hint?: string; compact?: boolean; bare?: boolean }) {
   const pad = compact ? 12 : 18;
   const size = compact ? fitWordSize(item.place, width - pad * 2, 22, 13) : fitWordSize(item.place, width - 40, 38, 22);
   return (
@@ -141,21 +159,31 @@ function MapFront({ item, width, height, hint, compact = false }: { item: FeedIt
       <View style={{ position: 'absolute', top: compact ? 11 : 16, left: pad }}>
         <Postmark month={item.month} size={compact ? 40 : 52} />
       </View>
-      <View style={{ position: 'absolute', top: compact ? 8 : 12, right: compact ? 8 : 12 }}>
-        <ScoreStamp score={item.score} size={compact ? 'sm' : 'md'} label={`${item.score.toFixed(1)} out of 10`} />
-      </View>
-      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: pad, paddingTop: 30, paddingBottom: compact ? 11 : 16 }}>
-        <LinearGradient colors={['rgba(231,234,235,0)', colors.skySoft]} style={{ position: 'absolute', inset: 0 }} />
-        <Text {...fitLines(item.place)} style={{ fontFamily: fonts.displayBold, fontSize: size, lineHeight: Math.round(size * 1.12), color: colors.ink }}>
-          {item.place}
-        </Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Text variant="label" numberOfLines={2} style={{ flexShrink: 1, ...(compact && { fontSize: 9, letterSpacing: 1.2 }) }}>
-            {regionOf(item)}
-          </Text>
-          <Hint hint={hint} />
+      {!bare && (
+        <View style={{ position: 'absolute', top: compact ? 8 : 12, right: compact ? 8 : 12 }}>
+          <ScoreStamp score={item.score} size={compact ? 'sm' : 'md'} label={`${item.score.toFixed(1)} out of 10`} />
         </View>
-      </View>
+      )}
+      {bare ? (
+        !!hint && (
+          <View style={{ position: 'absolute', right: 12, bottom: 12 }}>
+            <Hint hint={hint} />
+          </View>
+        )
+      ) : (
+        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: pad, paddingTop: 30, paddingBottom: compact ? 11 : 16 }}>
+          <LinearGradient colors={['rgba(231,234,235,0)', colors.skySoft]} style={{ position: 'absolute', inset: 0 }} />
+          <Text {...fitLines(item.place)} style={{ fontFamily: fonts.displayBold, fontSize: size, lineHeight: Math.round(size * 1.12), color: colors.ink }}>
+            {item.place}
+          </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <Text variant="label" numberOfLines={2} style={{ flexShrink: 1, ...(compact && { fontSize: 9, letterSpacing: 1.2 }) }}>
+              {regionOf(item)}
+            </Text>
+            <Hint hint={hint} />
+          </View>
+        </View>
+      )}
     </View>
   );
 }
@@ -186,37 +214,48 @@ const Actions = ({ item }: { item: FeedItem }) => <TripActions id={idOf(item)} w
 export function FlipPostcard({ item, link = true, profile, hint = true }: { item: FeedItem; link?: boolean; profile?: Href | null; hint?: boolean }) {
   const width = appWidth() - GUTTER * 2;
   const height = Math.round(Math.min(380, width * 0.86));
+  return (
+    <View style={{ gap: 12 }}>
+      <FlipCard item={item} width={width} height={height} link={link} hint={hint} />
+      <View style={{ gap: 8, paddingHorizontal: 2 }}>
+        <Who item={item} profile={profile} />
+        <Actions item={item} />
+      </View>
+    </View>
+  );
+}
+
+/**
+ * Just the postcard that turns over: the front (photo, else the place's, else a map) and the written back. The feed
+ * shows it `bare` (its post header already says where and the score) at the start of a strip of photos.
+ */
+export function FlipCard({ item, width, height, link = true, hint = true, bare = false, onTurn }: { item: FeedItem; width: number; height: number; link?: boolean; hint?: boolean; bare?: boolean; /** Told when it turns over (true) or back. */ onTurn?: (back: boolean) => void }) {
   const [turn] = useState(() => new Animated.Value(0));
   const [back, setBack] = useState(false);
   const quote = quoteOf(item);
   const flip = () => {
     setBack(!back);
+    onTurn?.(!back);
     Animated.timing(turn, { toValue: back ? 0 : 1, duration: 520, easing: Easing.inOut(Easing.cubic), useNativeDriver: true }).start();
   };
   const front = turn.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '180deg'] });
   const rear = turn.interpolate({ inputRange: [0, 1], outputRange: ['180deg', '360deg'] });
   const face = { position: 'absolute' as const, inset: 0, backfaceVisibility: 'hidden' as const };
   return (
-    <View style={{ gap: 12 }}>
-      <Pressable
-        onPress={flip}
-        accessibilityRole="button"
-        accessibilityLabel={`${label(item)}. ${back ? 'Turn back to the photo' : 'Turn over to read it'}`}
-        accessibilityState={{ expanded: back }}
-        style={{ height }}
-      >
-        <Animated.View style={[face, { transform: [{ perspective: 1200 }, { rotateY: front }] }]} pointerEvents={back ? 'none' : 'auto'}>
-          <PostcardFront item={item} width={width} height={height} hint={hint ? 'Tap to turn over ↻' : undefined} />
-        </Animated.View>
-        <Animated.View style={[face, { transform: [{ perspective: 1200 }, { rotateY: rear }] }]} pointerEvents={back ? 'auto' : 'none'}>
-          <PostcardBack item={item} quote={quote} height={height} link={link} />
-        </Animated.View>
-      </Pressable>
-      <View style={{ gap: 8, paddingHorizontal: 2 }}>
-        <Who item={item} profile={profile} />
-        <Actions item={item} />
-      </View>
-    </View>
+    <Pressable
+      onPress={flip}
+      accessibilityRole="button"
+      accessibilityLabel={`${label(item)}. ${back ? 'Turn back to the photo' : 'Turn over to read it'}`}
+      accessibilityState={{ expanded: back }}
+      style={{ height, width }}
+    >
+      <Animated.View style={[face, { transform: [{ perspective: 1200 }, { rotateY: front }] }]} pointerEvents={back ? 'none' : 'auto'}>
+        <PostcardFront item={item} width={width} height={height} hint={hint ? 'Tap to turn over ↻' : undefined} bare={bare} />
+      </Animated.View>
+      <Animated.View style={[face, { transform: [{ perspective: 1200 }, { rotateY: rear }] }]} pointerEvents={back ? 'auto' : 'none'}>
+        <PostcardBack item={item} quote={quote} height={height} link={link} />
+      </Animated.View>
+    </Pressable>
   );
 }
 
@@ -242,7 +281,7 @@ function PostcardBack({ item, quote, height, link }: { item: FeedItem; quote: st
           <ScoreStamp score={item.score} size="md" label={`${item.score.toFixed(1)} out of 10`} />
         </View>
         <View style={{ gap: 2 }}>
-          <Text numberOfLines={1} style={{ fontFamily: fonts.display, fontSize: 18, lineHeight: 22, color: colors.ink }}>
+          <Text numberOfLines={2} style={{ fontFamily: fonts.display, fontSize: 18, lineHeight: 22, color: colors.ink }}>
             {item.place}
           </Text>
           <Text variant="label" style={{ fontSize: 10 }}>

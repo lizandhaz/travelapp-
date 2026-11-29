@@ -4,13 +4,15 @@ import { Pressable, View } from 'react-native';
 
 import { AccentTitle } from '@/components/AccentTitle';
 import { Row } from '@/components/cards';
-import { FlipPostcard } from '@/components/FeedPostcards';
+import { FeedPost } from '@/components/FeedPost';
+import { Avatar } from '@/components/Avatar';
+import { useTripsWindow } from '@/components/profile';
 import { CollectionTile } from '@/components/explore';
 import { AddPersonIcon, SendIcon } from '@/components/Icons';
 import { PhotoStamp } from '@/components/Photo';
 import { ScoreStamp } from '@/components/ScoreStamp';
 import { Text } from '@/components/Text';
-import { Button, ExampleTag, IconCircle, Screen, SectionHeader } from '@/components/ui';
+import { ExampleTag, IconCircle, Screen, SectionHeader } from '@/components/ui';
 import { Wordmark } from '@/components/Wordmark';
 import { colors, fonts, GUTTER, appWidth, radius } from '@/constants/theme';
 import { collectionTiles } from '@/lib/explore';
@@ -22,6 +24,9 @@ import { useTaste } from '@/lib/taste';
 import { feedItemFor, fetchFriendsTrips, type RealFriendTrip } from '@/lib/friendsFeed';
 import { fitLines, fitWordSize } from '@/lib/fit';
 import { getStartTaste } from '@/lib/startTaste';
+import { useAuth } from '@/lib/auth';
+import { useTripPhoto } from '@/lib/useTripPhoto';
+import { useWishBoard } from '@/lib/useWantToGo';
 
 /**
  * Home: top picks for you, collections to dip into, then what your friends rated
@@ -81,10 +86,13 @@ export default function Home() {
 
 
   const cardW = Math.round((width - GUTTER * 2) * 0.78);
+  // The feed draws a dozen posts, then more as you scroll near the end (the same window as a profile's trips).
+  const feedLength = realFeed && realFeed.length > 0 ? realFeed.length : friendsFeed.length;
+  const more = useTripsWindow(feedLength);
   const cardH = Math.round(cardW * 1.22);
 
   return (
-    <Screen tabBar>
+    <Screen tabBar onScroll={more.onScroll} scrollEventThrottle={64}>
       <View style={{ paddingHorizontal: GUTTER, paddingTop: 16, flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' }}>
         {/* On a 320-wide phone the tagline doesn't fit beside the two buttons, so it's left off there. */}
         <Wordmark tagline={width >= 360} />
@@ -147,46 +155,81 @@ export default function Home() {
         </Row>
       </View>
 
-      {/* A line across, then what friends rated, newest first */}
+      {/* A line across, then "Your feed": what friends rated, newest first. */}
       <View style={{ height: 1, backgroundColor: colors.line, marginHorizontal: GUTTER, marginTop: 34 }} />
       <View style={{ marginTop: 28 }}>
         {/* No "Find friends" link here: it's the button at the top of Home (and in the banner when you follow nobody yet). */}
         <SectionHeader>
-          <AccentTitle before="From your" accent="friends" variant="heading" />
+          <AccentTitle before="Your" accent="feed" variant="heading" />
         </SectionHeader>
-        <View style={{ paddingHorizontal: GUTTER, gap: 18 }}>
-          {realFeed && realFeed.length > 0 ? (
-            <Feed items={realFeed.map(feedItemFor)} />
-          ) : (
-            // No friends yet: a slim banner, then example trips, marked once (owner, Nov 2026).
-            <>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, paddingLeft: 14, paddingRight: 10, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.cream }}>
-                <Text variant="small" style={{ flex: 1, color: colors.ink }}>
-                  Follow friends to see their trips here.
-                </Text>
-                <Button title="Find friends" kind="accent" size="sm" onPress={() => router.push('/people')} />
-              </View>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <Text variant="label">Meanwhile, some example trips</Text>
-                <ExampleTag />
-              </View>
-              <Feed items={friendsFeed} />
-            </>
-          )}
-        </View>
+        <AskBar />
+        {realFeed && realFeed.length > 0 ? (
+          <Feed items={realFeed.map(feedItemFor)} count={more.count} />
+        ) : (
+          // No friends yet: one slim line, then example posts, marked once at the top (owner, Nov 2026).
+          <>
+            <Pressable
+              onPress={() => router.push('/people')}
+              accessibilityRole="link"
+              accessibilityLabel="Follow friends to see their trips. Find friends"
+              style={({ pressed }) => ({ marginHorizontal: GUTTER, marginTop: 14, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: colors.cream, opacity: pressed ? 0.7 : 1 })}
+            >
+              <Text variant="small" numberOfLines={1} style={{ flex: 1, color: colors.ink }}>
+                {width < 360 ? 'See friends’ trips here' : 'Follow friends to see their trips'}
+              </Text>
+              <Text variant="link" style={{ fontSize: 14 }}>
+                Find friends ›
+              </Text>
+            </Pressable>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: GUTTER, marginTop: 22 }}>
+              <ExampleTag />
+              <Text variant="tiny">How your friends’ trips will look</Text>
+            </View>
+            <Feed items={friendsFeed} count={more.count} />
+          </>
+        )}
       </View>
     </Screen>
   );
 }
 
-/** The friends feed: one flip postcard per trip (components/FeedPostcards.tsx). */
-function Feed({ items }: { items: FeedItem[] }) {
+/**
+ * "Your feed": one post per trip (components/FeedPost.tsx), edge to edge with a hairline between them. A dozen are
+ * drawn at first and more as you scroll, so a long feed stays smooth. One load of your Want to go board serves them all.
+ */
+function Feed({ items, count }: { items: FeedItem[]; count: number }) {
+  const wish = useWishBoard();
   return (
-    <View style={{ gap: 30 }}>
-      {/* "Tap to turn over" only on the first card: said once, not on every postcard. */}
-      {items.map((f, i) => (
-        <FlipPostcard key={f.id ?? `${f.who}-${f.place}`} item={f} hint={i === 0} />
+    <View style={{ marginTop: 8 }}>
+      {items.slice(0, count).map((f, i) => (
+        <View key={f.id ?? `${f.who}-${f.place}`} style={i ? { borderTopWidth: 1, borderTopColor: colors.line } : undefined}>
+          {/* "Tap to turn over" only on the first postcard: said once. */}
+          <FeedPost item={f} hint={i === 0} wish={wish} />
+        </View>
       ))}
+    </View>
+  );
+}
+
+/** "Ask your friends where to go": your picture and a soft pill, opening app/ask.tsx. */
+function AskBar() {
+  const width = appWidth();
+  const { profile, session } = useAuth();
+  const url = useTripPhoto(profile?.avatarPath);
+  const name = profile?.name ?? session?.user.email?.split('@')[0] ?? 'You';
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: GUTTER, marginTop: 4 }}>
+      <Avatar name={name} uri={url} size={40} />
+      <Pressable
+        onPress={() => router.push('/ask')}
+        accessibilityRole="button"
+        accessibilityLabel="Ask your friends where to go"
+        style={({ pressed }) => ({ flex: 1, minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card, opacity: pressed ? 0.75 : 1 })}
+      >
+        <Text variant="body" numberOfLines={1} style={{ color: colors.muted, fontSize: 15 }}>
+          {width < 360 ? 'Ask friends where to go' : 'Ask your friends where to go'}
+        </Text>
+      </Pressable>
     </View>
   );
 }

@@ -39,7 +39,7 @@ export function postedAgo(iso: string, now = Date.now()): string {
   const days = Math.round(hours / 24);
   if (days === 1) return 'Yesterday';
   if (days < 7) return `${days} days ago`;
-  return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
 }
 
 /** The sample place page for a place name, if there is one ("Lake Como" → "como"). */
@@ -138,6 +138,9 @@ export function feedItemFor(t: RealFriendTrip): FeedItem {
     slug: t.slug,
     country: t.country,
     posted: t.posted,
+    nights: t.nights,
+    companions: t.companions,
+    morePhotos: (t.photoUrls ?? []).slice(1).map((uri) => ({ uri })),
   };
 }
 

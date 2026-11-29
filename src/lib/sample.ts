@@ -1,3 +1,4 @@
+import type { Companions } from './trips';
 import type { PhotoName } from './photos';
 
 /**
@@ -18,6 +19,10 @@ export type FeedItem = {
   id?: string; photoUri?: string | null; faceUri?: string | null; country?: string;
   /** When they posted it ("2 hours ago"). */
   posted?: string;
+  /** For the feed's details line ("6 nights · as a couple") and its strip of photos after the postcard (real trips). */
+  nights?: number | null;
+  companions?: Companions | null;
+  morePhotos?: { photo?: PhotoName; uri?: string }[];
 };
 export type Board = { name: string; meta: string; photos: PhotoName[] };
 export type SamplePostcard = { who: string; text: string; when: string; photo: PhotoName | null; slug: string };

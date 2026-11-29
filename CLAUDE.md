@@ -23,7 +23,7 @@ Postcard is a holiday-rating **phone app**. Friends rate holiday **destinations*
 2. *(Removed by the owner, 25 Nov 2026: "post when home, never live location" is no longer a rule. Numbering kept so references to rules 3–6 still match.)* Future trip months stay blocked because of rule 6. **Privacy defaults that stay (safety, not rule 2):** photos are picked with `exif: false` and re-encoded so GPS is stripped before anything is stored, and the app never shows other people where someone is right now. Ask the owner before changing either; under-18s use the app.
 3. **Ages: 13+ to join, 18+ to go public.** (Owner's decision, Nov 2026.) Everyone gives a date of birth at sign-up, and anyone under 13 is refused. 13–17s get a private, friends-only profile: they can never switch it to public, and they don't appear in search or suggestions to people who aren't already their friends. This is enforced in the database (see below), not just in the app. Date of birth is private to its owner.
 4. **Notifications are called "Postcards"** everywhere in the UI, never "notifications" or "alerts". They open from the paper-plane button at the top of Home (with the unread count), not a tab.
-5. **Home is top picks, collections, then friends** (owner, 22 Nov 2026; the For you / Friends switch is gone): "Top picks for you" (your best matches you haven't been to or saved), "Dip into collections", then "From your friends" (what friends rated, newest first). Everything else lives in Explore.
+5. **Home is top picks, collections, then friends** (owner, 22 Nov 2026; the For you / Friends switch is gone): "Top picks for you" (your best matches you haven't been to or saved), "Dip into collections", then "Your feed" (what friends rated, newest first; called "From your friends" until 29 Nov 2026). Everything else lives in Explore.
 6. **No trip planning.** The app is for rating trips you've been on, not planning future ones. Don't add itineraries, planning lists, bookings or future dates.
 
 ## Stack
@@ -94,7 +94,18 @@ src/
     welcome.tsx           Signed out: wordmark, Corfu photo stamp (the owner's own photo), "Where your friends loved staying", Join / Log in
     signup.tsx, login.tsx Join (name, email, date of birth) / Log in (email), then the 6-digit code
     (tabs)/_layout.tsx    Tab bar: Home, Explore, + (Add a trip), Saved, You. The + isn't a tab: a TabButton that pushes /add (owner Nov 2026)
-    (tabs)/index.tsx      **Friends feed (owner Nov 2026: chose the flip postcard, and the travel map for trips without a photo):** each trip
+    (tabs)/index.tsx      **"Your feed" (owner, 29 Nov 2026, borrowing the structure of Beli's feed, never its look):** under the heading, an
+                          "Ask your friends where to go" bar (your picture + a soft pill → ask.tsx); no friends: one slim "Follow friends to see
+                          their trips · Find friends ›" line and EXAMPLE once above the example posts. Each post (components/FeedPost.tsx) runs
+                          edge to edge with a hairline between posts, no card: face (→ profile), "**Maya** went to **Hydra**" (the place's name →
+                          place page; the rest → the trip) with the score as our ScoreStamp on the right; a grey details line ("Greece · 6 nights ·
+                          as a couple"); a strip you swipe sideways: the flip postcard (FlipCard `bare`: photo + postmark only, as the header says
+                          where and the score), then their other photos (real trips: photos after the cover; example posts with a photo of their
+                          own: the place's other photos; example posts without one stay a single postcard); their words in italic when short (≤110
+                          characters, hidden while the postcard is turned over, as its back says them); "14 likes · 2 comments"; like, comment,
+                          share, and on the right Want to go (outline star, one board load for the whole feed: useWishBoard) and save
+                          (TripActions FeedActions); when they posted it ("2 hours ago", "7 November") in small grey. A dozen posts are drawn,
+                          more as you scroll (useTripsWindow). Earlier (still used on a friend's trip page, FlipPostcard):
                           is a FlipPostcard (components/FeedPostcards.tsx): the front is the trip's photo, else the place's, else MapFront (a
                           muted map around the place with a terracotta pin and the name), with the score stamp and the month as plain small
                           capitals ("JUN 2026", Postmark; no circle) and "Tap to turn over" (first card only, overnight audit Nov 2026); tapping turns it (Animated rotateY) to a real
@@ -164,6 +175,9 @@ src/
                           all your places whatever the tab, so switching tabs only changes which pins show (owner Nov 2026: it used to squash)
     save.tsx              "Save to a board" from a place page (or a hotel/restaurant/thing to do's bookmark: ?kind=stay|eat|do|gem
                           &parent=<place>&parentSlug=): tick boards (Want to go first), + New board
+    ask.tsx               "Ask your friends where to go" (owner, 29 Nov 2026), a modal from the feed's Ask bar: write a question or tap a starter
+                          (Winter sun, A long weekend…), "Ask friends" opens the phone's share sheet (Messages, WhatsApp) with your @handle; a
+                          simple first version: questions inside the feed would need a database table (a later step, needs the owner's OK)
     postcards.tsx         Postcards, opened from Home's paper-plane button (badge = lib/postcardsLive unread: newer than when you last
                           opened Postcards, plus follow requests). Follow requests (Accept / Decline right there), then "Your trips and
                           followers" (real, Step H: likes and comments on your trips → your trip; new followers → People), new ones dotted;
@@ -272,6 +286,7 @@ src/
     AreaMap.tsx           The real map of a place (Apple Maps, mutedStandard; numbered pins (overlay buttons) with name labels always shown, starting fitted to all pins; `preview` = still, tap to
                           open). AreaMap.web.tsx shows the drawn map instead, as react-native-maps doesn't run on the web
     FriendTripPage.tsx    The small page a friend's trip opens on (see postcard/[id])
+    FeedPost.tsx          One post in Home's "Your feed" (see (tabs)/index.tsx)
     TripActions.tsx       Like (heart + count), Comment (sheet: comments, then the box to write in along the bottom (owner's preference, Nov 2026),
                           lifted above the keyboard by useKeyboardOverlap (measures the sheet against the keyboard's top; KeyboardAvoidingView
                           doesn't work in an iOS page sheet)) and Save (a sheet: "Save <place>"

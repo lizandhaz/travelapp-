@@ -58,16 +58,13 @@ export function PlaceFacts({ detail }: { detail: PlaceDetail }) {
           ))}
         </View>
       )}
+      {/* Who it suits, as one line of text rather than a row of chips. */}
       {detail.goodFor.length > 0 && (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10, borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 10 }}>
           <Text variant="label">Good for</Text>
-          {detail.goodFor.map((g) => (
-            <View key={g} style={{ backgroundColor: tint(colors.sage, 0.35), borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4 }}>
-              <Text variant="small" style={{ color: colors.ink }}>
-                {g}
-              </Text>
-            </View>
-          ))}
+          <Text variant="small" style={{ color: colors.ink, flex: 1 }}>
+            {detail.goodFor.join(' · ')}
+          </Text>
         </View>
       )}
     </View>

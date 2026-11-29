@@ -84,9 +84,9 @@ export default function PlaceScreen() {
       <View style={{ minHeight: h, paddingTop: insets.top + 10, paddingBottom: detail ? 48 : 22, justifyContent: 'space-between' }}>
         <PhotoFill photo={place.photo} label={place.name} />
         <Shade strength={0.55} />
-        <View style={{ paddingHorizontal: GUTTER, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        {/* Only the way back up here: Want to go is the button beside "I've been", once on the page (owner, Nov 2026). */}
+        <View style={{ paddingHorizontal: GUTTER, flexDirection: 'row', alignItems: 'center' }}>
           <BackButton onPhoto />
-          {wish.ready && <WantToGoButton variant="photo" saved={wish.saved} busy={wish.busy} onPress={wish.toggle} />}
         </View>
         <View style={{ paddingHorizontal: GUTTER, marginTop: 24 }}>
           {!!detail?.kicker && (
@@ -107,7 +107,7 @@ export default function PlaceScreen() {
       </Text>
 
       <View style={{ paddingHorizontal: GUTTER, marginTop: 12, flexDirection: 'row', gap: 10 }}>
-        <WantToGoButton variant="block" saved={wish.saved} busy={wish.busy || !wish.ready} onPress={wish.toggle} style={{ flex: 1 }} />
+        <WantToGoButton saved={wish.saved} busy={wish.busy || !wish.ready} onPress={wish.toggle} style={{ flex: 1 }} />
         <Button title="I’ve been" kind="accent" style={{ flex: 1 }} onPress={() => router.navigate({ pathname: '/add', params: { place: place.name, country } })} />
       </View>
       {/* Once it's on Want to go: invite people you'd go with. Only shown then (owner Nov 2026: the hidden line left a gap);
@@ -220,24 +220,15 @@ export default function PlaceScreen() {
         />
       )}
 
-      <View style={{ paddingHorizontal: GUTTER, marginTop: 28, flexDirection: 'row', gap: 12 }}>
-        <WantToGoButton variant="block" saved={wish.saved} busy={wish.busy || !wish.ready} onPress={wish.toggle} style={{ flex: 1 }} />
-        <Button title="Save to a board" kind="outline" style={{ flex: 1 }} onPress={() => router.push({ pathname: '/save', params: { place: place.name, country, slug } })} />
+      {/* One way to save at the end of the page: any board, Want to go included (the Want to go button is near the top). */}
+      <View style={{ paddingHorizontal: GUTTER, marginTop: 28 }}>
+        <Button title="Save to a board" kind="outline" onPress={() => router.push({ pathname: '/save', params: { place: place.name, country, slug } })} />
       </View>
-      {/* Say what happened right here, not only at the top of the page. */}
-      {!!wish.error ? (
-        <Text variant="small" style={{ paddingHorizontal: GUTTER, marginTop: 8, color: colors.accentText }}>
-          {wish.error}
-        </Text>
-      ) : (
-        <Text variant="small" style={{ paddingHorizontal: GUTTER, marginTop: 8, color: colors.olive, opacity: wish.saved ? 1 : 0 }} accessibilityElementsHidden={!wish.saved}>
-          ✓ On your Want to go board
+      {!!detail?.credits && (
+        <Text variant="tiny" style={{ paddingHorizontal: GUTTER, marginTop: 18 }}>
+          {detail.credits}
         </Text>
       )}
-
-      <Text variant="tiny" style={{ paddingHorizontal: GUTTER, marginTop: 18 }}>
-        Sample content for now.{detail?.credits ? ` ${detail.credits}` : ''}
-      </Text>
     </Screen>
   );
 }

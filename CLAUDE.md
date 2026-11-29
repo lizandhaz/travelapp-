@@ -39,7 +39,7 @@ Postcard is a holiday-rating **phone app**. Friends rate holiday **destinations*
 
 ### Trips near you
 
-Location shapes Explore quietly (owner, Nov 2026: "intelligently personalized without making it obvious that multiple recommendation systems are operating"). There are no separate sections: with a departure city, **Just for you** is ordered by `curateExploreFeed()` (explore.ts) from `useExploreDeparture()`'s ranked groups (nearbyTrips.ts: taste score, best months and straight-line journey ease). Every ranked place follows a rhythm (mostly easy trips, a further one every few cards for discovery), each followed by two other cards (stays, food, gems); places you've been come after the new ones. A place card keeps its kind plus at most one reason: "Easy from London" for short hops, or "At its best in November" for further trips in season, never the group names. The prototype's London travel times ("2h 16m by Eurostar") show only for cities near London. Every destination appears once: Trending places and search's best matches are left out of the grid, and "One night in Bath" tiles give way to Bath's own card. The **Weekends** chip means short hops from your city when one is set. The city shows as a small outline pill beside "Just for you" (pin, "From London", ⌄; "Add your city" when none), opening `departure-city.tsx`. `src/lib/nearbyTrips.ts` accepts a different journey estimator if route data becomes available.
+Location shapes Explore quietly (owner, Nov 2026: "intelligently personalized without making it obvious that multiple recommendation systems are operating"). There are no separate sections: with a departure city, **Just for you** is ordered by `curateExploreFeed()` (explore.ts) from `useExploreDeparture()`'s ranked groups (nearbyTrips.ts: taste score, best months and straight-line journey ease). Every ranked place follows a rhythm (mostly easy trips, a further one every few cards for discovery), each followed by two other cards (stays, food, gems); places you've been come after the new ones. A place card keeps its kind plus at most one reason: "Easy from London" for short hops, or "At its best in November" for further trips in season, never the group names. The prototype's London travel times ("2h 16m by Eurostar") show only for cities near London. Every destination appears once: Trending places and search's best matches are left out of the grid, and "One night in Bath" tiles give way to Bath's own card. The **Weekends** chip means short hops from your city when one is set. The city shows as a small outline pill beside "Just for you" (pin, "From London", ⌄; "Add your city" when none), opening `departure-city.tsx` (search, "Popular" UK and Irish cities before you type, Use my location on phones). `src/lib/nearbyTrips.ts` accepts a different journey estimator if route data becomes available.
 
 Settings → Trips near you lets the user pick, change or remove their departure city. When the user chooses device location, COVA explains the feature before asking for approximate foreground access via `expo-location`. Explore refreshes only with existing permission. The device matches the position to a city using the bundled place catalogue. AsyncStorage holds only the city key and the selected mode, per signed-in account. There is no background check, online geocoder, or live location on maps or profiles. The web uses manual city selection. Expo Go uses its own permission wording, while a COVA build uses the wording in `app.json`.
 
@@ -97,13 +97,13 @@ src/
     (tabs)/index.tsx      **Friends feed (owner Nov 2026: chose the flip postcard, and the travel map for trips without a photo):** each trip
                           is a FlipPostcard (components/FeedPostcards.tsx): the front is the trip's photo, else the place's, else MapFront (a
                           muted map around the place with a terracotta pin and the name), with the score stamp and the month as plain small
-                          capitals ("JUN 2026", Postmark; no circle) and "Tap to turn over"; tapping turns it (Animated rotateY) to a real
+                          capitals ("JUN 2026", Postmark; no circle) and "Tap to turn over" (first card only, overnight audit Nov 2026); tapping turns it (Animated rotateY) to a real
                           postcard back ("<who> wrote" + their words | month, stamp, place, Stayed at, Their trip →). Who posted it and
                           Like/Comment/Save sit under the card. No friends: a slim "Follow friends to see their trips here. [Find friends]"
                           banner, and EXAMPLE once beside "Meanwhile, some example trips". (Photo-front, pinboard and other no-photo fronts
                           were tried and removed.)
                           Home: wordmark + Find friends and Postcards buttons; "Top picks for you" (big photo stamps with your score, sideways;
-                          no text under them); "Dip into collections" (Explore's collection tiles); "From your friends" (FeedCard: big photo
+                          no text under them); "Dip into collections" (Explore's collection tiles); "From your friends" (no "Find friends" link beside it: that's the header button; like/comment counts hidden at 0; was FeedCard: big photo
                           with who, when they posted, month, place and score, or for a post without photos a mini postcard on cream (owner's pick, Nov 2026: the place in italic, no "Greetings from" (owner: too cheesy)
                           with their score as a tilted stamp, then their words left of a middle line and the stay on the right), then Like / Comment / Save. Feed cards and place pages' "What friends said" show only the trip's score, never the stay's (owner Nov 2026: two ratings were confusing; the stay score shows on the postcard back and the friend's trip page); opens as a postcard (postcard/[id] with the friend's trip id), owner Nov 2026. Real trips from people
                           you follow (lib/friendsFeed) replace the sample feed once there are any; the sample feed mixes photos/no photos on purpose). A thin line sits above "From your friends"
@@ -116,7 +116,7 @@ src/
                           with anything entered, the ×, Edit's back arrow and the phone's back all ask "Discard this trip?" (DiscardPrompt:
                           Keep editing / Discard) via expo-router's usePreventRemove. After saving it's replaced by the new trip
     (tabs)/saved.tsx      Saved ("Your boards"; lists are called **boards** in the UI, owner Nov 2026, though the code and database still
-                          say boards/lists): your Want to go board and your own boards ("Made by you", + New board), and
+                          say boards/lists): your Want to go board and your own boards ("Made by you"; new boards only from "+ New board" at the top, with a line when there are none), and
                           Friends' trips you've saved (SavedTripCard grid)
     (tabs)/profile.tsx    You (built from components/profile.tsx). **Every profile is laid out like a clean travel journal** (owner, Nov 2026: "too
                           many boxes, chips and buttons competing"): white space and hairlines instead of bordered cards, at most one clear action
@@ -195,7 +195,7 @@ src/
                           and styles (All-inclusive, Villas…); kept on the phone per account (lib/hotelPrefs.ts). From Settings → Your
                           taste and the "Tuned to … · Change" pill under a place page's Where to stay
     settings.tsx          Settings (public-profile note, Your scores: switches for my trips / saved places / friends' scores / places
-                          I look at, clear viewed places, Blocked people, Privacy policy, sign out, Delete account), opened from You
+                          I look at, clear viewed places, Blocked people, About → Privacy policy, sign out, Delete account), opened from You
     edit-profile.tsx      Edit profile (owner Nov 2026: handles looked auto-generated): your name and your handle ("@" box; checked as you
                           type: 3–30 letters, numbers or underscores; the database says if it's taken). lib/profiles.ts updateProfile
     privacy.tsx           The privacy policy (plain-English draft; readable signed in or out)
@@ -205,10 +205,10 @@ src/
                           Opened from People (tap a person) and a real friend's trip (the face on its page)
     setup.tsx             First-time setup (Step I, owner Nov 2026): 3 tap-only steps (holidays you love, who you go with, tap places once for Been
                           / twice for Want to go), "Skip for now". Home opens it once for anyone with nothing to go on (lib/startTaste.ts, kept on
-                          the phone; retake from Settings → Your taste). Answers feed taste.tsx: an `interest` signal for the types, and "been"
+                          the phone per account via lib/accountStore.ts; retake from Settings → Your taste). Answers feed taste.tsx: an `interest` signal for the types, and "been"
                           places as trip signals with `told: true` (shape taste, never shown as "yours"; reason "Like X, where you've been");
                           Want to go places are saved to the real board
-    place/[slug].tsx      A sample place: photo, one-tap "Want to go" (on the photo and under the score), score card (owner Nov 2026, made ~35% shorter: stamp with a small ⓘ (tap → "How we worked this out")
+    place/[slug].tsx      A sample place: photo, one-tap "Want to go" beside "I've been" (only there: the photo's and the bottom one were removed, overnight audit Nov 2026; the page ends with one "Save to a board"; "Good for" is a line of text), score card (owner Nov 2026, made ~35% shorter: stamp with a small ⓘ (tap → "How we worked this out")
                           beside "Your score" and "3 friends · avg 8.9" / "↺ All would go back" (one friend: "Sam gave it 8.8" / "Would go back"; none:
                           "Worked out for you"); why as one short line ("✦ Like Positano · Good with friends", shortReason()); the best quote (2 lines)
                           with the faces (3 + "+N") and "Harriet · See all 3 ›"; the quote and friends line open every review in a sheet),
@@ -216,10 +216,13 @@ src/
                           then "More about <place>" (tap to open: where to eat, things to do and top tips; owner Nov 2026: keep the page short; the Culture section was removed, its data stays for matching), "I've been" (opens Add a trip with the place filled in)
     stay/[slug].tsx       One hotel, villa or Airbnb (?name=, from a place page's Where to stay card; owner Nov 2026): a sage band with type, name and
                           its place; your score (cream card); price from / type; the description; the friend who stayed (score, would stay again → their
-                          profile); "See prices": Booking.com search (Airbnb search for Airbnbs/apartments) and "Find their own website" (a web search),
-                          opened with Linking (no dates or booking in the app: rule 6); "Where it is" was removed (owner, Nov 2026); Save to a board.
+                          profile); "See prices": Booking.com search (Airbnb search for Airbnbs/apartments), the one main button, with "Or find their own
+                          website →" (a web search) as a quiet link under it, opened with Linking (no dates or booking in the app: rule 6); "Where it is"
+                          was removed (owner, Nov 2026); Love it and Save to a board side by side (stacked on small phones). The score card says how the
+                          score was worked out, not the friend's line (their own row below says it)
                           Prices are rough sample "from" figures (shown as "from about £X"), not live; each place's staysFrom = its cheapest stay
-    trip/[id]/index.tsx   One of your trips (title sized with fitWordSize/fitLines beside the stamp); "Likes and comments" (TripLikesAndComments:
+    trip/[id]/index.tsx   One of your trips (title sized with fitWordSize/fitLines beside the stamp; the month pill on the photo, With / How long
+                          below, and "When" only for trips with exact dates; one quiet line: how it was · would go back · who can see it); "Likes and comments" (TripLikesAndComments:
                           who liked it, comments, reply box; hidden until there are some); at the bottom a "More about <place>" card with
                           the place photo (when it has a page), then Share (terracotta, share icon) and Edit (outline, pencil) side by side, and a quiet
                           "Delete trip" text link (owner, Nov 2026: four stacked full-width buttons looked heavy). Share (lib/share.ts tripShareText: place, month, score, who/nights, note, stay,
@@ -240,9 +243,10 @@ src/
     Photo.tsx             PhotoFill, Shade, PhotoTile (rounded photo), PhotoStamp (photo in a perforated frame)
     MonthPill.tsx         Tilted outline pill with a trip month ("JUN 2026")
     Avatar.tsx            Face photo or initials
-    cards.tsx             Row, TrendCard, PlaceCard, TasteCard, FeedCard (= TripPostcard + who + Like/Comment/Save), TripPostcard (a trip as
-                          the feed's postcard: photo or cream mini postcard; also every profile's trips, `who={false}`), BoardTile, PhotoBadge, SavedTripCard
-    explore.tsx           CollectionTile, ItemCard, sorting helpers (used by Explore and collection pages)
+    cards.tsx             Row, TrendCard, PlaceCard, TasteCard (kept for when "Made for your taste" returns), BoardTile, PhotoBadge, SavedTripCard
+                          (the old FeedCard/TripPostcard were removed in the overnight audit, Nov 2026: the feed uses FlipPostcard)
+    explore.tsx           CollectionTile, ItemCard (things without their own photo are soft sage/blush/sky/champagne cards led by the name, the
+                          same tone per name, not blush squares), sorting helpers (used by Explore and collection pages)
     lists.tsx             ListCover (photo collage), PlaceThumb, WishStar, WantToGoButton, photoForItem, placeSlugForItem
     TravelMap.tsx         TravelMapCard (profiles: calm map zoomed to the places, pins only, under the stats line with a light key; tap to open on You) and
                           TravelMapFull (map screen: names placed so they don't overlap, filters, pinch zoom, place chips)
@@ -388,7 +392,9 @@ src/
     taste.tsx             TasteProvider/useTaste(): your profile from trips + lists, rebuilt on tasteChanged()
     tasteEvents.ts        tasteChanged()/onTasteChanged(): saveTrip/deleteTrip, list changes and new views call it
     views.ts              Place pages you've looked at: recordPlaceView, fetchPlaceViews, clearPlaceViews, on/off setting
-    matchSettings.ts      What scores may use (trips, saves, friends; stored on the phone): getMatchSettings/setMatchSetting
+    matchSettings.ts      What scores may use (trips, saves, friends; stored on the phone per account): getMatchSettings/setMatchSetting
+    accountStore.ts       Small settings kept on the phone per signed-in account (setup answers, score switches, the views switch); an older
+                          one-per-phone value moves to the first account that reads it (overnight audit, Nov 2026)
     samplePeople.ts       Example profiles for the seven sample friends (Harriet added by the owner, Nov 2026; her trips are "said" entries in placeDetails): getPerson, personHref, tripsOf, statsOf, boardsOf (Want to go +
                           a board themed on the holidays they take most), followers worked out from who follows whom
     friendTrips.ts        Sample friends' trips from the Friends feed or the place details naming that friend (getTrip, getFriendTrip,

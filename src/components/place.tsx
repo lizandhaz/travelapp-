@@ -894,7 +894,7 @@ export function PlaceMapSection({ slug, name }: { slug: string; name: string }) 
           {/* The name leads; a small line only when it adds something (owner, Nov 2026: "Eat" under every restaurant
               in "Where to eat" said nothing new); the score sits quietly on the right. */}
           <View style={{ flex: 1, gap: 1 }}>
-            <Text variant="strong" numberOfLines={1} style={{ fontSize: 15 }}>
+            <Text variant="strong" numberOfLines={2} style={{ fontSize: 15 }}>
               {s.name}
             </Text>
             {(() => {

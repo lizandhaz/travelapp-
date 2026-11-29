@@ -4,7 +4,7 @@ import { Pressable, View } from 'react-native';
 import { SearchIcon } from '@/components/Icons';
 import { Text } from '@/components/Text';
 import { Card, Input } from '@/components/ui';
-import { colors, fonts, radius } from '@/constants/theme';
+import { appWidth, colors, fonts, radius } from '@/constants/theme';
 import { countryInfo } from '@/lib/countryInfo';
 import { plain } from '@/lib/knownPlaces';
 import { places as samplePlaces } from '@/lib/sample';
@@ -201,7 +201,7 @@ export function StopsPicker({ value, onChange, places, max = 10 }: { value: Plac
           onFocus={() => setFocused(true)}
           onBlur={() => setTimeout(() => setFocused(false), 150)}
           onSubmitEditing={() => text.trim() && add(suggestions[0] ?? parsePlace(text))}
-          placeholder={value.length ? 'Add another place' : 'Search a city, region or country'}
+          placeholder={value.length ? 'Add another place' : appWidth() < 360 ? 'City, region or country' : 'Search a city, region or country'}
           accessibilityLabel={value.length ? 'Add another place on this trip' : 'Where did you go?'}
           autoCorrect={false}
           returnKeyType="done"

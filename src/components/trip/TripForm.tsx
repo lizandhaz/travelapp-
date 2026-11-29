@@ -624,7 +624,8 @@ function SheetRow({
       >
         <View style={{ width: 22, alignItems: 'center' }}>{icon}</View>
         <View style={{ flex: 1 }}>
-          <Text variant="body" numberOfLines={1} style={{ fontFamily: fonts.sansMedium }}>
+          {/* Wraps on a small phone rather than "When did yo… Choose". */}
+          <Text variant="body" numberOfLines={2} style={{ fontFamily: fonts.sansMedium }}>
             {title}
           </Text>
           {/* A long answer goes under the title, so neither gets squashed. */}

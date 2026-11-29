@@ -120,12 +120,12 @@ function StayLine({ stay: s, slug }: { stay: RankedStay; slug: string }) {
         <Text numberOfLines={2} style={{ fontFamily: fonts.display, fontSize: 18, lineHeight: 22, color: colors.ink }}>
           {s.name}
         </Text>
-        <Text variant="tiny" numberOfLines={1}>
+        <Text variant="tiny" numberOfLines={2}>
           {bits.join(' · ')}
           {friend ? ` · ${friend} stayed` : ''}
         </Text>
         {!!s.because && (
-          <Text variant="tiny" numberOfLines={1} style={{ color: s.against ? colors.muted : colors.olive }}>
+          <Text variant="tiny" numberOfLines={2} style={{ color: s.against ? colors.muted : colors.olive }}>
             {s.because}
           </Text>
         )}

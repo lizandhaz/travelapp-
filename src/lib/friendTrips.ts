@@ -115,15 +115,23 @@ export function getFriendTrip(id: string): FriendTrip | null {
   return getTrip(who.charAt(0).toUpperCase() + who.slice(1), id.slice(dash + 1));
 }
 
-/** "3 of 4 friends would go back": friends who answered for a sample place, and how many said yes. */
-export function wouldGoBack(slug: string, who: string[]): { yes: number; answered: number } {
-  let yes = 0;
-  let answered = 0;
-  for (const w of new Set(who)) {
-    const t = getTrip(w, slug);
-    if (t?.wouldReturn == null) continue;
-    answered++;
-    if (t.wouldReturn) yes++;
-  }
-  return { yes, answered };
+/** Each friend who's been to a sample place, once, with whether they'd go back (null = didn't say). */
+export function friendsBack(slug: string, who: string[]): { who: string; back: boolean | null }[] {
+  return [...new Set(who)].map((w) => ({ who: w, back: getTrip(w, slug)?.wouldReturn ?? null }));
+}
+
+/**
+ * The one friends line on a place page (owner, 30 Nov 2026: "it said 2 friends but 1 of 1 would go back"). Counted from
+ * the same friends whose faces show beside it, so it always adds up: "2 friends would go back", "Jonah would go back",
+ * "1 of 2 friends would go back" (a friend who didn't say isn't counted as a yes), "2 friends have been" / "Jonah has
+ * been" when none said yes, and nothing (null) when no friend has been.
+ */
+export function goBackLine(people: { who: string; back: boolean | null }[]): string | null {
+  const n = people.length;
+  if (!n) return null;
+  const yes = people.filter((p) => p.back === true).length;
+  if (n === 1) return yes ? `${people[0].who} would go back` : `${people[0].who} has been`;
+  if (yes === n) return `${n} friends would go back`;
+  if (yes) return `${yes} of ${n} friends would go back`;
+  return `${n} friends have been`;
 }

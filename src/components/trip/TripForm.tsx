@@ -549,7 +549,7 @@ export function TripForm({
               <LockIcon color={colors.ink} size={22} strokeWidth={1.8} />
               <View style={{ flex: 1 }}>
                 <Text variant="strong">Just me</Text>
-                <Text variant="tiny">{visibility === 'private' ? 'Only you will ever see this trip.' : 'Your followers can see it. Trips are only shared once you’re home.'}</Text>
+                <Text variant="tiny">{visibility === 'private' ? 'Only you will ever see this trip.' : 'Off: your followers can see it.'}</Text>
               </View>
               <Switch
                 value={visibility === 'private'}

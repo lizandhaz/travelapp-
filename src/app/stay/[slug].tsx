@@ -37,7 +37,8 @@ export default function StayPage() {
   const description = about && !/ stayed$/.test(about) ? about : null;
   const yours = {
     score: taste.stayScoreFor(stay, slug),
-    note: friend && stay.score != null && taste.usingFriends ? `${friend} stayed and gave it ${stay.score.toFixed(1)}` : taste.knowsHotels || taste.profile.evidence > 0 ? 'Worked out for you' : 'Popular with travellers',
+    // Not "Priya stayed and gave it 9.1": the friend's own row says that just below.
+    note: taste.knowsHotels || taste.profile.evidence > 0 ? 'Worked out for you' : friend && taste.usingFriends ? 'From a friend’s stay' : 'Popular with travellers',
   };
   const loved = isLoved(taste.lovedHotels, stay.name, place.name);
   async function toggleLove() {
@@ -143,7 +144,10 @@ export default function StayPage() {
         ) : (
           <Button title="See prices on Booking.com" kind="accent" onPress={() => open(bookingUrl)} accessibilityLabel={`See prices for ${stay.name} on Booking.com. Opens the Booking.com website`} />
         )}
-        <Button title="Find their own website" kind="outline" onPress={() => open(siteUrl)} accessibilityLabel={`Find ${stay.name}'s own website. Opens a web search`} />
+        {/* One button; their own website is a quiet link under it. */}
+        <Pressable onPress={() => open(siteUrl)} accessibilityRole="link" accessibilityLabel={`Find ${stay.name}'s own website. Opens a web search`} hitSlop={10} style={({ pressed }) => ({ alignSelf: 'center', paddingVertical: 4, opacity: pressed ? 0.6 : 1 })}>
+          <Text variant="link">Or find their own website →</Text>
+        </Pressable>
         <Text variant="tiny" style={{ textAlign: 'center' }}>
           {stay.source === 'osm' || stay.source === 'guide' ? 'We don’t have a price for this one yet.' : 'Our prices are a rough guide.'} The real price for your dates, and booking, are on their site.
         </Text>
@@ -154,18 +158,22 @@ export default function StayPage() {
         )}
       </View>
 
-      <View style={{ paddingHorizontal: GUTTER, marginTop: 30, marginBottom: 20, gap: 10 }}>
+      {/* Love it and save it side by side (they stack on a small phone), not two more full-width buttons. */}
+      <View style={{ paddingHorizontal: GUTTER, marginTop: 30, marginBottom: 20, flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
         <Button
-          title={loved ? '♥ You love this hotel' : '♡ I love this hotel'}
+          title={loved ? '♥ Loved' : '♡ Love it'}
           kind={loved ? 'dark' : 'outline'}
           disabled={busy}
           onPress={toggleLove}
+          style={{ flexBasis: 150, flexGrow: 1, paddingHorizontal: 12 }}
+          accessibilityLabel={loved ? 'You love this hotel' : 'I love this hotel'}
           accessibilityState={{ selected: loved }}
           accessibilityHint={loved ? 'Tap to take it off your hotels you love' : 'Adds it to your hotels you love, so we suggest stays like it'}
         />
         <Button
           title="Save to a board"
           kind="outline"
+          style={{ flexBasis: 150, flexGrow: 1, paddingHorizontal: 12 }}
           onPress={() => router.push({ pathname: '/save', params: { place: stay.name, country, slug, kind: 'stay', parent: place.name, parentSlug: slug } })}
         />
       </View>

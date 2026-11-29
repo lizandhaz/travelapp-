@@ -239,23 +239,24 @@ export function FlipCard({ item, width, height, link = true, hint = true, stamp 
 function PostcardBack({ item, quote, height, link }: { item: FeedItem; quote: string | null; height: number; link: boolean }) {
   return (
     <View style={{ height, borderRadius: radius.lg, backgroundColor: colors.cream, borderWidth: 1, borderColor: colors.line, padding: 16, flexDirection: 'row' }}>
-      {/* Their words on their own (no "Maya wrote": the post already says who), in the middle of the left side. */}
+      {/* Their words on their own (no "Maya wrote": the post already says who), in the middle of the left side. No words:
+          the side stays cleanly empty rather than repeating the place and month (owner, 30 Nov 2026). */}
       <View style={{ flex: 1.15, paddingRight: 14 }}>
         <View style={{ flex: 1, justifyContent: 'center' }}>
-          <Text numberOfLines={9} adjustsFontSizeToFit minimumFontScale={0.75} style={{ fontFamily: fonts.displayItalic, fontSize: 17, lineHeight: 23, color: colors.ink }}>
-            {quote ? `“${quote}”` : `${item.place}, ${item.month}.`}
-          </Text>
+          {!!quote && (
+            <Text numberOfLines={9} adjustsFontSizeToFit minimumFontScale={0.75} style={{ fontFamily: fonts.displayItalic, fontSize: 17, lineHeight: 23, color: colors.ink }}>
+              “{quote}”
+            </Text>
+          )}
         </View>
         <Text variant="tiny" style={{ color: colors.accentText }}>
           Tap to turn back ↻
         </Text>
       </View>
       <View style={{ width: 1, backgroundColor: colors.line }} />
+      {/* The address side: postmark, place, where they stayed, their trip. No stamp: the post's header shows the score. */}
       <View style={{ flex: 1, paddingLeft: 14, justifyContent: 'space-between' }}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-          <Postmark month={item.month} size={50} />
-          <ScoreStamp score={item.score} size="md" label={`${item.score.toFixed(1)} out of 10`} />
-        </View>
+        <Postmark month={item.month} size={50} />
         <View style={{ gap: 2 }}>
           <Text numberOfLines={2} style={{ fontFamily: fonts.display, fontSize: 18, lineHeight: 22, color: colors.ink }}>
             {item.place}

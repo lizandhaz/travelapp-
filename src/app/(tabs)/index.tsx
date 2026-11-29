@@ -5,7 +5,6 @@ import { Pressable, View } from 'react-native';
 import { AccentTitle } from '@/components/AccentTitle';
 import { Row } from '@/components/cards';
 import { FeedPost } from '@/components/FeedPost';
-import { Avatar } from '@/components/Avatar';
 import { useTripsWindow } from '@/components/profile';
 import { CollectionTile } from '@/components/explore';
 import { AddPersonIcon, SendIcon } from '@/components/Icons';
@@ -24,8 +23,6 @@ import { useTaste } from '@/lib/taste';
 import { feedItemFor, fetchFriendsTrips, type RealFriendTrip } from '@/lib/friendsFeed';
 import { fitLines, fitWordSize } from '@/lib/fit';
 import { getStartTaste } from '@/lib/startTaste';
-import { useAuth } from '@/lib/auth';
-import { useTripPhoto } from '@/lib/useTripPhoto';
 import { useWishBoard } from '@/lib/useWantToGo';
 
 /**
@@ -162,7 +159,6 @@ export default function Home() {
         <SectionHeader>
           <AccentTitle before="Your" accent="feed" variant="heading" />
         </SectionHeader>
-        <AskBar />
         {realFeed && realFeed.length > 0 ? (
           <Feed items={realFeed.map(feedItemFor)} count={more.count} />
         ) : (
@@ -207,29 +203,6 @@ function Feed({ items, count }: { items: FeedItem[]; count: number }) {
           <FeedPost item={f} hint={i === 0} wish={wish} />
         </View>
       ))}
-    </View>
-  );
-}
-
-/** "Ask your friends where to go": your picture and a soft pill, opening app/ask.tsx. */
-function AskBar() {
-  const width = appWidth();
-  const { profile, session } = useAuth();
-  const url = useTripPhoto(profile?.avatarPath);
-  const name = profile?.name ?? session?.user.email?.split('@')[0] ?? 'You';
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: GUTTER, marginTop: 4 }}>
-      <Avatar name={name} uri={url} size={40} />
-      <Pressable
-        onPress={() => router.push('/ask')}
-        accessibilityRole="button"
-        accessibilityLabel="Ask your friends where to go"
-        style={({ pressed }) => ({ flex: 1, minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card, opacity: pressed ? 0.75 : 1 })}
-      >
-        <Text variant="body" numberOfLines={1} style={{ color: colors.muted, fontSize: 15 }}>
-          {width < 360 ? 'Ask friends where to go' : 'Ask your friends where to go'}
-        </Text>
-      </Pressable>
     </View>
   );
 }

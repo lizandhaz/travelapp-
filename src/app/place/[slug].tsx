@@ -17,7 +17,7 @@ import { APP_NAME } from '@/constants/brand';
 import { colors, fonts, GUTTER, appWidth, radius } from '@/constants/theme';
 import { countryOf } from '@/lib/knownPlaces';
 import { placeDetails } from '@/lib/placeDetails';
-import { wouldGoBack } from '@/lib/friendTrips';
+import { friendsBack, goBackLine } from '@/lib/friendTrips';
 import { topicPicks, type TopicPick } from '@/lib/explore';
 import { aboutPlace, getPlace } from '@/lib/sample';
 import { tasteNote, useTaste } from '@/lib/taste';
@@ -65,17 +65,18 @@ export default function PlaceScreen() {
     personal ? taste.forItem({ slug, kind: 'Do', name: b.name, friends: '' }).score - taste.forItem({ slug, kind: 'Do', name: a.name, friends: '' }).score : 0,
   );
   const moreSaid = (detail?.said ?? []).filter((s) => !said.some((f) => f.who === s.who));
-  // Friends who've been, for the strip in the score card; the full reviews open in a sheet.
-  const goBack = wouldGoBack(slug, [...said.map((s) => s.who), ...moreSaid.map((s) => s.who)]);
-  const friendsHere =
-    said.length + moreSaid.length > 0
-      ? {
-          people: [...said.map((s) => ({ who: s.who, face: s.face, score: s.score, quote: s.quote })), ...moreSaid.map((s) => ({ who: s.who, face: s.face, score: s.score, quote: s.quote }))],
-          yes: goBack.yes,
-          answered: goBack.answered,
-          onOpen: () => setFriendsOpen(true),
-        }
-      : null;
+  // Friends who've been, once each, with whether they'd go back: the score card's one line and the reviews sheet
+  // both count from this, so the numbers always agree.
+  const allSaid = [...said, ...moreSaid];
+  const backs = friendsBack(slug, allSaid.map((s) => s.who));
+  const goBack = goBackLine(backs);
+  const friendsHere = backs.length
+    ? {
+        people: backs.map((b) => ({ who: b.who, face: allSaid.find((s) => s.who === b.who)?.face ?? null, back: b.back })),
+        line: goBack!,
+        onOpen: () => setFriendsOpen(true),
+      }
+    : null;
   const h = appWidth() * 1.0;
 
   return (
@@ -151,14 +152,11 @@ export default function PlaceScreen() {
             </Pressable>
           </View>
           <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
-          {(() => {
-            const g = wouldGoBack(slug, [...said.map((s) => s.who), ...moreSaid.map((s) => s.who)]);
-            return g.answered > 0 ? (
-              <Text variant="strong" style={{ paddingHorizontal: GUTTER, marginTop: -4, marginBottom: 12, color: colors.olive }} accessibilityLabel={`${g.yes} of ${g.answered} friends would go back`}>
-                ↺ {g.yes} of {g.answered} {g.answered === 1 ? 'friend' : 'friends'} would go back
-              </Text>
-            ) : null;
-          })()}
+          {!!goBack && (
+            <Text variant="strong" style={{ paddingHorizontal: GUTTER, marginTop: -4, marginBottom: 12, color: colors.olive }}>
+              {goBack}
+            </Text>
+          )}
           <View style={{ paddingHorizontal: GUTTER, gap: 12 }}>
             {said.map((s) => (
               <Card key={s.who + s.month} style={{ padding: 16, gap: 12 }}>

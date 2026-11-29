@@ -1,14 +1,14 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useSyncExternalStore } from 'react';
 
+import { getForAccount, removeForAccount, setForAccount } from './accountStore';
 import { postedAgo } from './friendsFeed';
-import { supabase } from './supabase';
+import { myUserId, supabase } from './supabase';
 
 /**
  * Likes, comments and saves on trips. Real trips (a uuid id: yours, or a friend's you can see) keep likes
  * and comments in the database (plan Step H: trip_likes, trip_comments, trip_reactions()), so the trip's
  * owner sees them in Postcards. Sample friends' trips ("maya-hydra") keep yours on the phone, on top of
- * sample counts. Saving a friend's trip stays on the phone.
+ * sample counts. Saving a friend's trip stays on the phone, for each account (lib/accountStore.ts).
  */
 export type TripComment = { who: string; text: string; when: string; mine?: boolean; /** Real comments only (for reporting). */ id?: string };
 
@@ -37,25 +37,38 @@ const SAMPLE: Record<string, { likes: number; comments: TripComment[] }> = {
 /** saved: friends' trips you've saved, with when you saved them (newest first on Saved and You). */
 type State = { liked: Record<string, boolean>; mine: Record<string, TripComment[]>; saved: Record<string, number> };
 const KEY = 'trip-reactions';
-let state: State = { liked: {}, mine: {}, saved: {} };
+const EMPTY: State = { liked: {}, mine: {}, saved: {} };
+let state: State = EMPTY;
+// Whose these are: kept per account, so someone else signing in on this phone doesn't see your saved trips.
+let owner: string | null | undefined;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
-const save = () => AsyncStorage.setItem(KEY, JSON.stringify(state)).catch(() => {});
+const save = () => setForAccount(KEY, JSON.stringify(state), owner).catch(() => {});
 
-AsyncStorage.getItem(KEY)
-  .then((raw) => {
-    if (raw) {
-      state = { liked: {}, mine: {}, saved: {}, ...(JSON.parse(raw) as Partial<State>) };
-      emit();
-    }
-  })
+async function loadFor(user: string | null) {
+  owner = user;
+  const raw = await getForAccount(KEY, user).catch(() => null);
+  if (owner !== user) return; // someone else signed in meanwhile
+  try {
+    state = raw ? { ...EMPTY, ...(JSON.parse(raw) as Partial<State>) } : EMPTY;
+  } catch {
+    state = EMPTY; // unreadable: start afresh rather than fail
+  }
+  emit();
+}
+myUserId()
+  .then(loadFor)
   .catch(() => {});
+supabase.auth.onAuthStateChange((_event, session) => {
+  const user = session?.user.id ?? null;
+  if (owner !== undefined && user !== owner) loadFor(user).catch(() => {});
+});
 
 /** Forget likes, comments and saved friends' trips kept on this phone (when an account is deleted). */
-export async function forgetLocalReactions() {
-  state = { liked: {}, mine: {}, saved: {} };
+export async function forgetLocalReactions(user?: string | null) {
+  state = EMPTY;
   emit();
-  await AsyncStorage.removeItem(KEY).catch(() => {});
+  await removeForAccount(KEY, user).catch(() => {});
 }
 
 const subscribe = (l: () => void) => {

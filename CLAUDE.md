@@ -94,23 +94,27 @@ src/
     welcome.tsx           Signed out: wordmark, Corfu photo stamp (the owner's own photo), "Where your friends loved staying", Join / Log in
     signup.tsx, login.tsx Join (name, email, date of birth) / Log in (email), then the 6-digit code
     (tabs)/_layout.tsx    Tab bar: Home, Explore, + (Add a trip), Saved, You. The + isn't a tab: a TabButton that pushes /add (owner Nov 2026)
-    (tabs)/index.tsx      **"Your feed" (owner, 29 Nov 2026, borrowing the structure of Beli's feed, never its look; trimmed 30 Nov):** no friends:
-                          one slim "Follow friends to see their trips · Find friends ›" line and EXAMPLE once above the example posts (the "Ask
-                          your friends" bar and ask.tsx were removed, 30 Nov). Each post (components/FeedPost.tsx) runs edge to edge with a
+    (tabs)/index.tsx      **"Your feed" (owner, 29 Nov 2026, borrowing the structure of Beli's feed, never its look; trimmed 30 Nov):** the example posts
+                          show until friends post, with no EXAMPLE line or "Follow friends" banner (both removed 30 Nov, as were the "Ask your
+                          friends" bar and ask.tsx). **TEMPORARY A/B** (lib/feedTrial.ts, Settings → Try out, kept on the phone): A = a small
+                          person-with-a-plus button beside "Your feed" while you follow (or have asked to follow) nobody, → people.tsx; B = no
+                          prompt in the feed. Remove the loser, the Settings section and feedTrial.ts once the owner chooses. Each post (components/FeedPost.tsx) runs edge to edge with a
                           hairline between posts, no card: face (→ profile), the friend's name in bold (→ the trip) with the score as our
                           ScoreStamp on the right; a grey details line ("6 nights · as a couple", no country: it's on the photo); a strip you
                           swipe sideways: the flip postcard (FlipCard `stamp={false}`: the photo with the place's name in big serif and the country
                           as a spaced label over a dark gradient, the month at the top, "Tap to turn over" on the first post; no stamp, as the
                           header has it), then their other photos (real trips: photos after the cover; example posts with a photo of their own:
                           the place's other photos; example posts without one stay a single postcard). Their words only on the postcard's back,
-                          which no longer says "Maya wrote" (the words sit in the middle of the left side). "14 likes · 2 comments"; like,
+                          which no longer says "Maya wrote" (the words sit in the middle of the left side; no words: that side stays empty, never a
+                          repeat of the place and month) and has no stamp (30 Nov: the header shows the score; the right side is postmark, place,
+                          Stayed at, Their trip). "14 likes · 2 comments"; like,
                           comment, share, and on the right Want to go (outline star, one board load for the whole feed: useWishBoard) and save
                           (TripActions FeedActions); when they posted it ("2 hours ago", "7 November") in small grey. A dozen posts are drawn,
                           more as you scroll (useTripsWindow). Earlier (still used on a friend's trip page, FlipPostcard):
                           is a FlipPostcard (components/FeedPostcards.tsx): the front is the trip's photo, else the place's, else MapFront (a
                           muted map around the place with a terracotta pin and the name), with the score stamp and the month as plain small
                           capitals ("JUN 2026", Postmark; no circle) and "Tap to turn over" (first card only, overnight audit Nov 2026); tapping turns it (Animated rotateY) to a real
-                          postcard back (their words | month, stamp, place, Stayed at, Their trip →; no "<who> wrote" since 30 Nov). Who posted it and
+                          postcard back (their words | month, place, Stayed at, Their trip →; no "<who> wrote" or stamp since 30 Nov). Who posted it and
                           Like/Comment/Save sit under the card. No friends: a slim "Follow friends to see their trips here. [Find friends]"
                           banner, and EXAMPLE once beside "Meanwhile, some example trips". (Photo-front, pinboard and other no-photo fronts
                           were tried and removed.)

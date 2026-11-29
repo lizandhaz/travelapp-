@@ -11,9 +11,9 @@ import { AddPersonIcon, SendIcon } from '@/components/Icons';
 import { PhotoStamp } from '@/components/Photo';
 import { ScoreStamp } from '@/components/ScoreStamp';
 import { Text } from '@/components/Text';
-import { ExampleTag, IconCircle, Screen, SectionHeader } from '@/components/ui';
+import { IconCircle, Screen, SectionHeader } from '@/components/ui';
 import { Wordmark } from '@/components/Wordmark';
-import { colors, fonts, GUTTER, appWidth, radius } from '@/constants/theme';
+import { colors, fonts, GUTTER, appWidth } from '@/constants/theme';
 import { collectionTiles } from '@/lib/explore';
 import { diversify, likeness, rankValue } from '@/lib/match';
 import { featuresForSlug } from '@/lib/placeFeatures';
@@ -24,6 +24,8 @@ import { feedItemFor, fetchFriendsTrips, type RealFriendTrip } from '@/lib/frien
 import { fitLines, fitWordSize } from '@/lib/fit';
 import { getStartTaste } from '@/lib/startTaste';
 import { useWishBoard } from '@/lib/useWantToGo';
+import { fetchFollows } from '@/lib/friends';
+import { getFindFriendsVersion, onFindFriendsVersion, type FindFriendsVersion } from '@/lib/feedTrial';
 
 /**
  * Home: top picks for you, collections to dip into, then what your friends rated
@@ -36,12 +38,23 @@ export default function Home() {
   const personal = t.profile.evidence > 0;
   // Friends' real trips, refreshed each time Home comes back into view.
   const [realFeed, setRealFeed] = useState<RealFriendTrip[] | null>(null);
+  // Whether you follow (or have asked to follow) anyone: version A's Find friends button only shows while you don't.
+  const [followsNobody, setFollowsNobody] = useState(false);
+  // TEMPORARY A/B for the Find friends prompt (lib/feedTrial.ts), switched in Settings → Try out.
+  const [findFriends, setFindFriends] = useState<FindFriendsVersion>('A');
+  useEffect(() => {
+    getFindFriendsVersion().then(setFindFriends);
+    return onFindFriendsVersion(setFindFriends);
+  }, []);
   useFocusEffect(
     useCallback(() => {
       let live = true;
       fetchFriendsTrips()
         .then((r) => live && setRealFeed(r))
         .catch(() => {}); // keep what we had (or the sample feed)
+      fetchFollows()
+        .then((f) => live && setFollowsNobody(f.following.length + f.sent.length === 0))
+        .catch(() => {});
       refreshUnread().catch(() => {}); // the paper plane's count
       return () => {
         live = false;
@@ -155,35 +168,18 @@ export default function Home() {
       {/* A line across, then "Your feed": what friends rated, newest first. */}
       <View style={{ height: 1, backgroundColor: colors.line, marginHorizontal: GUTTER, marginTop: 34 }} />
       <View style={{ marginTop: 28 }}>
-        {/* No "Find friends" link here: it's the button at the top of Home (and in the banner when you follow nobody yet). */}
-        <SectionHeader>
+        {/* TEMPORARY A/B (lib/feedTrial.ts, Settings → Try out). A: a small Find friends button beside the heading while
+            you follow nobody. B: no prompt here; the Find friends button at the top of Home is always there. */}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: GUTTER, marginBottom: 4 }}>
           <AccentTitle before="Your" accent="feed" variant="heading" />
-        </SectionHeader>
-        {realFeed && realFeed.length > 0 ? (
-          <Feed items={realFeed.map(feedItemFor)} count={more.count} />
-        ) : (
-          // No friends yet: one slim line, then example posts, marked once at the top (owner, Nov 2026).
-          <>
-            <Pressable
-              onPress={() => router.push('/people')}
-              accessibilityRole="link"
-              accessibilityLabel="Follow friends to see their trips. Find friends"
-              style={({ pressed }) => ({ marginHorizontal: GUTTER, marginTop: 14, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: colors.cream, opacity: pressed ? 0.7 : 1 })}
-            >
-              <Text variant="small" numberOfLines={1} style={{ flex: 1, color: colors.ink }}>
-                {width < 360 ? 'See friends’ trips here' : 'Follow friends to see their trips'}
-              </Text>
-              <Text variant="link" style={{ fontSize: 14 }}>
-                Find friends ›
-              </Text>
-            </Pressable>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: GUTTER, marginTop: 22 }}>
-              <ExampleTag />
-              <Text variant="tiny">How your friends’ trips will look</Text>
-            </View>
-            <Feed items={friendsFeed} count={more.count} />
-          </>
-        )}
+          {findFriends === 'A' && followsNobody && (
+            <IconCircle label="Find friends to see their trips" onPress={() => router.push('/people')} style={{ width: 36, height: 36, borderRadius: 18 }}>
+              <AddPersonIcon color={colors.ink} size={18} />
+            </IconCircle>
+          )}
+        </View>
+        {/* Friends' trips once there are any; until then the example posts, without a label (owner, 30 Nov 2026). */}
+        <Feed items={realFeed && realFeed.length > 0 ? realFeed.map(feedItemFor) : friendsFeed} count={more.count} />
       </View>
     </Screen>
   );

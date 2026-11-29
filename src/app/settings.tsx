@@ -16,6 +16,7 @@ import { deleteMyAccount, fetchBlocks, unblockUser, type Blocked } from '@/lib/s
 import { updatePrivacy, type PrivacyChange } from '@/lib/profiles';
 import { hotelPrefsLine } from '@/lib/hotelPrefs';
 import { useTaste } from '@/lib/taste';
+import { getFindFriendsVersion, setFindFriendsVersion, type FindFriendsVersion } from '@/lib/feedTrial';
 
 /** Settings: what your scores use, blocked people, privacy policy, sign out and deleting your account (plan Step J). */
 export default function Settings() {
@@ -35,6 +36,10 @@ export default function Settings() {
     fetchBlocks().then(setBlocked);
   }, []);
 
+  const [findFriends, setFindFriends] = useState<FindFriendsVersion>('A');
+  useEffect(() => {
+    getFindFriendsVersion().then(setFindFriends);
+  }, []);
   const [privacyError, setPrivacyError] = useState<string | null>(null);
   async function changePrivacy(change: PrivacyChange) {
     setPrivacyError(null);
@@ -178,6 +183,27 @@ export default function Settings() {
             <Text variant="strong" style={{ flex: 1 }}>Departure city</Text>
             <Text variant="link">Change</Text>
           </Pressable>
+        </Section>
+        {/* TEMPORARY (owner, 30 Nov 2026): compare two ways to prompt Find friends in Home's feed. Remove once chosen. */}
+        <Section label="Try out">
+          <View style={{ padding: 16, gap: 10 }}>
+            <Text variant="strong">Find friends in your feed</Text>
+            <Segmented
+              label="Find friends in your feed"
+              options={[
+                ['A', 'A · Small button'],
+                ['B', 'B · None'],
+              ]}
+              value={findFriends}
+              onChange={(v) => {
+                setFindFriends(v);
+                setFindFriendsVersion(v);
+              }}
+            />
+            <Text variant="tiny">
+              {findFriends === 'A' ? 'A small Find friends button beside “Your feed”, while you follow nobody.' : 'No Find friends prompt in the feed. The button at the top of Home stays.'}
+            </Text>
+          </View>
         </Section>
         <Section label="Your taste">
           <Pressable onPress={() => router.push('/setup')} accessibilityRole="link" style={{ padding: 16, flexDirection: 'row', alignItems: 'center', gap: 12 }}>

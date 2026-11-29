@@ -1,10 +1,11 @@
-import type { HotelStyle } from './hotels';
+import { hotelInfo, type HotelStyle } from './hotels';
 import { plain } from './knownPlaces';
 import { placeDetails, type PlaceDetail } from './placeDetails';
 import { getPlace, places } from './sample';
+import { OSM_HOTELS } from './osmHotels';
 import { GUIDE_AREAS, STAY_CATALOG } from './stayCatalog';
 import { STAY_GUIDE } from './stayGuide';
-import { stayMatchRank } from './stayQuery';
+import { fold, stayMatchRank } from './stayQuery';
 
 /**
  * Every place to stay we know for a place page (owner, Nov 2026: "not enough hotels"): the page's own picks
@@ -18,7 +19,10 @@ export type PlaceStay = PlaceDetail['stays'][number] & {
   styles?: HotelStyle[];
   /** Class 1–5, when we know it. */
   tier?: number | null;
-  source: 'page' | 'catalog' | 'guide';
+  /** page: the place page's own; catalog: hand-picked with a price; guide: the stay guide; osm: OpenStreetMap. */
+  source: 'page' | 'catalog' | 'guide' | 'osm';
+  /** Stars from OpenStreetMap (1–5), when it has them. */
+  stars?: number | null;
 };
 
 const GUIDE_KINDS: Record<string, string> = { '^': 'Villa', '+': 'B&B', '~': 'Other', '*': 'Other' };
@@ -56,8 +60,83 @@ export function staysFor(slug: string): PlaceStay[] {
       add({ name: guideName(raw), type: GUIDE_KINDS[raw[0]] ?? 'Hotel', match: null, featured: false, sub: where ? `Price to check · ${where}` : 'Price to check', because: null, score: null, photo: null, area: where, source: 'guide' });
     }
   }
+  // Every other named hotel around the place, from OpenStreetMap (lib/osmHotels.ts, © OpenStreetMap contributors, ODbL),
+  // leaving out ones we already have under a slightly different name ("Blue Palace, a Luxury Collection Resort").
+  const local = new Set(fold(`${place?.name ?? ''} ${place?.region ?? ''}`).split(' '));
+  const known = out.map((s) => tellingWords(s.name, local));
+  for (const [name, kind, stars, area] of osmRows(slug)) {
+    const words = tellingWords(name, local);
+    if (known.some((k) => sameHotel(k, words))) continue;
+    known.push(words);
+    const n = stars ? Number(stars) : null;
+    add({
+      name,
+      type: kind === 'g' ? 'B&B' : 'Hotel',
+      match: null,
+      featured: false,
+      sub: [n ? '★'.repeat(n) : null, 'Price to check', area || null].filter(Boolean).join(' · '),
+      because: null,
+      score: null,
+      photo: null,
+      area: area || null,
+      styles: kind === 'r' ? ['resort'] : kind === 'g' ? ['boutique'] : undefined,
+      // Stars as a rough class: 5★ luxury, 4★ upscale, 3★ comfortable or less.
+      tier: n == null ? null : n >= 5 ? 4 : n === 4 ? 3 : 2,
+      stars: n,
+      source: 'osm',
+    });
+  }
   cache.set(slug, out);
   return out;
+}
+
+/** Words that don't tell hotels apart. */
+const STEM_SKIP = new Set(['the', 'hotel', 'hotels', 'resort', 'resorts', 'spa', 'and', 'of', 'a', 'by', 'suites', 'suite', 'boutique', 'luxury', 'collection', 'apartments', 'villas', 'hotel', 'le', 'la', 'il', 'el', 'beach', 'club']);
+
+/**
+ * The words that tell a hotel apart: not "hotel", "resort" and the like, nor the place it's in
+ * ("Four Seasons Resort Bora Bora" → four, seasons). A name made only of such words keeps them all.
+ */
+export function tellingWords(name: string, local: Set<string> = new Set()): string[] {
+  const all = fold(name).split(' ').filter(Boolean);
+  const words = all.filter((w) => !STEM_SKIP.has(w) && !local.has(w));
+  return [...new Set(words.length ? words : all)];
+}
+
+/**
+ * The same hotel under two spellings: the same telling words, or one name's (two or more) all inside the other's
+ * ("Iberostar Creta Marine" / "Iberostar Selection Creta Marine"). One shared word isn't enough: "Hilton" isn't
+ * "DoubleTree by Hilton".
+ */
+export function sameHotel(a: string[], b: string[]): boolean {
+  const [small, big] = a.length <= b.length ? [a, b] : [b, a];
+  if (!small.length || !small.every((w) => big.includes(w))) return false;
+  return small.length === big.length || small.length >= 2;
+}
+
+/** A place's OpenStreetMap hotels as [name, kind, stars, area]. */
+function osmRows(slug: string): [string, string, string, string][] {
+  const raw = OSM_HOTELS[slug];
+  if (!raw) return [];
+  return raw.split(';').map((r) => {
+    const [name = '', kind = 'h', stars = '', area = ''] = r.split('|');
+    return [tidyName(name).replace(/ Reception$/, ''), kind, stars, area] as [string, string, string, string];
+  }).filter(([name]) => name.length >= 4); // "m3", "BB": too short to be a name anyone would know
+}
+
+/** "MIMARU SUITES KYOTO SHIJO" → "Mimaru Suites Kyoto Shijo": names typed in capitals read as shouting in a list. */
+function tidyName(name: string): string {
+  if (name.length <= 6 || name !== name.toUpperCase() || !/[A-Z]/.test(name)) return name;
+  return name.toLowerCase().replace(/(^|[\s\-&(/])(\p{L})/gu, (_, gap: string, letter: string) => gap + letter.toUpperCase()).replace(/\b(?:And|Of|The)\b/g, (w: string, i: number) => (i ? w.toLowerCase() : w));
+}
+
+/**
+ * Whether there's anything to judge a stay on. An OpenStreetMap hotel gets a score only when it's a brand we know
+ * (Four Seasons, Ikos…): a hundred hotels all showing the same number for their stars would say nothing about any of
+ * them, so the rest show their stars instead.
+ */
+export function canScoreStay(s: PlaceStay): boolean {
+  return s.source !== 'osm' || !!hotelInfo({ name: s.name }).brand;
 }
 
 /** One stay on a place page by name (case and accents don't matter). */

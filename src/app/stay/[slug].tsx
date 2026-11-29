@@ -9,7 +9,7 @@ import { BackButton, Button, Card, ExampleTag, Screen, SectionHeader } from '@/c
 import { colors, fonts, GUTTER, radius } from '@/constants/theme';
 import { sampleWouldReturn } from '@/lib/friendTrips';
 import { isLoved, loveHotel, unloveHotel } from '@/lib/lovedHotels';
-import { findPlaceStay } from '@/lib/placeStays';
+import { canScoreStay, findPlaceStay } from '@/lib/placeStays';
 import { parseStaySub, sampleCountry } from '@/lib/placeFeatures';
 import { getPlace } from '@/lib/sample';
 import { personHref } from '@/lib/samplePeople';
@@ -51,7 +51,9 @@ export default function StayPage() {
     setBusy(false);
   }
   // Why, from your hotel taste ("Ikos, a brand you love", "Over your usual budget").
-  const why = taste.knowsHotels || taste.profile.evidence > 0 ? taste.stayWhy(stay, slug) : null;
+  // An OpenStreetMap hotel that isn't a brand we know has nothing to score it on (lib/placeStays canScoreStay).
+  const scored = canScoreStay(stay);
+  const why = scored && (taste.knowsHotels || taste.profile.evidence > 0) ? taste.stayWhy(stay, slug) : null;
   const friendScore = friend ? stay.score : null;
   const wouldReturn = friendScore != null ? sampleWouldReturn(friendScore) : null;
 
@@ -88,10 +90,10 @@ export default function StayPage() {
 
       <Card tone="cream" style={{ marginHorizontal: GUTTER, marginTop: -14, padding: 14, gap: 10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-          <ScoreStamp score={yours.score} size="md" label="Your score" />
+          {scored && <ScoreStamp score={yours.score} size="md" label="Your score" />}
           <View style={{ flex: 1 }}>
-            <Text variant="subheading">Your score</Text>
-            <Text variant="small">{yours.note}</Text>
+            <Text variant="subheading">{scored ? 'Your score' : 'No score yet'}</Text>
+            <Text variant="small">{scored ? yours.note : 'We don’t know enough about this one to score it for you.'}</Text>
             {!!why?.reason && (
               <Text variant="small" style={{ color: why.against ? colors.muted : colors.olive, fontFamily: fonts.sansMedium }}>
                 {why.reason}
@@ -105,7 +107,7 @@ export default function StayPage() {
       <View style={{ paddingHorizontal: GUTTER, marginTop: 22, gap: 16 }}>
         <View style={{ flexDirection: 'row', gap: 12 }}>
           <Fact label="Price per night" value={priceFrom != null ? `From about £${priceFrom}` : 'Varies'} />
-          <Fact label="Type" value={stay.type} />
+          <Fact label="Type" value={stay.stars ? `${stay.type} · ${'★'.repeat(stay.stars)}` : stay.type} />
         </View>
         {!!stay.area && <Fact label="Where" value={`${stay.area}, ${place.name}`} />}
         {!!description && <Text variant="quote">{description}</Text>}
@@ -143,8 +145,13 @@ export default function StayPage() {
         )}
         <Button title="Find their own website" kind="outline" onPress={() => open(siteUrl)} accessibilityLabel={`Find ${stay.name}'s own website. Opens a web search`} />
         <Text variant="tiny" style={{ textAlign: 'center' }}>
-          Our prices are a rough guide. The real price for your dates, and booking, are on their site.
+          {stay.source === 'osm' || stay.source === 'guide' ? 'We don’t have a price for this one yet.' : 'Our prices are a rough guide.'} The real price for your dates, and booking, are on their site.
         </Text>
+        {stay.source === 'osm' && (
+          <Text variant="tiny" style={{ textAlign: 'center' }}>
+            Hotel details © OpenStreetMap contributors
+          </Text>
+        )}
       </View>
 
       <View style={{ paddingHorizontal: GUTTER, marginTop: 30, marginBottom: 20, gap: 10 }}>

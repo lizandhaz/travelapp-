@@ -336,7 +336,13 @@ src/
                           phone-only ones move up the first time; falls back to the phone if the table isn't there yet
     stayCatalog.ts        More real hotels per place with a rough price, area, styles and class (Crete ~47, incl. Ikos Kissamos, opened
                           30 Apr 2026); GUIDE_AREAS links places to stay-guide areas with other names. Names must be real
-    placeStays.ts         staysFor(slug): the page's stays + the catalogue + its stay-guide area's stays ("Price to check"); findPlaceStay,
+    osmHotels.ts          Generated (scripts/fetch-osm-hotels.mjs via the GitHub job "Refresh hotel list", .github/workflows/osm-hotels.yml;
+                          the cloud session can't reach OpenStreetMap): up to 120 named hotels/resorts/guesthouses around each place,
+                          "name|kind|stars|area". © OpenStreetMap contributors, ODbL: credited in Settings and on those hotels' pages, and the
+                          list is shared under the same licence (owner chose OpenStreetMap, Nov 2026). No prices ("Price to check"). They come after
+                          the hand-picked stays; capitals tidied, the same hotel under two spellings listed once (sameHotel), and no score
+                          unless it's a brand we know (canScoreStay): they show their stars instead ("No score yet" on the hotel's page)
+    placeStays.ts         staysFor(slug): the page's stays + the catalogue + its stay-guide area's stays + OpenStreetMap's ("Price to check"); findPlaceStay,
                           searchHotels (every stay we know), slugForPlaceName ("Kissamos" → crete)
     stayQuery.ts          Forgiving hotel matching (pure; tests/stayQuery.test.mjs): partial words, one or two slips, sound-alikes, place words
     tripGrid.ts           How a profile's trips are laid out (pure; tests/tripGrid.test.mjs): gridBlocks (big first, staggered fours, pairs, wide
@@ -344,7 +350,8 @@ src/
     boardShape.ts         Board layouts (pure; tests/boardShape.test.mjs): destinationGroups (each place + its spots), boardDestination,
                           boardCounts ("1 hotel · 2 restaurants" / "3 destinations · 8 spots"), SPOT_SECTIONS, canBeDestination, isSamePlace
     boardSpots.ts         spotOptions(slug, query): a place's hotels, restaurants and things to do for "Add to Crete"
-    rankedStays.ts        rankStays(taste, slug): a place's stays as shown (loved first, then your score, "We think you'd like it" at 8+)
+    rankedStays.ts        rankStays(taste, slug): a place's stays as shown (loved first, then hand-picked (page/catalogue) by your score, then the
+                          guide's and OpenStreetMap's; "We think you'd like it" at 8+)
     score.ts              formatScore, clampScore, scoreWord
     fit.ts                fitWordSize(): a font size that keeps a place name's longest word on one line (Fraunces is wide,
                           wider on iPhone: 0.74 × size per letter), and fitLines(): one line per word and shrink-to-fit on iPhone, so a

@@ -74,3 +74,51 @@ test('loving a hotel lifts hotels like it and says so', () => {
   assert.ok(kiani.score > hostel.score + 0.5, `${kiani.score} vs ${hostel.score}`);
   assert.match(kiani.reason ?? '', /Ikos/);
 });
+
+test('OpenStreetMap hotels join each place after the hand-picked ones, credited and well formed', async () => {
+  const { OSM_HOTELS } = await import('../src/lib/osmHotels.ts');
+  for (const [slug, raw] of Object.entries(OSM_HOTELS)) {
+    for (const row of raw ? raw.split(';') : []) {
+      const [name, kind, stars] = row.split('|');
+      assert.ok(name && name.trim() === name, `${slug}: "${name}"`);
+      assert.ok(['h', 'r', 'g'].includes(kind), `${slug}: ${row}`);
+      assert.ok(stars === '' || (Number(stars) >= 1 && Number(stars) <= 5), `${slug}: ${row}`);
+    }
+  }
+  const crete = staysFor('crete');
+  const firstOsm = crete.findIndex((s) => s.source === 'osm');
+  if (firstOsm >= 0) assert.ok(crete.slice(firstOsm).every((s) => s.source === 'osm'), 'OpenStreetMap stays come last');
+});
+
+test('OpenStreetMap names typed in capitals are tidied, and very short ones left out', () => {
+  for (const slug of ['crete', 'kyoto', 'paris']) {
+    for (const s of staysFor(slug).filter((x) => x.source === 'osm')) {
+      assert.ok(s.name.length >= 4, `${slug}: "${s.name}"`);
+      assert.ok(s.name.length <= 6 || s.name !== s.name.toUpperCase(), `${slug}: "${s.name}"`);
+    }
+  }
+});
+
+test('the same hotel under two spellings is listed once', async () => {
+  const { sameHotel, tellingWords } = await import('../src/lib/placeStays.ts');
+  const local = new Set(['paris', 'france', 'bora', 'kyoto', 'japan', 'crete', 'greece']);
+  const same = (a, b) => sameHotel(tellingWords(a, local), tellingWords(b, local));
+  assert.ok(same('Four Seasons Bora Bora', 'Four Seasons Resort Bora Bora'));
+  assert.ok(same('Ritz Paris', 'Le Ritz'));
+  assert.ok(same('Iberostar Creta Marine', 'Iberostar Selection Creta Marine'));
+  assert.ok(same('Blue Palace', 'Blue Palace, a Luxury Collection Resort'));
+  assert.ok(!same('Hilton Kyoto', 'DoubleTree by Hilton Kyoto Higashiyama'));
+  assert.ok(!same('Grand Hotel', 'Grand Hotel Villa Serbelloni'));
+  assert.ok(!same('Mimaru Kyoto Station', 'Mimaru Kyoto Nijo Castle'));
+  const names = staysFor('crete').map((s) => s.name);
+  assert.ok(!(names.includes('Iberostar Creta Marine') && names.includes('Iberostar Selection Creta Marine')), 'Iberostar Creta Marine twice');
+});
+
+test('an OpenStreetMap hotel gets a score only when it is a brand we know', async () => {
+  const { canScoreStay } = await import('../src/lib/placeStays.ts');
+  const base = { type: 'Hotel', match: null, featured: false, sub: 'Price to check', because: null, score: null, photo: null };
+  assert.equal(canScoreStay({ ...base, name: 'Kaliviani Traditional Hotel', source: 'osm', stars: null }), false);
+  assert.equal(canScoreStay({ ...base, name: 'Avra Imperial Hotel', source: 'osm', stars: 5 }), false);
+  assert.equal(canScoreStay({ ...base, name: 'Four Seasons Resort Somewhere', source: 'osm', stars: null }), true);
+  assert.equal(canScoreStay({ ...base, name: 'Any Guide Hotel', source: 'guide' }), true);
+});

@@ -97,14 +97,14 @@ export default function AllStays() {
 
 function StayLine({ stay: s, slug }: { stay: RankedStay; slug: string }) {
   const { priceFrom } = parseStaySub(s.sub);
-  const bits = [s.type, s.area, priceFrom != null ? `from £${priceFrom}` : s.custom ? 'Added by you' : 'Price to check'].filter(Boolean);
+  const bits = [s.type, s.stars ? '★'.repeat(s.stars) : null, s.area, priceFrom != null ? `from £${priceFrom}` : s.custom ? 'Added by you' : 'Price to check'].filter(Boolean);
   const friend = s.sub?.match(/·\s*([A-Z][\w'-]*) stayed/)?.[1];
   return (
     <Pressable
       disabled={s.custom}
       onPress={() => router.push({ pathname: '/stay/[slug]', params: { slug, name: s.name } })}
       accessibilityRole="link"
-      accessibilityLabel={[s.name, s.loved ? 'You loved this' : null, bits.join(', '), s.because, s.score != null ? `${formatScore(s.score)} out of 10` : null].filter(Boolean).join('. ')}
+      accessibilityLabel={[s.name, s.loved ? 'You loved this' : null, bits.map((x) => (/^★+$/.test(x ?? '') ? `${x!.length} stars` : x)).join(', '), s.because, s.score != null ? `${formatScore(s.score)} out of 10` : null].filter(Boolean).join('. ')}
       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radius.lg, borderWidth: s.featured ? 2 : 1, borderColor: s.featured ? colors.olive : colors.line, backgroundColor: pressed ? colors.sageSoft : colors.card })}
     >
       <View style={{ flex: 1, gap: 3 }}>

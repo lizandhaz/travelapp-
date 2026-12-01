@@ -5,7 +5,7 @@ import { Dimensions, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet
 import { colors, fonts, GUTTER, radius, MAX_WIDTH } from '@/constants/theme';
 import type { PlaceResult } from '@/lib/match';
 import { placeDetails, type PlaceDetail } from '@/lib/placeDetails';
-import { placeMaps, pinPosition, mapDistance } from '@/lib/placeMaps';
+import { placeMaps, pinPosition } from '@/lib/placeMaps';
 import { kmBetween } from '@/lib/mapView';
 import { useTaste } from '@/lib/taste';
 import { formatScore } from '@/lib/score';
@@ -800,10 +800,11 @@ export function PlaceMapSection({ slug, name }: { slug: string; name: string }) 
   const nearby = stayPin?.pos
     ? spots
         .filter((s) => s.kind !== 'Stay' && s.pos)
-        .map((s) => ({ ...s, dist: mapDistance(slug, s.pos!, stayPin.pos!) }))
+        .map((s) => ({ ...s, dist: kmBetween(s.pos!, stayPin.pos!) }))
         .sort((a, b) => a.dist - b.dist)
     : [];
-  const howFar = (dist: number) => (dist < 50 ? 'Right nearby' : dist < 110 ? 'A short way' : 'Further out');
+  // Straight-line distance in words (owner, Nov 2026), now from real positions: about 15 minutes' walk is "Right nearby".
+  const howFar = (km: number) => `${km < 1.2 ? 'Right nearby' : km < 6 ? 'A short way' : 'Further out'} · ${km < 1 ? `${Math.max(100, Math.round(km * 10) * 100)} m` : `${km < 10 ? km.toFixed(1) : Math.round(km)} km`}`;
 
   /** Pick a spot (from the map or the list): it's highlighted in both and the map glides to it. Again to let go. */
   const choose = (n: number, fromList = false) => {

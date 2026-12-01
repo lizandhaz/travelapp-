@@ -9,7 +9,7 @@ import { ListCover } from '@/components/lists';
 import { BarIcon, BOARD_TILE, BoardCard, FollowRow, FriendTripTile, ProfileBar, ProfileStats, ProfileTop, TripsSection, useTripsWindow } from '@/components/profile';
 import { SafetySheet } from '@/components/SafetySheet';
 import { Text } from '@/components/Text';
-import { TravelMapCard } from '@/components/TravelMap';
+import { TravelMapCard, TravelMapLocked } from '@/components/TravelMap';
 import { BackButton, LoadFailed, Screen, SectionHeader } from '@/components/ui';
 import { colors, GUTTER } from '@/constants/theme';
 import { useAuth } from '@/lib/auth';
@@ -20,7 +20,7 @@ import { fetchTripsOfPerson, type RealFriendTrip } from '@/lib/friendsFeed';
 import { isoMonth } from '@/lib/samplePeople';
 import { countryOf } from '@/lib/knownPlaces';
 import { fetchProfileCard, type ProfileCard } from '@/lib/profiles';
-import type { MapPlace } from '@/lib/travelPlaces';
+import { countriesOf, uniquePlaces, wishPlaces, type MapPlace } from '@/lib/travelPlaces';
 import { useTripPhoto } from '@/lib/useTripPhoto';
 
 /**
@@ -88,7 +88,11 @@ export default function UserProfile() {
 
   const first = card.name.split(' ')[0];
   const isMe = card.status === 'me';
-  const been: MapPlace[] = trips.map((t) => ({ name: t.place, country: countryOf({ name: t.place, country: t.country }), href: `/friend-trip/${t.id}` }));
+  // Their travel map, only what they share with you (lib/travelPlaces.ts loadUserMap has the same rules): Been from the
+  // trips you can see, Want to go only if their Want to go board is visible to you.
+  const been: MapPlace[] = uniquePlaces(trips.map((t) => ({ name: t.place, country: countryOf({ name: t.place, country: t.country }), href: `/friend-trip/${t.id}` })));
+  const wish = card.seeStats ? uniquePlaces(wishPlaces(boards.find((b) => b.kind === 'wish')?.items ?? [])) : [];
+  const nothingShared = !card.seeTrips && !card.seeBoards && !card.seeStats;
 
   async function toggleFollow() {
     if (!card) return;
@@ -140,9 +144,13 @@ export default function UserProfile() {
       )}
 
       {card.seeStats && card.trips != null && <ProfileStats trips={card.trips} countries={card.countries ?? 0} />}
-      {card.seeStats && been.length > 0 && <TravelMapCard been={been} wish={[]} open={false} />}
+      {card.seeStats ? (
+        <TravelMapCard been={been} wish={wish} title={isMe ? 'Your travel map' : `${first}’s travel map`} countries={countriesOf(been)} href={`/map?user=${card.id}`} />
+      ) : (
+        !isMe && !nothingShared && <TravelMapLocked first={first} canFollow={card.status === 'none'} />
+      )}
 
-      {!card.seeTrips && !card.seeBoards && !card.seeStats && (
+      {nothingShared && (
         <View style={{ marginHorizontal: GUTTER, marginTop: 24, paddingTop: 18, borderTopWidth: 1, borderColor: colors.line, gap: 4 }}>
           <Text variant="subheading">This profile is private</Text>
           <Text variant="small">Follow {first} to see their trips once they accept.</Text>

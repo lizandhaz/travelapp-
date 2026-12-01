@@ -1,0 +1,44 @@
+# Checks every hotel and restaurant we show against OpenStreetMap's place search, for the data check (DATA_CHECK.md),
+# and saves scripts/out/place-check.json to the same branch. Read-only: nothing in the app changes.
+# Runs when the script changes on a working branch, or by hand: Actions → "Check hotels and restaurants".
+# One request a second (Nominatim's usage policy). Data © OpenStreetMap contributors, ODbL.
+name: Check hotels and restaurants
+
+on:
+  push:
+    branches: ['claude/**']
+    paths:
+      - 'scripts/check-places.mjs'
+      - '.github/workflows/check-places.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: check-places-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check the places
+        env:
+          CHECK_BUDGET_MIN: '300'
+        run: node --experimental-strip-types --no-warnings --import ./tests/register.mjs scripts/check-places.mjs
+      - name: Save the results
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add scripts/out/place-check.json || exit 0
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Hotels and restaurants checked in OpenStreetMap"
+          for i in 1 2 3; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push && exit 0; sleep 5; done
+          exit 1

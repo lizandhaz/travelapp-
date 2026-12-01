@@ -258,8 +258,9 @@ src/
                           its place; your score (cream card); price from / type; the description; the friend who stayed (score, would stay again → their
                           profile); "See prices": Booking.com search (Airbnb search for Airbnbs/apartments), the one main button, with "Or find their own
                           website →" (a web search) as a quiet link under it, opened with Linking (no dates or booking in the app: rule 6); "Where it is"
-                          was removed (owner, Nov 2026); Love it and Save to a board side by side (stacked on small phones). The score card says how the
-                          score was worked out, not the friend's line (their own row below says it)
+                          was removed (owner, Nov 2026); Love it and Save to a board side by side (stacked on small phones), then a quiet "Not for me"
+                          link (lib/notForMe.ts; "You said it's not for you · Undo"). The score card gives the main reason and opens "How we
+                          worked this out": each part with its points (recommend.ts), not the friend's line (their own row below says it)
                           Prices are rough sample "from" figures (shown as "from about £X"), not live; each place's staysFrom = its cheapest stay
     trip/[id]/index.tsx   One of your trips (title sized with fitWordSize/fitLines beside the stamp; the month pill on the photo, With / How long
                           below, and "When" only for trips with exact dates; one quiet line: how it was · would go back · who can see it); "Likes and comments" (TripLikesAndComments:
@@ -392,9 +393,25 @@ src/
     placeDetails.ts       Sample place details from the prototype (stays, food (each with priceLevel 1–4), things to do, best time, tips)
     hotels.ts             Hotel knowledge + hotel taste (pure; tests/hotels.test.mjs): BRANDS (Ikos, Four Seasons, Aman… with a class 1–5
                           and styles), KNOWN unbranded hotels' class/styles (never made-up review scores), hotelInfo(), buildHotelTaste()
-                          (from rated trip stays, saved stays and Hotels you love) and hotelFit(): a brand you love, "Like Ikos, which you
-                          love", class, styles and budget (far over budget caps the fit), with one reason. match.ts stayVerdict() uses it:
-                          friend's score (or 7.6) moved up to about ±1.6, less upward room near 10
+                          (from trip stays (rated, or judged from the trip's score and "would stay again"), saved stays, Hotels you love
+                          and "Not for me"; each loved hotel keeps how pricey it was for its destination), brand groups (Marriott,
+                          Hilton, IHG, Accor, Hyatt, LVMH, Minor). Scoring is in recommend.ts
+    recommend.ts          **Hotel and restaurant scores** (owner, 1 Dec 2026: "Four Seasons Maldives ranked low… even though I've stayed
+                          at Four Seasons Orlando"; pure; tests/recommend.test.mjs, hotels.test.mjs). All weights in `WEIGHTS`. A stay
+                          starts at ~7.3 (+ a little per hotel class), then adds parts, strongest first: your own hotels (the same hotel
+                          +2.4, same brand anywhere +2.0 "Because you loved Four Seasons Orlando", same group +0.8, a similar hotel up to
+                          +1.4 by class, styles and how pricey it is *for its destination* "Similar to Ikos Kissamos"; ones you didn't
+                          enjoy count against), Not for me (−4) and saves, friends (up to +1.5 each for a friend with your taste, ~0.5
+                          otherwise, scaled by their score and "would go back", several friends with diminishing returns up to +2.2;
+                          `friendSimilarities()`: the kinds of place they love vs yours, how alike you scored the same places, hotels you
+                          both loved), your kind of trip (TAG_STYLES), price (your budget if told, else your usual relative price;
+                          never excludes), the kinds of stay you rate well, and who you travel with. Scores level off above 9. The reason
+                          is the biggest true part. `scoreEat()` the same for restaurants (cuisine and price of ones you loved, friends'
+                          picks, saves). `withVariety()`: at most two of one chain near the top, and near-ties (0.15) swap for variety,
+                          so shown scores still read best first
+    recData.ts            The data side: typicalPrice(slug), relPriceOf(), stayCandidate(), sampleFriendPicks() (place pages' "X stayed",
+                          restaurants' friends, the feed's stays), picksFromTrip() (real friends' trips), eatText()
+    notForMe.ts           "Not for me" hotels (stay page link; on the phone per account; forgotten on Delete account)
     hotelPrefs.ts         Hotels you love on the phone (per account), hotelPrefsLine(); forgotten on Delete account
     lovedHotels.ts        Hotels you marked as loved (name, place, slug, custom = added by you), saved to your account (loved_hotels);
                           phone-only ones move up the first time; falls back to the phone if the table isn't there yet
@@ -414,8 +431,8 @@ src/
     boardShape.ts         Board layouts (pure; tests/boardShape.test.mjs): destinationGroups (each place + its spots), boardDestination,
                           boardCounts ("1 hotel · 2 restaurants" / "3 destinations · 8 spots"), SPOT_SECTIONS, canBeDestination, isSamePlace
     boardSpots.ts         spotOptions(slug, query): a place's hotels, restaurants and things to do for "Add to Crete"
-    rankedStays.ts        rankStays(taste, slug): a place's stays as shown (loved first, then hand-picked (page/catalogue) by your score, then the
-                          guide's and OpenStreetMap's; "We think you'd like it" at 8+)
+    rankedStays.ts        rankStays(taste, slug): a place's stays as shown: loved first, then by your score (recommend.ts) with variety,
+                          stays that can't be scored last; "We think you'd like it" at 8+
     score.ts              formatScore, clampScore, scoreWord
     fit.ts                fitWordSize(): a font size that keeps a place name's longest word on one line (Fraunces is wide,
                           wider on iPhone: 0.74 × size per letter), and fitLines(): one line per word and shrink-to-fit on iPhone, so a
@@ -531,7 +548,7 @@ docs/plan.md              Step-by-step plan
   - **Friends** (`friendTrust()`): each friend's ratings are evened out against everyone's (someone who rates everything 9.5 isn't a rave every time; shrunk until they've rated a few), and a friend counts 0.4–2.5×: more when the kinds of place they rate above their own average are the kinds you love (`FriendRating.tags`), and when you've rated the same places alike.
   - **Order = the score you see**: `rankValue(r)` is the unrounded score (`r.raw`); no hidden % match. Home's top picks use `diversify()` (each pick loses up to 0.3 for being very like one already picked, via `likeness`), then show highest score first.
   - `tests/personas.test.mjs` also checks the audit's findings: a skier sees tropical islands below 7.5 and a spread of 2.5+; new people see each place's own rating; a city lover saving islands sees both; luxury vs budget picks differ (1.8× price) and Bora Bora suits the luxury traveller 1+ more; a weekender's top 5 has no long-haul cities; loving Victoria Falls lifts Tanzania; friends with your taste count more and one friend's 6.0 drops a place 1+.
-  - **"Made for your taste" items and place-page stays/restaurants** get a score out of 10 judged on the item itself (`itemScore` / `stayScore`, via `tasteItemInfo`): the friend's score (or 7.6 if a friend recommends it, 7.2 if none has been), nudged at most about ±0.6 by how much that kind of thing stands out among your interests (food for cafés, culture for museums…) or, for stays, the kind of stay you rate well and your usual price. Their line says why ("Maya gave it 9.3", "Priya stayed and gave it 9.1", "Recommended by Tom", "New to your friends"), never a place you saved. "Picked for you" is ordered by the score shown.
+  - **Place-page stays and restaurants** are scored by `lib/recommend.ts` (see the folder map; `taste.stayVerdict()` / `taste.eatVerdict()`, built from `taste.rec`, which includes real friends' trips when friends are switched on). The stay page shows the parts under "How we worked this out". **Things to do and "Made for your taste" items** still use `itemScore` (via `tasteItemInfo`): the friend's score (or 7.6 if a friend recommends it, 7.2 if none has been), nudged at most about ±0.6 by how much that kind of thing stands out among your interests. Their line says why ("Maya gave it 9.3", "Recommended by Tom", "New to your friends"). "Picked for you" is ordered by the score shown.
   - **Reasons:** "Like X" only for a realistic comparison (`likeness()` in match.ts, owner Nov 2026: "Tenerife is not like the Maldives"): same kind of holiday, and places over 3,500 km apart only when very alike in kind, price and weather, never cities, and both tropical or both not. "Like Venice, which you gave 9.0", "Like La Digue on your Want to go list", "You've looked at it 4 times", "Maya gave it 9.1", company.
   - Every card reads scores through `useTaste()`, so Home, Explore, place pages (score card + "How we worked this out", stays/eats % match), lists and "Your taste" update after a trip, a save, or leaving a place page.
   - The React Compiler memoises values inside components, so per-profile caches live outside them (`resultsByProfile` WeakMap in taste.tsx). Don't create caches with `new Map()` inside a component.

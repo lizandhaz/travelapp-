@@ -24,6 +24,7 @@ import { tasteNote, useTaste } from '@/lib/taste';
 import { useWantToGo } from '@/lib/useWantToGo';
 import { hotelPrefsLine } from '@/lib/hotelPrefs';
 import { rankStays } from '@/lib/rankedStays';
+import { eatAlike, withVariety } from '@/lib/recommend';
 import { recordPlaceView } from '@/lib/views';
 import NotFound from '../+not-found';
 
@@ -57,9 +58,16 @@ export default function PlaceScreen() {
   const personal = taste.profile.evidence > 0;
   // Every stay we know here, hotels you love first, then best for you (lib/rankedStays.ts). Stays that fit a topic search lead.
   const stays = rankStays(taste, slug, tailored?.stayNames ?? []);
-  const eats = (detail?.eats ?? [])
-    .map((e) => ({ ...e, score: personal ? taste.eatScoreFor(e) : e.score, match: null as number | null }))
-    .sort((a, b) => (personal ? (b.score ?? 0) - (a.score ?? 0) : 0));
+  // Restaurants scored for you the same way (lib/recommend.ts): ones you loved and their kind of food, friends with your
+  // taste, price and setting; best first with a little variety in the kind of food, each with its reason.
+  const eats = withVariety(
+    (detail?.eats ?? []).map((e) => {
+      const v = taste.eatVerdict(e, slug);
+      return { ...e, score: v.score, raw: v.raw, because: v.reason, match: null as number | null };
+    }),
+    (e) => e.raw,
+    (a, b) => eatAlike({ name: a.name, text: a.what ?? '' }, { name: b.name, text: b.what ?? '' }),
+  );
   // Things to do, best for you first once we know your taste (owner, Nov 2026: Krka's waterfalls for someone who loves nature).
   const dos = [...(detail?.dos ?? [])].sort((a, b) =>
     personal ? taste.forItem({ slug, kind: 'Do', name: b.name, friends: '' }).score - taste.forItem({ slug, kind: 'Do', name: a.name, friends: '' }).score : 0,

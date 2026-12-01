@@ -3,11 +3,16 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { useAuth } from './auth';
 import { fetchBoards, placesOn } from './boards';
 import { countryOf } from './knownPlaces';
-import { buildProfile, itemScore, tagRarity, scorePlace, stayScore, stayVerdict, topTastes, type FriendRating, type PlaceResult, type Profile, type Signal } from './match';
-import { featuresForPlace, featuresForSlug, findSampleStay, isCitySlug, parseStaySub, sampleFriendRatings, stayKind, tagsForListName, tasteItemInfo } from './placeFeatures';
+import { buildProfile, itemScore, tagRarity, scorePlace, topTastes, type FriendRating, type PlaceResult, type Profile, type Signal } from './match';
+import { recContext, scoreEat, scoreStay, type FriendPick, type RecContext, type Verdict } from './recommend';
+import { eatText, picksFromTrip, relPriceOf, sampleFriendPicks, stayCandidate } from './recData';
+import { getNotForMe } from './notForMe';
+import { fetchFriendsTrips } from './friendsFeed';
+import { featuresForPlace, featuresForSlug, sampleFriendRatings, tagsForListName, tasteItemInfo } from './placeFeatures';
 import { getHotelPrefs } from './hotelPrefs';
 import { getLovedHotels, type LovedHotel } from './lovedHotels';
 import { EMPTY_HOTEL_PREFS, type HotelPrefs, type HotelStyle } from './hotels';
+import { placeDetails } from './placeDetails';
 import { places } from './sample';
 import { onTasteChanged } from './tasteEvents';
 import { getStartTaste } from './startTaste';
@@ -34,16 +39,18 @@ type TasteValue = {
   forPlace: (place: Place) => PlaceResult;
   /** Your score out of 10 for a stay on a place page (`slug` = the place it's in). */
   stayScoreFor: (stay: StayLike, slug?: string) => number;
-  /** The main reason for a stay's score ("Ikos, a brand you love"), and whether it counts against it. */
+  /** The main reason for a stay's score ("Because you loved Four Seasons Orlando"), and whether it counts against it. */
   stayWhy: (stay: StayLike, slug?: string) => { reason: string | null; against: boolean };
+  /** The whole verdict for a stay: score, unrounded value for the order, reason and what moved it (lib/recommend.ts). */
+  stayVerdict: (stay: StayLike, slug?: string) => Verdict;
+  /** The same for a restaurant on a place page. */
+  eatVerdict: (eat: { name: string; what: string | null; priceLevel: number | null }, slug?: string) => Verdict;
   /** True once we know anything about the hotels you like (rated or saved hotels, or the "Hotels you love" page). */
   knowsHotels: boolean;
   /** What you told us on the "Hotels you love" page. */
   hotelPrefs: HotelPrefs;
   /** Hotels you've marked as loved (newest first). */
   lovedHotels: LovedHotel[];
-  /** Your score out of 10 for a place to eat on a place page. */
-  eatScoreFor: (eat: { score: number | null; from: string | null }) => number;
   /** Your score and a friends' line for a "Made for your taste" item, judged on the item itself. */
   forItem: (item: { slug: string; kind: string; name: string; friends: string }) => { score: number; note: string };
   /** The holiday types you like most. */
@@ -69,7 +76,7 @@ function resultsFor(profile: Profile) {
 const Ctx = createContext<TasteValue | null>(null);
 
 /** Your trips and saved places as signals for the engine, leaving out anything switched off in Settings. */
-async function loadSignals(): Promise<{ signals: Signal[]; settings: MatchSettings; hotelPrefs: HotelPrefs; lovedHotels: LovedHotel[] }> {
+async function loadSignals(): Promise<{ signals: Signal[]; settings: MatchSettings; hotelPrefs: HotelPrefs; lovedHotels: LovedHotel[]; eats: RecContext['eats']; friends: { picks: FriendPick[]; ratings: FriendRating[] } }> {
   const settings = await getMatchSettings();
   const [trips, boards, views] = await Promise.all([
     settings.trips ? fetchMyTrips() : [],
@@ -77,6 +84,8 @@ async function loadSignals(): Promise<{ signals: Signal[]; settings: MatchSettin
     fetchPlaceViews().catch(() => []),
   ]);
   const next: Signal[] = [];
+  const lovedEats: RecContext['eats']['loved'] = [];
+  const savedEats: string[] = [];
   for (const t of trips) {
     t.stops.forEach((s, i) =>
       next.push({
@@ -92,18 +101,40 @@ async function loadSignals(): Promise<{ signals: Signal[]; settings: MatchSettin
         extraStop: i > 0,
       }),
     );
-    // The hotel itself (its brand, class and price) for your hotel taste: a 10 → +1, 6.5 → 0, 3.5 → −1.
-    if (t.stay?.name && t.stay.score != null) {
-      const known = findSampleStay(t.stay.name);
-      next.push({
-        kind: 'hotel',
-        name: t.stay.name,
-        type: t.stay.type,
-        priceFrom: known?.priceFrom ?? null,
-        city: known ? known.city : !!t.stops[0] && (featuresForPlace({ name: t.stops[0].name, country: countryOf(t.stops[0]) }).tags.city ?? 0) >= 0.5,
-        weight: Math.max(-1, Math.min(1, (t.stay.score - 6.5) / 3)),
-      });
+    // The hotel itself (its brand, class and price) for your hotel taste: a 10 → +1, 6.5 → 0, 3.5 → −1. A stay you didn't
+    // score still counts (owner, 1 Dec 2026): from the trip's score, and "would stay again" (a loved trip + yes = loved).
+    if (t.stay?.name) {
+      const stayWeight =
+        t.stay.score != null
+          ? Math.max(-1, Math.min(1, (t.stay.score - 6.5) / 3))
+          : t.stay.wouldReturn === false
+            ? -0.5
+            : t.stay.wouldReturn && t.score >= 8.5
+              ? 0.85
+              : t.score >= 8.5
+                ? 0.5
+                : t.score >= 7
+                  ? 0.2
+                  : t.score < 6
+                    ? -0.3
+                    : 0;
+      const { relPrice, known } = relPriceOf(t.stay.name);
+      if (stayWeight)
+        next.push({
+          kind: 'hotel',
+          name: t.stay.name,
+          type: t.stay.type,
+          priceFrom: known?.priceFrom ?? null,
+          city: known ? known.city : !!t.stops[0] && (featuresForPlace({ name: t.stops[0].name, country: countryOf(t.stops[0]) }).tags.city ?? 0) >= 0.5,
+          styles: known?.styles,
+          tier: known?.tier,
+          relPrice,
+          score: t.stay.score,
+          weight: stayWeight,
+        });
     }
+    // The restaurants you listed as your best on a trip you enjoyed.
+    if (t.score >= 8) for (const name of t.restaurants) lovedEats.push({ name, ...eatText(name) });
   }
   for (const b of boards) {
     // Places only: hotels, restaurants and so on saved under a place don't count as places to go.
@@ -111,11 +142,12 @@ async function loadSignals(): Promise<{ signals: Signal[]; settings: MatchSettin
       const place = item.slug ? (featuresForSlug(item.slug) ?? featuresForPlace(item)) : featuresForPlace({ name: item.name, country: countryOf(item) });
       next.push({ kind: 'save', place, wish: b.kind === 'wish', savedAt: item.createdAt });
     }
-    // Hotels saved under a place: a lighter "like" for your hotel taste.
+    // Hotels saved under a place: a lighter "like" for your hotel taste. Restaurants saved: for restaurant picks.
     for (const item of b.items) {
+      if (item.kind === 'eat') savedEats.push(item.name.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/['’`]/g, '').replace(/[^a-z0-9]+/g, ' ').trim());
       if (item.kind !== 'stay') continue;
-      const known = findSampleStay(item.name, item.parentSlug);
-      next.push({ kind: 'hotel', name: item.name, type: known?.type ?? 'Hotel', priceFrom: known?.priceFrom ?? null, city: known?.city ?? false, weight: b.kind === 'wish' ? 0.6 : 0.5 });
+      const { relPrice, known } = relPriceOf(item.name, item.parentSlug);
+      next.push({ kind: 'hotel', name: item.name, type: known?.type ?? 'Hotel', priceFrom: known?.priceFrom ?? null, city: known?.city ?? false, styles: known?.styles, tier: known?.tier, relPrice, weight: b.kind === 'wish' ? 0.6 : 0.5, saved: true });
     }
     // A list's name can say what it's for ("Ski trips").
     const hint = b.kind === 'list' ? tagsForListName(b.name) : {};
@@ -138,30 +170,40 @@ async function loadSignals(): Promise<{ signals: Signal[]; settings: MatchSettin
   // Hotels you marked as loved: as strong as a 10 out of 10 stay.
   const lovedHotels = await getLovedHotels();
   for (const h of lovedHotels) {
-    const known = findSampleStay(h.name, h.slug);
-    next.push({ kind: 'hotel', name: h.name, type: known?.type ?? 'Hotel', priceFrom: known?.priceFrom ?? null, city: known?.city ?? false, styles: known?.styles, tier: known?.tier, weight: 1, loved: true });
+    const { relPrice, known } = relPriceOf(h.name, h.slug);
+    next.push({ kind: 'hotel', name: h.name, type: known?.type ?? 'Hotel', priceFrom: known?.priceFrom ?? null, city: known?.city ?? false, styles: known?.styles, tier: known?.tier, relPrice, weight: 1, loved: true });
+  }
+  // Hotels you said aren't for you (a hotel's page).
+  for (const h of await getNotForMe()) {
+    const { relPrice, known } = relPriceOf(h.name, h.slug);
+    next.push({ kind: 'hotel', name: h.name, type: known?.type ?? 'Hotel', priceFrom: known?.priceFrom ?? null, styles: known?.styles, tier: known?.tier, relPrice, weight: 0, notForMe: true });
+  }
+  // Friends: the sample friends' stays and restaurants, and real friends' trips (when friends' scores are on).
+  const picks: FriendPick[] = [...sampleFriendPicks()];
+  const ratings: FriendRating[] = [];
+  if (settings.friends) {
+    const real = await fetchFriendsTrips(60).catch(() => []);
+    for (const t of real) {
+      picks.push(...picksFromTrip(t));
+      const f = t.slug ? featuresForSlug(t.slug) : featuresForPlace({ name: t.place, country: t.country });
+      if (f) ratings.push({ friend: t.who, placeKey: f.key, score: t.score, tags: f.tags });
+    }
   }
   // Views come after saves, so a view of somewhere already saved counts for little.
   for (const v of views) {
     const place = featuresForSlug(v.slug) ?? featuresForPlace({ name: v.name, country: v.country });
     next.push({ kind: 'view', place, views: v.views, seconds: v.seconds, lastViewed: v.lastViewed });
   }
-  return { signals: next, settings, hotelPrefs, lovedHotels };
+  return { signals: next, settings, hotelPrefs, lovedHotels, eats: { loved: lovedEats, saved: savedEats }, friends: { picks, ratings } };
 }
 
 /** A stay on a place page (lib/placeStays.ts). */
 type StayLike = { name: string; type: string; sub: string | null; score: number | null; styles?: HotelStyle[]; tier?: number | null };
 
-/** A place page's stay in the engine's terms. */
-function stayInput(stay: StayLike, slug: string | undefined, usingFriends: boolean) {
-  const { priceFrom, friend } = parseStaySub(stay.sub);
-  return { name: stay.name, type: stayKind(stay.type), label: stay.type, priceFrom, friendScore: usingFriends && friend ? stay.score : null, city: slug ? isCitySlug(slug) : false, styles: stay.styles, tier: stay.tier };
-}
-
 export function TasteProvider({ children }: { children: React.ReactNode }) {
   const { session } = useAuth();
   const userId = session?.user.id ?? null;
-  const [loaded, setLoaded] = useState<{ user: string; signals: Signal[]; settings: MatchSettings; hotelPrefs: HotelPrefs; lovedHotels: LovedHotel[] } | null>(null);
+  const [loaded, setLoaded] = useState<{ user: string; signals: Signal[]; settings: MatchSettings; hotelPrefs: HotelPrefs; lovedHotels: LovedHotel[]; eats: RecContext['eats']; friends: { picks: FriendPick[]; ratings: FriendRating[] } } | null>(null);
 
   useEffect(() => {
     if (!userId) return;
@@ -184,8 +226,14 @@ export function TasteProvider({ children }: { children: React.ReactNode }) {
   const hotelPrefs = loaded && loaded.user === userId ? loaded.hotelPrefs : EMPTY_HOTEL_PREFS;
   const lovedHotels = useMemo(() => (loaded && loaded.user === userId ? loaded.lovedHotels : []), [loaded, userId]);
   // Friends' ratings only count when "Use my friends' scores" is on.
-  const friends: FriendRating[] = useMemo(() => (usingFriends ? sampleFriendRatings() : []), [usingFriends]);
+  const mine = loaded && loaded.user === userId ? loaded : null;
+  const friends: FriendRating[] = useMemo(() => (usingFriends ? [...sampleFriendRatings(), ...(mine?.friends.ratings ?? [])] : []), [usingFriends, mine]);
   const profile = useMemo(() => (signals ? buildProfile(signals, friends, new Date(), rarity()) : EMPTY), [signals, friends]);
+  // Hotels and restaurants (lib/recommend.ts): your loved stays and restaurants, and friends' picks weighted by how alike your tastes are.
+  const rec = useMemo(
+    () => recContext(profile, { picks: usingFriends ? (mine?.friends.picks ?? sampleFriendPicks()) : [], friendRatings: friends, eats: mine?.eats ?? { loved: [], saved: [] } }),
+    [profile, usingFriends, mine, friends],
+  );
 
   const value = useMemo<TasteValue>(() => {
     const cache = resultsFor(profile);
@@ -201,24 +249,24 @@ export function TasteProvider({ children }: { children: React.ReactNode }) {
         return cache.get(slug)!;
       },
       forPlace: (place) => scorePlace(profile, featuresForPlace(place), friends),
-      stayScoreFor: (stay, slug) => stayVerdict(profile, stayInput(stay, slug, usingFriends)).score,
+      stayScoreFor: (stay, slug) => scoreStay(rec, stayCandidate(stay, slug ?? null)).score,
       stayWhy: (stay, slug) => {
-        const v = stayVerdict(profile, stayInput(stay, slug, usingFriends));
+        const v = scoreStay(rec, stayCandidate(stay, slug ?? null));
         return { reason: v.reason, against: v.against };
       },
+      stayVerdict: (stay, slug) => scoreStay(rec, stayCandidate(stay, slug ?? null)),
+      eatVerdict: (eat, slug) => scoreEat(rec, { name: eat.name, text: eat.what ?? '', priceLevel: eat.priceLevel, slug: slug ?? null }),
       knowsHotels: profile.hotels.evidence > 0,
       hotelPrefs,
       lovedHotels,
-      eatScoreFor: ({ score, from }) =>
-        itemScore(profile, { tasteTag: 'food', friendScore: usingFriends ? score : null, friendRecommended: usingFriends && !!from }),
       forItem: (item) => {
         const raw = tasteItemInfo(item);
         // With friends' scores switched off, judge it on your taste alone.
         const info = usingFriends ? raw : { ...raw, friendScore: null, friendRecommended: false, note: 'Judged on your taste' };
-        const score = info.stay
-          ? stayScore(profile, { name: info.stay.name, type: stayKind(info.stay.type), label: info.stay.type, priceFrom: parseStaySub(info.stay.sub).priceFrom, friendScore: info.friendScore, city: isCitySlug(item.slug) })
-          : itemScore(profile, info);
-        return { score, note: info.note };
+        const eat = !info.stay && item.kind === 'Eat' ? placeDetails[item.slug]?.eats.find((e) => e.name === item.name) : null;
+        const v = info.stay ? scoreStay(rec, stayCandidate(info.stay, item.slug)) : eat ? scoreEat(rec, { name: eat.name, text: eat.what ?? '', priceLevel: eat.priceLevel, slug: item.slug }) : null;
+        const score = v ? v.score : itemScore(profile, info);
+        return { score, note: v?.reason ?? info.note };
       },
       tastes: topTastes(profile),
       isSaved: (slug) => {
@@ -226,7 +274,7 @@ export function TasteProvider({ children }: { children: React.ReactNode }) {
         return !!f && profile.saved[f.key] != null;
       },
     };
-  }, [profile, friends, signals, usingFriends, hotelPrefs, lovedHotels]);
+  }, [profile, friends, signals, usingFriends, hotelPrefs, lovedHotels, rec]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

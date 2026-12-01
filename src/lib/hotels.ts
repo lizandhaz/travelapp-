@@ -2,8 +2,8 @@
  * Hotels in COVA's terms (owner, Nov 2026: "I love Ikos resorts, Four Seasons etc, something that's luxury but not too
  * expensive"). Each hotel gets a brand (when it has one), a class from 1 (simple) to 5 (ultra-luxury) and a few styles
  * (all-inclusive, beach resort, grand old hotel…). A person's hotel taste comes from the hotels they've rated and saved,
- * plus what they tell us on the "Hotels you love" page (brands, styles and a budget a night). hotelFit() then says how
- * well one hotel suits them and why ("Ikos, a brand you love", "Luxury within your budget").
+ * plus what they tell us on the "Hotels you love" page (brands, styles and a budget a night). lib/recommend.ts then
+ * scores each hotel for them and says why ("Because you loved Four Seasons Orlando").
  * Pure functions, no app imports (tested in tests/hotels.test.mjs).
  */
 
@@ -22,7 +22,7 @@ export const STYLE_LABEL: Record<HotelStyle, string> = {
 };
 
 
-export type Brand = { id: string; name: string; tier: number; styles: HotelStyle[]; re: RegExp; /** Offered on the "Hotels you love" page. */ pick?: boolean };
+export type Brand = { id: string; name: string; tier: number; styles: HotelStyle[]; re: RegExp; /** Offered on the "Hotels you love" page. */ pick?: boolean; /** The hotel group it belongs to (Marriott, Hilton…), for "same group" (owner, 1 Dec 2026). */ group?: string };
 
 /** Well-known brands, matched on the hotel's name (lower case, no accents). The first match wins. */
 export const BRANDS: Brand[] = [
@@ -30,12 +30,12 @@ export const BRANDS: Brand[] = [
   { id: 'fourseasons', name: 'Four Seasons', tier: 4, styles: ['resort', 'city', 'family'], re: /four seasons|ocean club, a four/, pick: true },
   { id: 'aman', name: 'Aman', tier: 5, styles: ['wellness', 'boutique'], re: /\baman(\b|gani|galla|jena|dari|puri|kila|yara|wana|noi|zoe)/, pick: true },
   { id: 'oneandonly', name: 'One&Only', tier: 5, styles: ['resort', 'family', 'wellness'], re: /one ?& ?only|one and only/, pick: true },
-  { id: 'sixsenses', name: 'Six Senses', tier: 4, styles: ['wellness', 'villas', 'resort'], re: /six senses/, pick: true },
+  { id: 'sixsenses', name: 'Six Senses', tier: 4, styles: ['wellness', 'villas', 'resort'], re: /six senses/, pick: true, group: 'ihg' },
   { id: 'mandarin', name: 'Mandarin Oriental', tier: 4, styles: ['city', 'wellness', 'heritage'], re: /mandarin oriental/, pick: true },
   { id: 'rosewood', name: 'Rosewood', tier: 4, styles: ['city', 'resort', 'design'], re: /rosewood/, pick: true },
-  { id: 'belmond', name: 'Belmond', tier: 4, styles: ['heritage', 'boutique'], re: /belmond/, pick: true },
-  { id: 'ritzcarlton', name: 'Ritz-Carlton', tier: 4, styles: ['resort', 'city', 'family'], re: /ritz-carlton|ritz carlton/, pick: true },
-  { id: 'stregis', name: 'St. Regis', tier: 4, styles: ['resort', 'city'], re: /st\.? regis/, pick: true },
+  { id: 'belmond', name: 'Belmond', tier: 4, styles: ['heritage', 'boutique'], re: /belmond/, pick: true, group: 'lvmh' },
+  { id: 'ritzcarlton', name: 'Ritz-Carlton', tier: 4, styles: ['resort', 'city', 'family'], re: /ritz-carlton|ritz carlton/, pick: true, group: 'marriott' },
+  { id: 'stregis', name: 'St. Regis', tier: 4, styles: ['resort', 'city'], re: /st\.? regis/, pick: true, group: 'marriott' },
   { id: 'jumeirah', name: 'Jumeirah', tier: 4, styles: ['resort', 'family'], re: /jumeirah/, pick: true },
   { id: 'roccoforte', name: 'Rocco Forte', tier: 4, styles: ['heritage', 'city'], re: /rocco forte|hotel de russie|verdura|villa igiea|the balmoral/, pick: true },
   { id: 'como', name: 'COMO', tier: 4, styles: ['wellness', 'boutique', 'resort'], re: /\bcomo (parrot|uma|shambhala|castello|the|metropolitan|cocoa|maalifushi|point)/, pick: true },
@@ -43,34 +43,34 @@ export const BRANDS: Brand[] = [
   { id: 'domes', name: 'Domes', tier: 4, styles: ['design', 'resort'], re: /\bdomes\b/, pick: true },
   { id: 'grecotel', name: 'Grecotel', tier: 4, styles: ['resort', 'family'], re: /grecotel/, pick: true },
   { id: 'lux', name: 'LUX*', tier: 4, styles: ['resort', 'family'], re: /\blux\*/, pick: true },
-  { id: 'raffles', name: 'Raffles', tier: 5, styles: ['heritage', 'city'], re: /raffles/, pick: true },
+  { id: 'raffles', name: 'Raffles', tier: 5, styles: ['heritage', 'city'], re: /raffles/, pick: true, group: 'accor' },
   { id: 'sohohouse', name: 'Soho House', tier: 3, styles: ['design', 'city'], re: /soho (house|farmhouse)|babington house|soho roman/, pick: true },
   { id: 'hoxton', name: 'The Hoxton', tier: 3, styles: ['design', 'city'], re: /\bhoxton\b/, pick: true },
-  { id: 'chevalblanc', name: 'Cheval Blanc', tier: 5, styles: ['villas', 'design'], re: /cheval blanc/ },
-  { id: 'bulgari', name: 'Bulgari', tier: 5, styles: ['design', 'city'], re: /bulgari/ },
+  { id: 'chevalblanc', name: 'Cheval Blanc', tier: 5, styles: ['villas', 'design'], re: /cheval blanc/, group: 'lvmh' },
+  { id: 'bulgari', name: 'Bulgari', tier: 5, styles: ['design', 'city'], re: /bulgari/, group: 'marriott' },
   { id: 'peninsula', name: 'The Peninsula', tier: 5, styles: ['heritage', 'city'], re: /the peninsula/ },
-  { id: 'waldorf', name: 'Waldorf Astoria', tier: 4, styles: ['resort', 'city'], re: /waldorf astoria/ },
-  { id: 'conrad', name: 'Conrad', tier: 4, styles: ['resort', 'villas'], re: /\bconrad\b/ },
-  { id: 'fairmont', name: 'Fairmont', tier: 4, styles: ['heritage', 'city'], re: /fairmont/ },
-  { id: 'parkhyatt', name: 'Park Hyatt', tier: 4, styles: ['city', 'design'], re: /park hyatt/ },
+  { id: 'waldorf', name: 'Waldorf Astoria', tier: 4, styles: ['resort', 'city'], re: /waldorf astoria/, group: 'hilton' },
+  { id: 'conrad', name: 'Conrad', tier: 4, styles: ['resort', 'villas'], re: /\bconrad\b/, group: 'hilton' },
+  { id: 'fairmont', name: 'Fairmont', tier: 4, styles: ['heritage', 'city'], re: /fairmont/, group: 'accor' },
+  { id: 'parkhyatt', name: 'Park Hyatt', tier: 4, styles: ['city', 'design'], re: /park hyatt/, group: 'hyatt' },
   { id: 'oberoi', name: 'Oberoi', tier: 4, styles: ['resort', 'heritage'], re: /oberoi/ },
-  { id: 'anantara', name: 'Anantara', tier: 4, styles: ['resort', 'wellness'], re: /anantara/ },
-  { id: 'banyantree', name: 'Banyan Tree', tier: 4, styles: ['villas', 'wellness'], re: /banyan tree/ },
+  { id: 'anantara', name: 'Anantara', tier: 4, styles: ['resort', 'wellness'], re: /anantara/, group: 'minor' },
+  { id: 'banyantree', name: 'Banyan Tree', tier: 4, styles: ['villas', 'wellness'], re: /banyan tree/, group: 'accor' },
   { id: 'shangrila', name: 'Shangri-La', tier: 4, styles: ['resort', 'family'], re: /shangri-la/ },
   { id: 'kempinski', name: 'Kempinski', tier: 4, styles: ['heritage', 'resort'], re: /kempinski/ },
   { id: 'nobu', name: 'Nobu', tier: 4, styles: ['design'], re: /\bnobu hotel/ },
-  { id: 'whotels', name: 'W Hotels', tier: 4, styles: ['design', 'city'], re: /^w [a-z]/ },
-  { id: 'intercontinental', name: 'InterContinental', tier: 4, styles: ['city', 'resort'], re: /intercontinental/ },
+  { id: 'whotels', name: 'W Hotels', tier: 4, styles: ['design', 'city'], re: /^w [a-z]/, group: 'marriott' },
+  { id: 'intercontinental', name: 'InterContinental', tier: 4, styles: ['city', 'resort'], re: /intercontinental/, group: 'ihg' },
   { id: 'hoshinoya', name: 'Hoshinoya', tier: 5, styles: ['boutique', 'wellness'], re: /hoshinoya/ },
   { id: 'pestana', name: 'Pestana', tier: 3, styles: ['resort', 'heritage'], re: /pestana/ },
   { id: 'lopesan', name: 'Lopesan', tier: 3, styles: ['resort', 'family'], re: /lopesan/ },
   { id: 'melia', name: 'Meliá', tier: 3, styles: ['resort', 'family'], re: /melia\b/ },
   { id: 'iberostar', name: 'Iberostar', tier: 3, styles: ['resort', 'family', 'allinclusive'], re: /iberostar/ },
   { id: 'roommate', name: 'Room Mate', tier: 2, styles: ['design', 'city'], re: /room mate/ },
-  { id: '25hours', name: '25hours', tier: 3, styles: ['design', 'city'], re: /25hours/ },
-  { id: 'mamashelter', name: 'Mama Shelter', tier: 2, styles: ['design', 'city'], re: /mama shelter/ },
+  { id: '25hours', name: '25hours', tier: 3, styles: ['design', 'city'], re: /25hours/, group: 'accor' },
+  { id: 'mamashelter', name: 'Mama Shelter', tier: 2, styles: ['design', 'city'], re: /mama shelter/, group: 'accor' },
   { id: 'acehotel', name: 'Ace Hotel', tier: 3, styles: ['design', 'city'], re: /\bace hotel/ },
-  { id: 'novotel', name: 'Novotel', tier: 2, styles: ['city', 'family'], re: /novotel/ },
+  { id: 'novotel', name: 'Novotel', tier: 2, styles: ['city', 'family'], re: /novotel/, group: 'accor' },
   { id: 'rove', name: 'Rove', tier: 2, styles: ['design', 'city'], re: /^rove\b/ },
 ];
 
@@ -194,10 +194,22 @@ export type HotelPrefs = { brands: string[]; styles: HotelStyle[]; budget: Hotel
 export const EMPTY_HOTEL_PREFS: HotelPrefs = { brands: [], styles: [], budget: null };
 
 /** A hotel you've rated (weight −1 to +1 from your score) or saved (weight about 0.6). */
-export type HotelEvent = HotelInput & { weight: number; /** A hotel you marked as loved ("Hotels you love"). */ loved?: boolean };
+export type HotelEvent = HotelInput & {
+  weight: number;
+  /** A hotel you marked as loved ("Hotels you love"). */
+  loved?: boolean;
+  /** Saved to a board (not stayed). */
+  saved?: boolean;
+  /** You said "Not for me". */
+  notForMe?: boolean;
+  /** How pricey it is for its own destination: log(price ÷ that place's typical price). 0 = typical, +0.7 ≈ double. */
+  relPrice?: number | null;
+  /** Your score for it, when you rated it on a trip. */
+  score?: number | null;
+};
 
 /** A hotel you loved (marked, or rated 9+), for "Like Ikos Kissamos, which you love". */
-export type LovedHotel = { name: string; tier: number | null; styles: HotelStyle[]; priceFrom: number | null };
+export type LovedHotel = { name: string; tier: number | null; styles: HotelStyle[]; priceFrom: number | null; /** See HotelEvent.relPrice. */ relPrice?: number | null; /** How much: 0–1. */ strength?: number; brand?: string | null };
 
 export type HotelTaste = {
   /** How much you like each brand (by id): about +1.5 when you say you love it. */
@@ -215,11 +227,20 @@ export type HotelTaste = {
   band: [number, number] | null;
   /** True when you've told us anything on the "Hotels you love" page. */
   told: boolean;
+  /** Hotels you didn't enjoy (rated low). */
+  dislikedHotels: LovedHotel[];
+  /** Hotels you saved to a board, and ones you said aren't for you (hotelKey). */
+  saved: string[];
+  /** Brands of hotels you saved (lighter than stays you loved). */
+  savedBrands: Record<string, number>;
+  notForMe: LovedHotel[];
+  /** How pricey the hotels you liked were for their destinations (mean HotelEvent.relPrice), or null. */
+  relLevel: number | null;
   /** How much we have to go on (0 = nothing). */
   evidence: number;
 };
 
-export const EMPTY_HOTEL_TASTE: HotelTaste = { brands: {}, lovedStay: {}, toldBrands: [], lovedHotels: [], tier: null, styles: {}, band: null, told: false, evidence: 0 };
+export const EMPTY_HOTEL_TASTE: HotelTaste = { brands: {}, lovedStay: {}, toldBrands: [], lovedHotels: [], tier: null, styles: {}, band: null, told: false, evidence: 0, dislikedHotels: [], saved: [], savedBrands: {}, notForMe: [], relLevel: null };
 
 export function buildHotelTaste(events: HotelEvent[], prefs: HotelPrefs | null = null): HotelTaste {
   const brands: Record<string, number> = {};
@@ -231,15 +252,37 @@ export function buildHotelTaste(events: HotelEvent[], prefs: HotelPrefs | null =
   let priceW = 0;
   let evidence = 0;
   const loved = new Map<string, number>();
+  const savedBrands: Record<string, number> = {};
   const lovedHotels: LovedHotel[] = [];
+  const dislikedHotels: LovedHotel[] = [];
+  const notForMe: LovedHotel[] = [];
+  const saved: string[] = [];
+  let relSum = 0;
+  let relW = 0;
 
   for (const e of events) {
     const info = hotelInfo(e);
-    evidence += Math.abs(e.weight);
-    if ((e.loved || e.weight >= 0.8) && !lovedHotels.some((h) => hotelKey(h.name) === hotelKey(e.name))) {
-      lovedHotels.push({ name: e.name, tier: info.tier, styles: info.styles, priceFrom: e.priceFrom ?? null });
+    const one: LovedHotel = { name: e.name, tier: info.tier, styles: info.styles, priceFrom: e.priceFrom ?? null, relPrice: e.relPrice ?? null, strength: Math.min(1, Math.abs(e.weight)), brand: info.brand?.id ?? null };
+    if (e.notForMe) {
+      if (!notForMe.some((h) => hotelKey(h.name) === hotelKey(e.name))) notForMe.push(one);
+      if (info.brand) brands[info.brand.id] = (brands[info.brand.id] ?? 0) - 0.3;
+      evidence += 0.5;
+      continue;
     }
-    if (info.brand) {
+    evidence += Math.abs(e.weight);
+    if (e.saved && !saved.includes(hotelKey(e.name))) saved.push(hotelKey(e.name));
+    // Loved: marked as loved, or rated 9 or more (rated or loved, not just saved).
+    const lovedIt = e.loved || (!e.saved && e.weight >= 0.8);
+    const existing = lovedHotels.find((h) => hotelKey(h.name) === hotelKey(e.name));
+    if (lovedIt && !existing) lovedHotels.push({ ...one, strength: 1 });
+    else if (lovedIt && existing) existing.strength = 1;
+    if (!e.saved && e.weight <= -0.3 && !dislikedHotels.some((h) => hotelKey(h.name) === hotelKey(e.name))) dislikedHotels.push(one);
+    if (e.weight > 0 && e.relPrice != null) {
+      relSum += e.weight * e.relPrice;
+      relW += e.weight;
+    }
+    if (info.brand && e.saved) savedBrands[info.brand.id] = (savedBrands[info.brand.id] ?? 0) + e.weight;
+    else if (info.brand) {
       brands[info.brand.id] = (brands[info.brand.id] ?? 0) + e.weight;
       if (e.weight > (loved.get(info.brand.id) ?? 0.3)) {
         loved.set(info.brand.id, e.weight);
@@ -287,13 +330,18 @@ export function buildHotelTaste(events: HotelEvent[], prefs: HotelPrefs | null =
     band,
     told,
     evidence: evidence + (told ? 2 : 0),
+    dislikedHotels,
+    saved,
+    savedBrands,
+    notForMe,
+    relLevel: relW > 0 ? relSum / relW : null,
   };
 }
 
-const brandById = (id: string) => BRANDS.find((b) => b.id === id) ?? null;
+export const brandById = (id: string) => BRANDS.find((b) => b.id === id) ?? null;
 
 /** How alike two sets of styles are (0–1). */
-function styleOverlap(a: HotelStyle[], b: HotelStyle[]): number {
+export function styleOverlap(a: HotelStyle[], b: HotelStyle[]): number {
   if (!a.length || !b.length) return 0;
   const shared = a.filter((s) => b.includes(s)).length;
   return shared / new Set([...a, ...b]).size;
@@ -304,117 +352,4 @@ export function budgetFit(price: number, [lo, hi]: [number, number]): number {
   if (price > hi) return Math.exp(-((Math.log(price / hi) / 0.4) ** 2));
   if (price < lo) return 0.45 + 0.4 * Math.exp(-((Math.log(lo / price) / 0.6) ** 2));
   return 1;
-}
-
-export type HotelVerdict = {
-  /** 0–1 (0.5 = neutral), or null when we can't tell anything. */
-  fit: number | null;
-  /** How much this verdict should count next to other signals. */
-  weight: number;
-  /** One line on why, or null. */
-  reason: string | null;
-  /** The reason counts against it ("Over your usual budget"). */
-  against: boolean;
-};
-
-/** How well one hotel suits your hotel taste, and the main reason why. */
-export function hotelFit(t: HotelTaste, h: HotelInput): HotelVerdict {
-  const info = hotelInfo(h);
-  const parts: [number, number][] = [];
-  const reasons: [number, string, boolean][] = [];
-
-  // 0. A hotel you loved yourself.
-  const k = hotelKey(h.name);
-  if ((t.lovedHotels ?? []).some((x) => hotelKey(x.name) === k)) {
-    parts.push([1.5, 0.98]);
-    reasons.push([6, 'You loved this', false]);
-  }
-
-  // 1. Its brand: one you love (or didn't enjoy).
-  const own = info.brand ? t.brands[info.brand.id] : undefined;
-  if (info.brand && own != null) {
-    const s = Math.tanh(own);
-    parts.push([1.2, 0.5 + 0.5 * s]);
-    if (s > 0.3) {
-      const stay = t.lovedStay[info.brand.id];
-      reasons.push([4, t.toldBrands.includes(info.brand.id) || !stay || stay === h.name ? `${info.brand.name}, a brand you love` : `Like your stay at ${stay}`, false]);
-    }
-  }
-  // 2. Like a brand you love: the same class and much the same style ("Like Ikos, which you love").
-  if (!(own != null && own > 0)) {
-    let best = 0;
-    let like: Brand | null = null;
-    for (const [id, v] of Object.entries(t.brands)) {
-      const b = brandById(id);
-      if (!b || v <= 0.3 || info.tier == null) continue;
-      const d = Math.abs(b.tier - info.tier);
-      const sim = (d === 0 ? 1 : d === 1 ? 0.5 : 0) * styleOverlap(info.styles, b.styles) * Math.tanh(v);
-      if (sim > best) {
-        best = sim;
-        like = b;
-      }
-    }
-    // …or like a particular hotel you loved: the same class, much the same style and a similar price.
-    let bestHotel = 0;
-    let likeHotel: LovedHotel | null = null;
-    for (const x of t.lovedHotels ?? []) {
-      if (hotelKey(x.name) === k || info.tier == null || x.tier == null) continue;
-      const d = Math.abs(x.tier - info.tier);
-      const price = x.priceFrom && h.priceFrom ? (Math.max(x.priceFrom, h.priceFrom) / Math.min(x.priceFrom, h.priceFrom) <= 1.7 ? 1 : 0.4) : 0.7;
-      const sim = (d === 0 ? 1 : d === 1 ? 0.5 : 0) * styleOverlap(info.styles, x.styles) * price;
-      if (sim > bestHotel) {
-        bestHotel = sim;
-        likeHotel = x;
-      }
-    }
-    if (likeHotel && bestHotel >= 0.4 && bestHotel >= best) {
-      parts.push([0.8, 0.5 + 0.45 * bestHotel]);
-      reasons.push([3.5, `Like ${likeHotel.name}, which you love`, false]);
-    } else if (like && best > 0.2) {
-      parts.push([0.7, 0.5 + 0.45 * best]);
-      if (best >= 0.4) reasons.push([3, `Like ${like.name}, which you love`, false]);
-    } else if (Object.values(t.brands).some((v) => v > 0.3) || (t.lovedHotels ?? []).length) {
-      // Not a brand you love, nor like one: fine, but those come first.
-      parts.push([0.6, 0.6]);
-    }
-  }
-  // 3. Its class against the class you go for (below it counts against more than above it).
-  if (t.tier != null && info.tier != null) {
-    const d = info.tier - t.tier;
-    parts.push([0.9, 0.15 + 0.85 * (d >= 0 ? Math.exp(-((d / 1.2) ** 2)) : Math.exp(-((d / 0.7) ** 2)))]);
-  }
-  // 4. Styles you go for (all-inclusive, villas…).
-  let bestStyle: HotelStyle | null = null;
-  let styleV = 0;
-  for (const s of info.styles) {
-    const v = Math.tanh(t.styles[s] ?? 0);
-    if (v > styleV) {
-      styleV = v;
-      bestStyle = s;
-    }
-  }
-  if (bestStyle && styleV > 0.1) {
-    parts.push([0.5, 0.5 + 0.45 * styleV]);
-    if (styleV > 0.6) reasons.push([1, `${STYLE_LABEL[bestStyle]}, your kind of stay`, false]);
-  }
-  // 5. The price against your budget.
-  if (t.band && h.priceFrom != null) {
-    const v = budgetFit(h.priceFrom, t.band);
-    parts.push([1, v]);
-    if (v === 1) reasons.push([info.tier != null && info.tier >= 4 ? 2 : 0.5, info.tier != null && info.tier >= 4 ? 'Luxury within your budget' : 'Within your budget', false]);
-    else if (h.priceFrom > t.band[1] * 1.25) reasons.push([2.5, 'Over your usual budget', true]);
-  }
-
-  const weight = parts.reduce((a, [w]) => a + w, 0);
-  if (!weight) return { fit: null, weight: 0, reason: null, against: false };
-  let fit = parts.reduce((a, [w, v]) => a + w * v, 0) / weight;
-  // Far over your budget can't be rescued by a brand you love (owner: "luxury but not too expensive").
-  if (t.band && h.priceFrom != null) {
-    const v = budgetFit(h.priceFrom, t.band);
-    if (v < 0.5) fit = Math.min(fit, 0.2 + 0.6 * v);
-  }
-  // The strongest reason that agrees with the verdict: a good fit leads with what's for it, a poor one with what's against.
-  const agree = reasons.filter(([, , against]) => against === fit < 0.5);
-  const top = (agree.length ? agree : reasons).sort((a, b) => b[0] - a[0])[0];
-  return { fit, weight: Math.min(weight, 3), reason: top?.[1] ?? null, against: top?.[2] ?? false };
 }

@@ -29,7 +29,8 @@ const GUIDE_KINDS: Record<string, string> = { '^': 'Villa', '+': 'B&B', '~': 'Ot
 const guideName = (raw: string) => (GUIDE_KINDS[raw[0]] ? raw.slice(1) : raw);
 
 /** The stay guide's areas for a place: the same name, a town in it, or a hand-made alias. */
-function guideAreasFor(slug: string) {
+/** The stay guide's areas a place page covers (its towns and areas, for search too). */
+export function guideAreasFor(slug: string) {
   const place = getPlace(slug);
   if (!place) return [];
   const names = [place.name, place.name.replace(/^The /, ''), ...(GUIDE_AREAS[slug] ?? [])].map(plain);

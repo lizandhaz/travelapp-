@@ -1,17 +1,21 @@
 import { router } from 'expo-router';
-import { useMemo, useRef, useState, type ComponentRef } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
+import { useDeferredValue, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { ActivityIndicator, Keyboard, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AccentTitle } from '@/components/AccentTitle';
 import { BoardTile, PlaceCard, Row, TrendCard } from '@/components/cards';
 import { CollectionTile } from '@/components/explore';
+import { NoResults, openHit, RecentSearches, SearchResults } from '@/components/SearchResults';
 import { ChevronIcon, PinIcon, SearchIcon } from '@/components/Icons';
 import { Text } from '@/components/Text';
 import { Chip, Input, Screen, SectionHeader } from '@/components/ui';
 import { colors, GUTTER, appWidth } from '@/constants/theme';
 import { collectionTiles, curateExploreFeed, exploreFeed, searchTrips, type FeedItem } from '@/lib/explore';
+import { searchNames, suggestNames, type NameHit } from '@/lib/placeSearch';
+import { clearRecentSearches, loadRecentSearches, rememberSearch } from '@/lib/recentSearches';
 import { trendingThisMonth } from '@/lib/sample';
+import { useTaste } from '@/lib/taste';
 import { useExploreDeparture } from '@/lib/useExploreDeparture';
 
 /**
@@ -87,7 +91,41 @@ export default function Explore() {
 
   // Text search takes priority. Trending and collections belong to the unfiltered browse view.
   const searching = !!query.trim();
-  const search = useMemo(() => (query.trim() ? searchTrips(query) : null), [query]);
+  // Names first (owner, 1 Dec 2026: "sard" must find Sardinia first): destinations, towns, hotels and restaurants by
+  // how well the name matches (lib/placeSearch.ts), lightly lifted by your taste and saves. Worked out a beat behind
+  // the typing (useDeferredValue) so the box never lags.
+  const typed = useDeferredValue(query);
+  const taste = useTaste();
+  const names = useMemo(() => {
+    if (!typed.trim()) return [];
+    const boost = (slug: string) => (taste.ready ? Math.max(0, Math.min(1, ((taste.forSlug(slug)?.score ?? 7.5) - 7.5) / 2 + (taste.isSaved(slug) ? 0.4 : 0))) : 0);
+    return searchNames(typed, { boost });
+  }, [typed, taste]);
+  const search = useMemo(() => (typed.trim() ? searchTrips(typed) : null), [typed]);
+  // "Best matches" by description ("beach in May", "golf") when the search asks for more than a name; for a plain word
+  // that's no name, the places whose pages mention it ("turtles").
+  const described = !!search && (search.structured || names.length === 0);
+  const noneAtAll = searching && typed === query && !names.length && !search?.places.length;
+  const suggestions = useMemo(() => (noneAtAll ? suggestNames(typed) : []), [noneAtAll, typed]);
+  // Recent searches, shown while the box is empty and in use.
+  const [focused, setFocused] = useState(false);
+  const [recent, setRecent] = useState<string[]>([]);
+  useEffect(() => {
+    let live = true;
+    loadRecentSearches().then((r) => live && setRecent(r));
+    // Get the name index ready while the screen settles, so the first letter is instant.
+    const warm = setTimeout(() => searchNames('a'), 600);
+    return () => {
+      live = false;
+      clearTimeout(warm);
+    };
+  }, []);
+  const remember = (text: string) => rememberSearch(text, recent).then(setRecent);
+  const open = (h: NameHit) => {
+    remember(query.trim() || h.name);
+    Keyboard.dismiss();
+    openHit(h);
+  };
   const best = useMemo(() => search?.places.slice(0, 12) ?? [], [search]);
   const browse = !searching && filter === 'all';
   const matching = useMemo(() => {
@@ -140,7 +178,12 @@ export default function Explore() {
                 setQuery(t);
                 setLimit(PAGE);
               }}
-              onSubmitEditing={toTop}
+              onSubmitEditing={() => {
+                toTop();
+                remember(query);
+              }}
+              onFocus={() => setFocused(true)}
+              onBlur={() => setFocused(false)}
               placeholder="Describe your perfect trip"
               accessibilityLabel="Describe your perfect trip"
               returnKeyType="search"
@@ -157,6 +200,30 @@ export default function Explore() {
           </View>
         </View>
 
+        {!searching && focused && (
+          <RecentSearches
+            items={recent}
+            onPick={(q) => {
+              setQuery(q);
+              setLimit(PAGE);
+              toTop();
+            }}
+            onClear={() => {
+              setRecent([]);
+              clearRecentSearches();
+            }}
+          />
+        )}
+        {searching && names.length > 0 && (
+          <View style={{ paddingTop: 4, paddingBottom: 26 }}>
+            <SearchResults hits={names} onOpen={open} />
+          </View>
+        )}
+        {noneAtAll && (
+          <View style={{ paddingTop: 8, paddingBottom: 26 }}>
+            <NoResults query={typed} suggestions={suggestions} onOpen={open} />
+          </View>
+        )}
         {browse && (
           <>
             <View>
@@ -182,14 +249,16 @@ export default function Explore() {
         )}
 
         <View style={{ paddingTop: browse ? 30 : 12 }}>
-          {search && (
+          {described && search && search.places.length > 0 && (
             <View style={{ marginBottom: 30 }}>
               <View style={{ paddingHorizontal: GUTTER, marginBottom: 6 }}>
-                <AccentTitle before="Best" accent="matches" variant="heading" />
+                {search.structured ? <AccentTitle before="Best" accent="matches" variant="heading" /> : <AccentTitle before="Places that" accent="mention" after="it" variant="heading" />}
               </View>
-              <Text variant="tiny" style={{ paddingHorizontal: GUTTER, marginBottom: 14 }} accessibilityLabel={`Looking for ${search.understood.join(', ')}`}>
-                Looking for <Text variant="tiny" style={{ color: colors.accentText }}>{search.understood.join(' · ')}</Text>
-              </Text>
+              {search.structured && (
+                <Text variant="tiny" style={{ paddingHorizontal: GUTTER, marginBottom: 14 }} accessibilityLabel={`Looking for ${search.understood.join(', ')}`}>
+                  Looking for <Text variant="tiny" style={{ color: colors.accentText }}>{search.understood.join(' · ')}</Text>
+                </Text>
+              )}
               {best.length ? (
                 <View style={{ paddingHorizontal: GUTTER, flexDirection: 'row', flexWrap: 'wrap', gap: 14, rowGap: 22 }}>
                   {best.map((p) => (
@@ -203,7 +272,7 @@ export default function Explore() {
               )}
             </View>
           )}
-          {!(search && shown.length === 0) && (
+          {!(search && shown.length === 0) && !noneAtAll && (
             <View style={{ paddingHorizontal: GUTTER, marginBottom: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
               {search ? <AccentTitle before="More" accent="ideas" variant="heading" />
                 : searching ? <AccentTitle before="Search" accent="results" variant="heading" />

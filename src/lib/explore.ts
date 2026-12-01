@@ -429,14 +429,17 @@ function searchablePlaces(): SearchablePlace[] {
  * Explore's search. Null when the words carry no meaning ("a nice trip"); otherwise what we
  * understood ("Beach", "February") and the places that fit, best first, each with why.
  */
-export function searchTrips(text: string): { understood: string[]; places: RowItem[] } | null {
+export function searchTrips(text: string): { understood: string[]; places: RowItem[]; structured: boolean } | null {
   const q = parseTripQuery(text);
   if (!hasCriteria(q)) return null;
+  // More than names: months, warmth, kinds of holiday, who with, budget, topics ("beach in May", "golf").
+  const structured = hasCriteria({ ...q, words: [] });
   const found = searchPlaces(q, searchablePlaces(), thisMonth());
   // Searching for a topic ("golf trips") opens each place tailored to it.
   const topic = q.topics[0]?.id;
   return {
     understood: describeQuery(q),
+    structured,
     places: found.map((r) => {
       const p = getPlace(r.slug)!;
       return { slug: p.slug, name: p.name, sub: r.reasons.slice(0, 3).join(' · ') || p.region, photo: p.photo, score: p.score ?? undefined, topic: topic && topicPicks(p.slug, topic) ? topic : undefined };

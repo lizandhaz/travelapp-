@@ -130,7 +130,19 @@ src/
                           with their score as a tilted stamp, then their words left of a middle line and the stay on the right), then Like / Comment / Save. Feed cards and place pages' "What friends said" show only the trip's score, never the stay's (owner Nov 2026: two ratings were confusing; the stay score shows on the postcard back and the friend's trip page); opens as a postcard (postcard/[id] with the friend's trip id), owner Nov 2026. Real trips from people
                           you follow (lib/friendsFeed) replace the sample feed once there are any; the sample feed mixes photos/no photos on purpose). A thin line sits above "From your friends"
     (tabs)/explore.tsx    Explore (prototype layout): pinned search + filter chips (picking one, or searching, filters the feed and
-                          jumps down to it), "Find your next trip" collection tiles (24, each opens its collection, no counts),
+                          jumps down to it). **Search by name first** (owner, 1 Dec 2026: "sard" showed Sardinia third, behind pages that
+                          only mentioned sardines): lib/placeSearch.ts `searchNames()` ranks destinations, the towns they cover, hotels and
+                          restaurants: exact 100 > name starts with it 80 > a word starts with it 60 > a destination's country/region 50 >
+                          inside the name 40 > close spelling 30 (only when nothing really matches); within a step destinations +8, towns +5,
+                          how well known (+0–4) and your taste/saves (+0–3, `boost`), never a whole step. Other names in lib/placeAliases.ts
+                          (PLACE_ALIASES: Sardegna, Majorca, NYC…; PLACE_TOWNS: Dubrovnik, Oia, Cape Town… as their own results), towns also
+                          from the stay guide. Accents, capitals, apostrophes and punctuation ignored. Hotels and restaurants from 3 letters.
+                          Results (components/SearchResults.tsx) are rows "Sardinia · Island, Italy" / "Cagliari · City, Sardinia" / "Forte
+                          Village · Hotel, Sardinia" under Destinations / Hotels and places to stay / Restaurants when there's more than one
+                          kind; worked out a beat behind typing (useDeferredValue); the index warms up 0.6 s after Explore opens. "Best matches"
+                          by description (searchTrips) only when the search asks for more than a name ("beach in May"); a plain word that's no
+                          name shows "Places that mention it". Nothing at all: "No results for …" + "Did you mean" (suggestNames). Empty box
+                          while typing: Recent searches (lib/recentSearches.ts, 8, per account on the phone, Clear). tests/placeSearch.test.mjs, "Find your next trip" collection tiles (24, each opens its collection, no counts),
                           Trending this month ("Made for your taste" was removed for now, owner Nov 2026; TasteCard/rows.taste stay),
                           and "Just for you": a long two-column photo feed (60 at a time, more as you scroll)
     add.tsx               Add a trip (components/trip/TripForm), a fullScreenModal stack screen sliding up over the tab you were on (owner Nov 2026),

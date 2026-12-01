@@ -34,7 +34,7 @@ const POSTS: { state: string; note: string; item: FeedItem }[] = [
   },
   {
     state: 'Full, long text',
-    note: 'A long message stops with “…”, two restaurants at most, the tip on one line.',
+    note: 'A long message stops with “…”, two restaurants at most, the whole tip (20 words at most).',
     item: {
       ...base,
       id: 'preview-5',

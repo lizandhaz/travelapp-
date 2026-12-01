@@ -9,6 +9,7 @@ import { BedIcon, BulbIcon, CalendarIcon, ChevronIcon, ForkIcon, ImageIcon, Lock
 import { Text } from '@/components/Text';
 import { BackButton, Button, Card, Chip, ErrorNotice, IconCircle, Input, Notice, PageTitle, Screen } from '@/components/ui';
 import { appWidth, colors, fonts, GUTTER, radius } from '@/constants/theme';
+import { countWords, limitWords, TIP_WORDS } from '@/lib/tipLimit';
 import { currentMonth, dayRange, monthYear, nightsBetween, today } from '@/lib/months';
 import {
   COMPANIONS,
@@ -186,7 +187,7 @@ export function TripForm({
     }
     if (note.trim().length > 500) p.push('Note: 500 characters at most.');
     if (restaurants.some((r) => r.name.trim().length > 120)) p.push('Restaurant names: 120 characters at most.');
-    if (tip.trim().length > 280) p.push('Top tip: 280 characters at most.');
+    if (tip.trim().length > 280 || countWords(tip) > TIP_WORDS) p.push(`Top tip: ${TIP_WORDS} words at most.`);
     if (p.length) return { problems: p };
 
     return {
@@ -532,14 +533,18 @@ export function TripForm({
             <SheetRow icon={<BulbIcon color={colors.ink} />} title="Top tip" summary={tip.trim() ? 'Added' : undefined} open={sheet === 'tip'} onOpen={() => setSheet('tip')} onClose={close} saveLabel="Save tip">
               <Input
                 value={tip}
-                onChangeText={setTip}
+                onChangeText={(t) => setTip(limitWords(t))}
                 placeholder="Something you wish you'd known"
-                accessibilityLabel="Top tip"
+                accessibilityLabel={`Top tip, up to ${TIP_WORDS} words`}
                 autoFocus
                 multiline
                 maxLength={280}
                 style={{ minHeight: 90, textAlignVertical: 'top' }}
               />
+              {/* At most 20 words, so the whole tip fits on the postcard (owner, 1 Dec 2026). */}
+              <Text variant="tiny" accessibilityLiveRegion="polite" style={{ alignSelf: 'flex-end', color: countWords(tip) >= TIP_WORDS ? colors.accentText : colors.muted }}>
+                {countWords(tip)} of {TIP_WORDS} words
+              </Text>
             </SheetRow>
           </Group>
 

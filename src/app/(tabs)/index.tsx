@@ -5,6 +5,7 @@ import { Pressable, View } from 'react-native';
 import { AccentTitle } from '@/components/AccentTitle';
 import { Row } from '@/components/cards';
 import { FeedPost } from '@/components/FeedPost';
+import { PopularPeople } from '@/components/PopularPeople';
 import { useTripsWindow } from '@/components/profile';
 import { CollectionTile } from '@/components/explore';
 import { AddPersonIcon, SendIcon } from '@/components/Icons';
@@ -24,7 +25,6 @@ import { feedItemFor, fetchFriendsTrips, type RealFriendTrip } from '@/lib/frien
 import { fitLines, fitWordSize } from '@/lib/fit';
 import { getStartTaste } from '@/lib/startTaste';
 import { fetchFollows } from '@/lib/friends';
-import { getFindFriendsVersion, onFindFriendsVersion, type FindFriendsVersion } from '@/lib/feedTrial';
 
 /**
  * Home: top picks for you, collections to dip into, then what your friends rated
@@ -37,14 +37,8 @@ export default function Home() {
   const personal = t.profile.evidence > 0;
   // Friends' real trips, refreshed each time Home comes back into view.
   const [realFeed, setRealFeed] = useState<RealFriendTrip[] | null>(null);
-  // Whether you follow (or have asked to follow) anyone: version A's Find friends button only shows while you don't.
+  // Whether you follow (or have asked to follow) anyone: "Popular on COVA" shows in the feed while you don't.
   const [followsNobody, setFollowsNobody] = useState(false);
-  // TEMPORARY A/B for the Find friends prompt (lib/feedTrial.ts), switched in Settings → Try out.
-  const [findFriends, setFindFriends] = useState<FindFriendsVersion>('A');
-  useEffect(() => {
-    getFindFriendsVersion().then(setFindFriends);
-    return onFindFriendsVersion(setFindFriends);
-  }, []);
   useFocusEffect(
     useCallback(() => {
       let live = true;
@@ -167,16 +161,11 @@ export default function Home() {
       {/* A line across, then "Your feed": what friends rated, newest first. */}
       <View style={{ height: 1, backgroundColor: colors.line, marginHorizontal: GUTTER, marginTop: 34 }} />
       <View style={{ marginTop: 28 }}>
-        {/* TEMPORARY A/B (lib/feedTrial.ts, Settings → Try out). A: a small Find friends button beside the heading while
-            you follow nobody. B: no prompt here; the Find friends button at the top of Home is always there. */}
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: GUTTER, marginBottom: 4 }}>
+        <View style={{ paddingHorizontal: GUTTER, marginBottom: 4 }}>
           <AccentTitle before="Your" accent="feed" variant="heading" />
-          {findFriends === 'A' && followsNobody && (
-            <IconCircle label="Find friends to see their trips" onPress={() => router.push('/people')} style={{ width: 36, height: 36, borderRadius: 18 }}>
-              <AddPersonIcon color={colors.ink} size={18} />
-            </IconCircle>
-          )}
         </View>
+        {/* While you follow nobody (owner, 1 Dec 2026): popular people with taste like yours, to follow. */}
+        {followsNobody && <PopularPeople />}
         {/* Friends' trips once there are any; until then the example posts, without a label (owner, 30 Nov 2026). */}
         <Feed items={realFeed && realFeed.length > 0 ? realFeed.map(feedItemFor) : friendsFeed} count={more.count} />
       </View>

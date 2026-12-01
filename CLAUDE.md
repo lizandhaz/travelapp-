@@ -95,9 +95,14 @@ src/
     (tabs)/_layout.tsx    Tab bar: Home, Explore, + (Add a trip), Saved, You. The + isn't a tab: a TabButton that pushes /add (owner Nov 2026)
     (tabs)/index.tsx      **"Your feed" (owner, 29 Nov 2026, borrowing the structure of Beli's feed, never its look; trimmed 30 Nov):** the example posts
                           show until friends post, with no EXAMPLE line or "Follow friends" banner (both removed 30 Nov, as were the "Ask your
-                          friends" bar and ask.tsx). **TEMPORARY A/B** (lib/feedTrial.ts, Settings → Try out, kept on the phone): A = a small
-                          person-with-a-plus button beside "Your feed" while you follow (or have asked to follow) nobody, → people.tsx; B = no
-                          prompt in the feed. Remove the loser, the Settings section and feedTrial.ts once the owner chooses. Each post (components/FeedPost.tsx) runs edge to edge with a
+                          friends" bar and ask.tsx). **Popular on COVA** (owner, 1 Dec 2026, replacing the
+                          Find-friends A/B): while you follow (or have asked to follow) nobody, a row of people under "Your feed"
+                          (components/PopularPeople.tsx): face, name, @handle, one true reason ("Also loves islands and beaches" = what you
+                          share, led by what sets them apart; "140 followers"; "Follows you"; "New here") and Follow (→ Following / Requested);
+                          tap the card → their profile. Ranked by lib/suggest.ts (taste likeness of the places on their shared trips 0.6 +
+                          popularity on a log scale 0.4 + follows you 0.15; taste counts once yours is known; tests/suggest.test.mjs). People
+                          come from suggested_people() (lib/suggestedPeople.ts; public adults only); until there are any, or before that
+                          database update, the example friends, marked EXAMPLE (their Follow only shows on screen). Each post (components/FeedPost.tsx) runs edge to edge with a
                           hairline between posts, no card. **Owner, 1 Dec 2026: "everything about a friend's trip should fit on the postcard,
                           with the rest left to their profile"; nothing in a post opens the trip page.** Header: face + name in bold (one
                           button → their profile: /user/[ownerId] for real people, the sample profile otherwise) and a grey details line ("6
@@ -326,6 +331,8 @@ src/
     MapPins.tsx           Shared by both maps: SPOT_KINDS (one olive colour for all; the icon per kind), KindIcon / KindBadge (also the list and chips), Pin, ClusterBubble,
                           names, ShowAllButton and useMapCamera (start framed, re-frame on filter, glide to a picked spot above the card)
     FeedPost.tsx          One post in Home's "Your feed" (see (tabs)/index.tsx)
+    PopularPeople.tsx     "Popular on COVA" in Home's feed while you follow nobody (see (tabs)/index.tsx); lib/suggest.ts ranks,
+                          lib/suggestedPeople.ts loads
     TripActions.tsx       Like (heart + count), Comment (sheet: comments, then the box to write in along the bottom (owner's preference, Nov 2026),
                           lifted above the keyboard by useKeyboardOverlap (measures the sheet against the keyboard's top; KeyboardAvoidingView
                           doesn't work in an iOS page sheet)) and Save (a sheet: "Save <place>"

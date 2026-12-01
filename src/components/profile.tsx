@@ -181,7 +181,7 @@ export function worldShare(countries: number): string {
  * (app/taste/[tag].tsx). The top four, or fewer on a small phone so it stays on one line.
  */
 export function TasteLine({ label, tastes }: { label: string; tastes: string[] }) {
-  // Stamps, luggage tags or a passport page (owner, 1 Dec 2026; TEMPORARY choice in Settings → Try out).
+  // Postage stamps with a line drawing each (owner, 1 Dec 2026).
   return <TasteSection label={label} tastes={tastes} />;
 }
 

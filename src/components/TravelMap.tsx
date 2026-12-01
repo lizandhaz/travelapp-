@@ -1,14 +1,15 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, Switch, View } from 'react-native';
 import Svg, { Circle, Defs, G, LinearGradient, Path, Rect, Stop, Text as SvgText } from 'react-native-svg';
 
 import { appWidth, colors, fonts, GUTTER, radius } from '@/constants/theme';
 import { positionOf, toMap } from '@/lib/geo';
-import type { MapPlace } from '@/lib/travelPlaces';
+import { compareMaps, placeKey, type MapPlace } from '@/lib/travelPlaces';
 import { placeLabel } from '@/lib/trips';
 import { WORLD_LAND_PATH, WORLD_VIEWBOX } from '@/lib/worldMap';
-import { ChevronIcon } from './Icons';
+import { AccentTitle } from './AccentTitle';
+import { ChevronIcon, CloseIcon, LockIcon } from './Icons';
 import { WishStar } from './lists';
 import { Text } from './Text';
 
@@ -32,7 +33,7 @@ const mapSize = (aspect: number) => {
 
 export type { MapPlace };
 type Show = 'all' | 'been' | 'wish';
-type Pin = { x: number; y: number; key: string; name: string; kind: 'been' | 'wish' };
+type Pin = { x: number; y: number; key: string; name: string; kind: 'been' | 'wish'; place: MapPlace };
 
 /** The part of the world to show: just around your places (zoomed in), or everything. */
 function frame(pins: Pin[], whole: boolean, aspect = ASPECT) {
@@ -87,15 +88,35 @@ function placeLabels(pins: Pin[], view: { x: number; y: number; w: number; h: nu
 function toPins(list: MapPlace[], kind: Pin['kind']): Pin[] {
   return list.flatMap((p) => {
     const pos = positionOf(p);
-    return pos ? [{ ...toMap(pos), key: kind + placeLabel(p), name: p.name, kind }] : [];
+    return pos ? [{ ...toMap(pos), key: kind + placeLabel(p), name: p.name, kind, place: p }] : [];
   });
 }
 
 /** The map itself: sea, land, your pins and (optionally) their names. */
-function MapCanvas({ pins, view, size, labels, description }: { pins: Pin[]; view: { x: number; y: number; w: number; h: number }; size: { width: number; height: number }; labels: boolean; description: string }) {
+function MapCanvas({
+  pins,
+  view,
+  size,
+  labels,
+  description,
+  onPin,
+  selected,
+  marks,
+}: {
+  pins: Pin[];
+  view: { x: number; y: number; w: number; h: number };
+  size: { width: number; height: number };
+  labels: boolean;
+  description: string;
+  /** Tap a pin (the full map): its small card shows under the map. */
+  onPin?: (pin: Pin) => void;
+  selected?: string | null;
+  /** Comparing with yours: "both" (you've both been) or "list" (on your Want to go). */
+  marks?: Map<string, 'both' | 'list'>;
+}) {
   const z = W / view.w; // how far we're zoomed in; pins and labels keep the same size on screen
   return (
-    <View accessible accessibilityRole="image" accessibilityLabel={description} style={size}>
+    <View accessible={!onPin} accessibilityRole={onPin ? undefined : 'image'} accessibilityLabel={onPin ? undefined : description} style={size}>
       <Svg viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`} width={size.width} height={size.height}>
         <Defs>
           <LinearGradient id="tm-sea" x1="0" y1="0" x2="0" y2="1">
@@ -105,19 +126,26 @@ function MapCanvas({ pins, view, size, labels, description }: { pins: Pin[]; vie
         </Defs>
         <Rect x="0" y={FULL.y} width={W} height={FULL.h} fill="url(#tm-sea)" />
         <Path d={WORLD_LAND_PATH} fill={colors.mapLand} fillOpacity={0.62} stroke={colors.card} strokeWidth={0.5 / z} strokeLinejoin="round" />
-        {pins.map((p) =>
-          p.kind === 'wish' ? (
+        {pins.map((p) => {
+          const mark = p.kind === 'been' ? marks?.get(placeKey(p.place)) : undefined;
+          const on = selected === p.key;
+          return (
             <G key={p.key} transform={`translate(${p.x} ${p.y}) scale(${1 / z})`}>
-              <Circle r={9} fill={colors.olive} opacity={0.14} />
-              <Path d={STAR} transform="scale(0.62) translate(-12 -12)" fill={colors.olive} stroke={colors.card} strokeWidth={1.4} />
+              {(on || mark) && <Circle r={on ? 11 : 9.5} fill="none" stroke={on ? colors.ink : mark === 'both' ? colors.olive : colors.accentDeep} strokeWidth={on ? 2 : 1.8} />}
+              {p.kind === 'wish' ? (
+                <>
+                  <Circle r={9} fill={colors.olive} opacity={0.14} />
+                  <Path d={STAR} transform="scale(0.62) translate(-12 -12)" fill={colors.olive} stroke={colors.card} strokeWidth={1.4} />
+                </>
+              ) : (
+                <>
+                  <Circle r={9} fill={colors.accent} opacity={0.16} />
+                  <Circle r={4.4} fill={colors.accent} stroke={colors.card} strokeWidth={1.6} />
+                </>
+              )}
             </G>
-          ) : (
-            <G key={p.key} transform={`translate(${p.x} ${p.y}) scale(${1 / z})`}>
-              <Circle r={9} fill={colors.accent} opacity={0.16} />
-              <Circle r={4.4} fill={colors.accent} stroke={colors.card} strokeWidth={1.6} />
-            </G>
-          ),
-        )}
+          );
+        })}
         {labels &&
           placeLabels(pins, view, z).map(({ pin, x, y, anchor }) => {
             const props = { x, y, fontSize: 10.5 / z, fontFamily: fonts.sansSemiBold, textAnchor: anchor };
@@ -133,6 +161,17 @@ function MapCanvas({ pins, view, size, labels, description }: { pins: Pin[]; vie
             );
           })}
       </Svg>
+      {/* Tap targets over each pin (the app's own buttons, the same on phones and the web), bigger than the pins. */}
+      {onPin &&
+        pins.map((p) => (
+          <Pressable
+            key={'t' + p.key}
+            onPress={() => onPin(p)}
+            accessibilityRole="button"
+            accessibilityLabel={`${p.place.name}${p.place.country && p.place.country !== p.place.name ? `, ${p.place.country}` : ''}, ${p.kind === 'wish' ? 'want to go' : 'been'}`}
+            style={{ position: 'absolute', left: ((p.x - view.x) / view.w) * size.width - 16, top: ((p.y - view.y) / view.h) * size.height - 16, width: 32, height: 32, borderRadius: 16 }}
+          />
+        ))}
     </View>
   );
 }
@@ -149,47 +188,84 @@ const cardStyle = {
 };
 
 /**
- * The travel map on a profile, sitting directly under the stats line so they read as one section (owner, Nov 2026):
- * a calm map zoomed to the places (pins only, no names), then a light one-line key ("9 been · 7 want to go", and
- * "Open map" on yours). No heading of its own: the countries count is in the stats above. `open` false makes it a
- * still picture (other people's profiles).
+ * The travel map on a profile, the same on every profile (owner, 1 Dec 2026: "the same map on other users' profiles"):
+ * a title ("Your travel map" / "Priya's travel map") with the countries on the right, a calm map of the whole world
+ * (pins only), then a light key ("9 been · 7 want to go") and "Open map" (the full map, `href`). With nothing on it,
+ * there's no map.
  */
-export function TravelMapCard({ been, wish, open = true }: { been: MapPlace[]; wish: MapPlace[]; open?: boolean }) {
+export function TravelMapCard({ been, wish, title, countries, href }: { been: MapPlace[]; wish: MapPlace[]; title: string; countries: number; href: string | null }) {
   const pins = useMemo(() => [...toPins(wish, 'wish'), ...toPins(been, 'been')], [been, wish]);
-  const view = frame(pins, false);
+  // Always the whole world, on every profile (owner, 1 Dec 2026: other people's maps zoomed in on their area, unlike yours).
+  const view = frame(pins, true);
+  if (!been.length && !wish.length) return null;
   return (
-    <Pressable
-      disabled={!open}
-      onPress={() => router.push('/map')}
-      accessibilityRole={open ? 'button' : 'image'}
-      accessibilityLabel={`${describe(been, wish)}${open ? ' Opens the full map.' : ''}`}
-      style={({ pressed }) => ({ marginHorizontal: GUTTER, marginTop: 14, gap: 10, opacity: pressed ? 0.9 : 1 })}
-    >
-      <View style={cardStyle}>
-        <MapCanvas pins={pins} view={view} size={mapSize(ASPECT)} labels={false} description="" />
-      </View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 2 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: colors.accent }} />
-          <Text variant="tiny">{been.length} been</Text>
+    <View style={{ marginHorizontal: GUTTER, marginTop: 26, gap: 10 }}>
+      <MapTitle title={title} countries={countries} />
+      <Pressable
+        disabled={!href}
+        onPress={() => href && router.push(href as never)}
+        accessibilityRole={href ? 'button' : 'image'}
+        accessibilityLabel={`${title}. ${describe(been, wish)}${href ? ' Opens the full map.' : ''}`}
+        style={({ pressed }) => ({ gap: 10, opacity: pressed ? 0.9 : 1 })}
+      >
+        <View style={cardStyle}>
+          <MapCanvas pins={pins} view={view} size={mapSize(ASPECT)} labels={false} description="" />
         </View>
-        {wish.length > 0 && (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <WishStar size={9} />
-            <Text variant="tiny">{wish.length} want to go</Text>
-          </View>
-        )}
-        <View style={{ flex: 1 }} />
-        {open && (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
-            <Text variant="tiny" style={{ color: colors.accentText, fontFamily: fonts.sansSemiBold }}>
-              Open map
-            </Text>
-            <ChevronIcon color={colors.accentText} size={11} />
-          </View>
-        )}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 2 }}>
+          {been.length > 0 && (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: colors.accent }} />
+              <Text variant="tiny">{been.length} been</Text>
+            </View>
+          )}
+          {wish.length > 0 && (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <WishStar size={9} />
+              <Text variant="tiny">{wish.length} want to go</Text>
+            </View>
+          )}
+          <View style={{ flex: 1 }} />
+          {!!href && (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
+              <Text variant="tiny" style={{ color: colors.accentText, fontFamily: fonts.sansSemiBold }}>
+                Open map
+              </Text>
+              <ChevronIcon color={colors.accentText} size={11} />
+            </View>
+          )}
+        </View>
+      </Pressable>
+    </View>
+  );
+}
+
+/** "Priya's travel map" with "11 countries" on the right. */
+function MapTitle({ title, countries }: { title: string; countries: number }) {
+  const [before] = title.split(/ map$/);
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 10 }}>
+      <AccentTitle before={before} accent="map" variant="heading" />
+      {countries > 0 && (
+        <Text variant="label" style={{ marginBottom: 4 }}>
+          {countries} {countries === 1 ? 'country' : 'countries'}
+        </Text>
+      )}
+    </View>
+  );
+}
+
+/** Someone's map you can't see: one quiet locked line instead (owner, 1 Dec 2026). */
+export function TravelMapLocked({ first, canFollow }: { first: string; canFollow: boolean }) {
+  return (
+    <View style={{ marginHorizontal: GUTTER, marginTop: 26, gap: 8 }}>
+      <MapTitle title={`${first}’s travel map`} countries={0} />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 14, paddingHorizontal: 14, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card }}>
+        <LockIcon color={colors.muted} size={14} />
+        <Text variant="small" style={{ flex: 1 }}>
+          {first} shares their travel map with followers.{canFollow ? ' Follow to see it once they accept.' : ''}
+        </Text>
       </View>
-    </Pressable>
+    </View>
   );
 }
 
@@ -197,9 +273,20 @@ export function TravelMapCard({ been, wish, open = true }: { been: MapPlace[]; w
  * The full travel map (its own screen): All / Been / Want to go, names on the pins,
  * pinch to zoom (on iPhone), "Whole world" / "Zoom to my places", and your places listed below.
  */
-export function TravelMapFull({ been, wish }: { been: MapPlace[]; wish: MapPlace[] }) {
+export function TravelMapFull({ been, wish, whose = null, mine = null }: { been: MapPlace[]; wish: MapPlace[]; /** Their first name, or null for your own map. */ whose?: string | null; /** Your places, to compare with theirs. */ mine?: { been: MapPlace[]; wish: MapPlace[] } | null }) {
   const [show, setShow] = useState<Show>('all');
-  const [whole, setWhole] = useState(false);
+  // Starts on the whole world, like the profile card; "Zoom in" frames the places.
+  const [whole, setWhole] = useState(true);
+  const [picked, setPicked] = useState<Pin | null>(null);
+  const [comparing, setComparing] = useState(false);
+  const compare = useMemo(() => (mine ? compareMaps({ been }, mine) : null), [been, mine]);
+  const marks = useMemo(() => {
+    if (!comparing || !compare) return undefined;
+    const m = new Map<string, 'both' | 'list'>();
+    for (const k of compare.onYourList) m.set(k, 'list');
+    for (const k of compare.both) m.set(k, 'both');
+    return m;
+  }, [comparing, compare]);
   // The view is framed on all your places, whichever tab is on, so switching All / Been / Want to go only changes
   // which pins show: the map doesn't zoom, move or resize (owner, Nov 2026).
   const allPins = useMemo(() => [...toPins(wish, 'wish'), ...toPins(been, 'been')], [been, wish]);
@@ -253,19 +340,84 @@ export function TravelMapFull({ been, wish }: { been: MapPlace[]; wish: MapPlace
           style={{ ...size, flexGrow: 0 }}
           contentContainerStyle={size}
         >
-          <MapCanvas pins={pins} view={view} size={size} labels={pins.length <= 16} description={describe(show === 'wish' ? [] : been, show === 'been' ? [] : wish)} />
+          <MapCanvas
+            pins={pins}
+            view={view}
+            size={size}
+            labels={pins.length <= 16}
+            description={describe(show === 'wish' ? [] : been, show === 'been' ? [] : wish)}
+            onPin={(p) => setPicked((cur) => (cur?.key === p.key ? null : p))}
+            selected={picked && pins.some((p) => p.key === picked.key) ? picked.key : null}
+            marks={marks}
+          />
         </ScrollView>
       </View>
-      <Text variant="tiny" style={{ paddingHorizontal: GUTTER }}>
-        Pinch the map to zoom in. Tap a place below to open it.
-      </Text>
+      {picked && pins.some((p) => p.key === picked.key) ? (
+        <PinCard pin={picked} whose={whose} onClose={() => setPicked(null)} />
+      ) : (
+        <Text variant="tiny" style={{ paddingHorizontal: GUTTER }}>
+          Pinch the map to zoom in. Tap a pin, or a place below, to open it.
+        </Text>
+      )}
+      {!!compare && !!whose && been.length > 0 && (
+        <View style={{ marginHorizontal: GUTTER, gap: 6 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <Text variant="strong" style={{ flex: 1 }}>
+              Compare with my map
+            </Text>
+            <Switch value={comparing} onValueChange={setComparing} trackColor={{ true: colors.olive, false: colors.line }} thumbColor={colors.card} ios_backgroundColor={colors.line} accessibilityLabel="Compare with my map" />
+          </View>
+          {comparing && (
+            <View style={{ gap: 4 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <View style={{ width: 12, height: 12, borderRadius: 6, borderWidth: 1.8, borderColor: colors.olive }} />
+                <Text variant="small">{compare.both.length ? `You’ve both been to ${compare.both.length} ${compare.both.length === 1 ? 'place' : 'places'}` : 'No places you’ve both been yet'}</Text>
+              </View>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <View style={{ width: 12, height: 12, borderRadius: 6, borderWidth: 1.8, borderColor: colors.accentDeep }} />
+                <Text variant="small">
+                  {compare.onYourList.length ? `${whose}’s been to ${compare.onYourList.length} ${compare.onYourList.length === 1 ? 'place' : 'places'} on your list` : `${whose} hasn’t been anywhere on your list yet`}
+                </Text>
+              </View>
+            </View>
+          )}
+        </View>
+      )}
 
       <View style={{ paddingHorizontal: GUTTER, gap: 14 }}>
         {show !== 'wish' && (
-          <ChipRow title="Been" icon={<View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.accent }} />} places={been} empty="Add a trip and it’ll appear here." tone="been" />
+          <ChipRow title="Been" icon={<View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.accent }} />} places={been} empty={whose ? `${whose} hasn’t shared a trip here yet.` : 'Add a trip and it’ll appear here.'} tone="been" />
         )}
-        {show !== 'been' && <ChipRow title="Want to go" icon={<WishStar size={10} />} places={wish} empty="Tap “Want to go” on any place page to add it here." tone="wish" />}
+        {show !== 'been' && <ChipRow title="Want to go" icon={<WishStar size={10} />} places={wish} empty={whose ? `${whose} keeps their Want to go to themselves, or hasn’t saved anywhere yet.` : 'Tap “Want to go” on any place page to add it here.'} tone="wish" />}
       </View>
+    </View>
+  );
+}
+
+/** The small card for a tapped pin: the place, whether it's been or want to go, and their trip or the place's page. */
+function PinCard({ pin, whose, onClose }: { pin: Pin; whose: string | null; onClose: () => void }) {
+  const { place } = pin;
+  const trip = !!place.href && /trip\//.test(place.href);
+  const link = place.href ? (trip ? (whose ? `See ${whose}’s trip →` : 'See your trip →') : `More about ${place.name} →`) : null;
+  return (
+    <View accessibilityLiveRegion="polite" style={{ marginHorizontal: GUTTER, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card }}>
+      {pin.kind === 'wish' ? <WishStar size={16} /> : <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: colors.accent, marginHorizontal: 2 }} />}
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text variant="strong" numberOfLines={1}>
+          {place.name}
+        </Text>
+        <Text variant="tiny" numberOfLines={1}>
+          {[place.country !== place.name ? place.country : null, pin.kind === 'wish' ? 'Want to go' : 'Been'].filter(Boolean).join(' · ')}
+        </Text>
+        {!!link && (
+          <Pressable onPress={() => place.href && router.push(place.href as never)} accessibilityRole="link" hitSlop={6} style={{ marginTop: 2 }}>
+            <Text variant="link">{link}</Text>
+          </Pressable>
+        )}
+      </View>
+      <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" hitSlop={10}>
+        <CloseIcon color={colors.muted} size={16} />
+      </Pressable>
     </View>
   );
 }

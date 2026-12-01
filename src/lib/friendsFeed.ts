@@ -141,6 +141,9 @@ export function feedItemFor(t: RealFriendTrip): FeedItem {
     nights: t.nights,
     companions: t.companions,
     morePhotos: (t.photoUrls ?? []).slice(1).map((uri) => ({ uri })),
+    eats: t.eats.map((e) => e.name),
+    tip: t.tips[0]?.tip ?? null,
+    ownerId: t.ownerId,
   };
 }
 

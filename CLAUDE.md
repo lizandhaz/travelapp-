@@ -98,18 +98,25 @@ src/
                           friends" bar and ask.tsx). **TEMPORARY A/B** (lib/feedTrial.ts, Settings → Try out, kept on the phone): A = a small
                           person-with-a-plus button beside "Your feed" while you follow (or have asked to follow) nobody, → people.tsx; B = no
                           prompt in the feed. Remove the loser, the Settings section and feedTrial.ts once the owner chooses. Each post (components/FeedPost.tsx) runs edge to edge with a
-                          hairline between posts, no card: face (→ profile), the friend's name in bold (→ the trip) with the score as our
-                          ScoreStamp on the right; a grey details line ("6 nights · as a couple", no country: it's on the photo); a strip you
-                          swipe sideways: the flip postcard (FlipCard `stamp={false}`: the photo with the place's name in big serif and the country
-                          as a spaced label over a dark gradient, the month at the top, "Tap to turn over" on the first post; no stamp, as the
-                          header has it), then their other photos (real trips: photos after the cover; example posts with a photo of their own:
-                          the place's other photos; example posts without one stay a single postcard). Their words only on the postcard's back,
-                          which no longer says "Maya wrote" (the words sit in the middle of the left side; no words: that side stays empty, never a
-                          repeat of the place and month) and has no stamp (30 Nov: the header shows the score; the right side is postmark, place,
-                          Stayed at, Their trip). "14 likes · 2 comments"; like,
-                          comment, share, and on the right Want to go (outline star, one board load for the whole feed: useWishBoard) and save
-                          (TripActions FeedActions); when they posted it ("2 hours ago", "7 November") in small grey. A dozen posts are drawn,
-                          more as you scroll (useTripsWindow). Earlier (still used on a friend's trip page, FlipPostcard):
+                          hairline between posts, no card. **Owner, 1 Dec 2026: "everything about a friend's trip should fit on the postcard,
+                          with the rest left to their profile"; nothing in a post opens the trip page.** Header: face + name in bold (one
+                          button → their profile: /user/[ownerId] for real people, the sample profile otherwise) and a grey details line ("6
+                          nights · as a couple · stayed at Casa Ammos", up to three lines; the stay is not on the feed postcard's back), the score as our ScoreStamp on the right. A strip you swipe sideways: the flip postcard
+                          (FlipCard `stamp={false}`; tap = turn over, tapping the place's name = its place page), then their other photos (just
+                          photos, they open nothing; real trips: photos after the cover; example posts with a photo of their own: the place's
+                          other photos). "14 likes · 2 comments"; like, comment, share and save (TripActions FeedActions; no Want to go since
+                          1 Dec); when they posted it in small grey. A dozen posts are drawn, more as you scroll (useTripsWindow).
+                          **The postcard (components/FeedPostcards.tsx)**: front = the trip's photo, else the place's, else a soft map with a pin;
+                          the month at the top; the place's name big (lib/postcardPlace.ts `postcardPlace()`: the city or place as the title,
+                          the country as the small spaced label, a country on its own = title with no label, never the same name twice; used
+                          by every postcard: feed, profiles, trips grid) sized by `fitTitle()` to at most two lines. Back (`backOf()`: message,
+                          Stayed at (not in the feed: `stay={false}`, it's in the header), Ate at (two at most), Top tip (all of it: tips are at most 20 words, lib/tipLimit.ts, owner 1 Dec 2026); example posts take restaurants and tip from the sample trip):
+                          message + details on a wide card (≥ 340) whose details fit down the side = two columns with a thin line; otherwise = message on top, a line,
+                          then the details ("STAYED AT  Le Sirenuse", one line each, the tip in full); message only or details only = centred; the message ends in "…"
+                          after as many lines as fit. Nothing on the back: the card doesn't turn over and has no "Tap to turn over" (the hint is
+                          on the first post only). Front and back share one fixed box. **Temporary:** app/postcard-preview.tsx (Settings → Try
+                          out → Postcard preview) shows every state (minimal, message only, hotel only, medium, full, country only, long name);
+                          remove once the owner signs off. Earlier (still used on a friend's trip page, FlipPostcard):
                           is a FlipPostcard (components/FeedPostcards.tsx): the front is the trip's photo, else the place's, else MapFront (a
                           muted map around the place with a terracotta pin and the name), with the score stamp and the month as plain small
                           capitals ("JUN 2026", Postmark; no circle) and "Tap to turn over" (first card only, overnight audit Nov 2026); tapping turns it (Animated rotateY) to a real
@@ -123,7 +130,19 @@ src/
                           with their score as a tilted stamp, then their words left of a middle line and the stay on the right), then Like / Comment / Save. Feed cards and place pages' "What friends said" show only the trip's score, never the stay's (owner Nov 2026: two ratings were confusing; the stay score shows on the postcard back and the friend's trip page); opens as a postcard (postcard/[id] with the friend's trip id), owner Nov 2026. Real trips from people
                           you follow (lib/friendsFeed) replace the sample feed once there are any; the sample feed mixes photos/no photos on purpose). A thin line sits above "From your friends"
     (tabs)/explore.tsx    Explore (prototype layout): pinned search + filter chips (picking one, or searching, filters the feed and
-                          jumps down to it), "Find your next trip" collection tiles (24, each opens its collection, no counts),
+                          jumps down to it). **Search by name first** (owner, 1 Dec 2026: "sard" showed Sardinia third, behind pages that
+                          only mentioned sardines): lib/placeSearch.ts `searchNames()` ranks destinations, the towns they cover, hotels and
+                          restaurants: exact 100 > name starts with it 80 > a word starts with it 60 > a destination's country/region 50 >
+                          inside the name 40 > close spelling 30 (only when nothing really matches); within a step destinations +8, towns +5,
+                          how well known (+0–4) and your taste/saves (+0–3, `boost`), never a whole step. Other names in lib/placeAliases.ts
+                          (PLACE_ALIASES: Sardegna, Majorca, NYC…; PLACE_TOWNS: Dubrovnik, Oia, Cape Town… as their own results), towns also
+                          from the stay guide. Accents, capitals, apostrophes and punctuation ignored. Hotels and restaurants from 3 letters.
+                          Results (components/SearchResults.tsx) are rows "Sardinia · Island, Italy" / "Cagliari · City, Sardinia" / "Forte
+                          Village · Hotel, Sardinia" under Destinations / Hotels and places to stay / Restaurants when there's more than one
+                          kind; worked out a beat behind typing (useDeferredValue); the index warms up 0.6 s after Explore opens. "Best matches"
+                          by description (searchTrips) only when the search asks for more than a name ("beach in May"); a plain word that's no
+                          name shows "Places that mention it". Nothing at all: "No results for …" + "Did you mean" (suggestNames). Empty box
+                          while typing: Recent searches (lib/recentSearches.ts, 8, per account on the phone, Clear). tests/placeSearch.test.mjs, "Find your next trip" collection tiles (24, each opens its collection, no counts),
                           Trending this month ("Made for your taste" was removed for now, owner Nov 2026; TasteCard/rows.taste stay),
                           and "Just for you": a long two-column photo feed (60 at a time, more as you scroll)
     add.tsx               Add a trip (components/trip/TripForm), a fullScreenModal stack screen sliding up over the tab you were on (owner Nov 2026),
@@ -143,7 +162,11 @@ src/
                           3. Stats and map as one section: ProfileStats (one serif line with thin dividers, no boxes; Countries and % "Of the
                              world" open CountriesSheet on You) with TravelMapCard directly under it (no heading of its own; a light key line
                              "9 been · 7 want to go · Open map"; hidden when there are no places at all).
-                          4. TasteLine: a small label, then "Beaches · Food · Islands · Culture" as plain text, each word → taste/[tag].
+                          4. TasteLine → components/TasteBadges.tsx TasteSection (owner, 1 Dec 2026: chose postage stamps over luggage tags
+                             and a passport page): a small label, then each taste as a perforated stamp like ScoreStamp (sage paper, dotted
+                             inner line) with an olive line drawing (components/TasteIcons.tsx, a compass for new tastes) and its name in
+                             small capitals underneath, gently tilted, in a row that scrolls sideways (up to 8). Press = a quick "thud",
+                             then taste/[tag].
                           5. "Your boards": one row of same-size BoardCards (title up to two lines, just the count under it), with
                              **"Hotels I love" as a board that makes itself** once you've loved a hotel (LovedHotelsBoard → hotels.tsx; the
                              ♥ chips row was removed; also a tile in Saved), then saved friends' trips; See all → Saved.
@@ -174,7 +197,11 @@ src/
                           <taste>", Spots for you (tastes that are search topics: food, ski, spas, walking, nightlife, history, culture, golf,
                           wine) and Best places for you (2-column, best for you first, opening tailored to the topic). explore.ts `tastePage(tag)`:
                           places tagged ≥ 0.5, or with enough matching things (TASTE_TOPIC `min`; never for ski/hiking/outdoors)
-    map.tsx               The full travel map: All/Been/Want to go, names on pins, pinch to zoom (iPhone), Whole world, place chips.
+    map.tsx               The full travel map: yours, or someone else's (?user=<id> real person, ?who=<id> example friend; owner 1 Dec 2026),
+                          only what they share with you (lib/travelPlaces.ts loadUserMap; locked line otherwise). All/Been/Want to go, names on
+                          pins, pinch to zoom (iPhone), starts on the whole world ("Zoom in" frames the places), place chips; tap a pin → small card (place · country · Been/Want to go, "See
+                          Priya's trip →" / "More about X →"); on someone else's map "Compare with my map" rings places you've both been (olive)
+                          and theirs on your Want to go (terracotta) with "Priya's been to 3 places on your list".
                           The map has a fixed pixel size (`mapSize()`: app width less gutters, height from the aspect ratio) and is framed on
                           all your places whatever the tab, so switching tabs only changes which pins show (owner Nov 2026: it used to squash)
     save.tsx              "Save to a board" from a place page (or a hotel/restaurant/thing to do's bookmark: ?kind=stay|eat|do|gem
@@ -209,7 +236,8 @@ src/
                           (PICK_BRANDS), a budget a night (Good value / Comfortable / Luxury, sensibly priced £300–600 / Money no object)
                           and styles (All-inclusive, Villas…); kept on the phone per account (lib/hotelPrefs.ts). From Settings → Your
                           taste and the "Tuned to … · Change" pill under a place page's Where to stay
-    settings.tsx          Settings (public-profile note, Your scores: switches for my trips / saved places / friends' scores / places
+    settings.tsx          Settings (Privacy: public profile + who sees trips/boards/stats-and-map, and "Show my Want to go to others" (owner 1 Dec
+                          2026: the Want to go board's own visibility, friends ↔ private; a new one starts private, so off), public-profile note, Your scores: switches for my trips / saved places / friends' scores / places
                           I look at, clear viewed places, Blocked people, About → Privacy policy, sign out, Delete account), opened from You
     edit-profile.tsx      Edit profile (owner Nov 2026: handles looked auto-generated): your name and your handle ("@" box; checked as you
                           type: 3–30 letters, numbers or underscores; the database says if it's taken). lib/profiles.ts updateProfile
@@ -260,7 +288,9 @@ src/
     explore.tsx           CollectionTile, ItemCard (things without their own photo are soft sage/blush/sky/champagne cards led by the name, the
                           same tone per name, not blush squares), sorting helpers (used by Explore and collection pages)
     lists.tsx             ListCover (photo collage), PlaceThumb, WishStar, WantToGoButton, photoForItem, placeSlugForItem
-    TravelMap.tsx         TravelMapCard (profiles: calm map zoomed to the places, pins only, under the stats line with a light key; tap to open on You) and
+    TravelMap.tsx         TravelMapCard (every profile the same, owner 1 Dec 2026: title "Your travel map" / "Priya's travel map" + "11 countries",
+                          calm map of the whole world on every profile, key "9 been · 7 want to go", "Open map" → map.tsx; nothing on it = no map), TravelMapLocked
+                          ("Priya shares their travel map with followers") and
                           TravelMapFull (map screen: names placed so they don't overlap, filters, pinch zoom, place chips)
     place.tsx             Place page pieces (stay/eat/do cards have a bookmark to save that spot to a board under its place): YourScore ("Your score" with no word after it, owner Nov 2026), PlaceFacts (Best time / Stays as plain text, no boxes), PlaceMapSection
                           ("On the map", rebuilt 1 Dec 2026: "I can't easily see where the recommended places are"): All / Stay / Eat / Do chips
@@ -293,7 +323,8 @@ src/
                           AreaMap.types.ts. AreaMap.web.tsx: plain stand-in with town names, drag and +/−, the same pins and camera
     MapPins.tsx           Shared by both maps: SPOT_KINDS (one olive colour for all; the icon per kind), KindIcon / KindBadge (also the list and chips), Pin, ClusterBubble,
                           names, ShowAllButton and useMapCamera (start framed, re-frame on filter, glide to a picked spot above the card)
-    FriendTripPage.tsx    The small page a friend's trip opens on (see postcard/[id])
+    FriendTripPage.tsx    The small page a friend's trip opens on (see postcard/[id]): FlipPostcard (whose back now holds where they stayed, ate
+                          and a tip), who + Like/Comment/Save, "More about <place> →", Report. Kept for profiles, Postcards, Saved and place pages
     FeedPost.tsx          One post in Home's "Your feed" (see (tabs)/index.tsx)
     TripActions.tsx       Like (heart + count), Comment (sheet: comments, then the box to write in along the bottom (owner's preference, Nov 2026),
                           lifted above the keyboard by useKeyboardOverlap (measures the sheet against the keyboard's top; KeyboardAvoidingView
@@ -319,7 +350,7 @@ src/
                           Who with), each showing your answer and opening its own page that slides up (SheetRow; picking a chip closes it);
                           "How was it?" on cream (big centred score + slider); "Add more (optional)" rows that open pages with a "Save …"
                           button: photos (up to 6, hold one then drag to reorder; screen readers get Move left/right/Make cover), note,
-                          where you stayed (score optional), other places, best restaurants (several, up to 10), top tip; a "Just me" switch; Save
+                          where you stayed (score optional), other places, best restaurants (several, up to 10), top tip (at most 20 words, "12 of 20 words" under the box; typing stops at 20, lib/tipLimit.ts); a "Just me" switch; Save
     trip/PlacePicker.tsx  rankPlaces() (exact, starts-with, word, country; places with a page win ties) and the suggestion list (flag, name, country
                           or "Country"; "Use '…'" for anything not in our list). PlacePicker: one place (boards). StopsPicker (owner Nov 2026): Add a
                           trip's "Where did you go?": each pick becomes a chip (flag, name, country, ×; the first, sage, is the main place) and the box
@@ -412,7 +443,10 @@ src/
     explore.ts            Explore's collections (worked out from place details: "Sunshine in <month>" from monthly temps,
                           Island escapes, Holiday without flying, Good value…), things gathered from every place, exploreFeed()
                           (the prototype's board first, then every other place, stay, restaurant, thing to do and gem)
-    travelPlaces.ts       beenPlaces/wishPlaces (your map's places) + useTravelPlaces() for the map screen
+    travelPlaces.ts       beenPlaces/wishPlaces (your map's places) + useTravelPlaces() for the map screen; loadUserMap/usePersonMap (someone
+                          else's: only if profile_card seeStats; Been from trips you can see, Want to go only if their Want to go board is visible
+                          to you). Pure parts in travelMapData.ts (sampleMap, uniquePlaces, countriesOf, compareMaps; tests/travelMap.test.mjs).
+                          Pins are only ever town/city/country positions (lib/geo.ts), never an address or where someone is now
     useWantToGo.ts        Hook: is a place on your Want to go list, and toggle() it in one tap
     match.ts              The matching engine (pure, tested in tests/match.test.mjs): profile, fit, % match, score, reasons
     placeFeatures.ts      Places in the engine's terms (holiday types, position, warmth, who it suits, base rating)

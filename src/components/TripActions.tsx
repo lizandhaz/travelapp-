@@ -8,7 +8,6 @@ import { addComment, toggleLike, toggleSavedTrip, useReactions } from '@/lib/rea
 import { Avatar } from './Avatar';
 import { SafetySheet } from './SafetySheet';
 import { BookmarkIcon, CommentIcon, HeartIcon, ShareIcon } from './Icons';
-import { WishStar } from './lists';
 import { Text } from './Text';
 import { Button, Input } from './ui';
 
@@ -100,7 +99,6 @@ export function FeedActions({
   place,
   slug,
   country,
-  wish,
   onShare,
 }: {
   id: string;
@@ -108,7 +106,6 @@ export function FeedActions({
   place: string;
   slug: string;
   country?: string;
-  wish: { saved: boolean; busy: boolean; toggle: () => void };
   onShare: () => void;
 }) {
   const { r, openComments, openSave, sheets } = useTripSheets({ id, who, place, slug, country });
@@ -142,12 +139,6 @@ export function FeedActions({
         <Action onPress={openComments} a11y={`Comment on ${who}'s trip`} icon={<CommentIcon color={colors.ink} size={22} />} />
         <Action onPress={onShare} a11y={`Share ${who}'s ${place} trip`} icon={<ShareIcon color={colors.ink} size={21} />} />
         <View style={{ flex: 1 }} />
-        <Action
-          onPress={wish.toggle}
-          a11y={wish.saved ? `${place} is on your Want to go board. Tap to remove` : `Add ${place} to Want to go`}
-          selected={wish.saved}
-          icon={<WishStar size={22} color={wish.saved ? colors.olive : colors.ink} filled={wish.saved} />}
-        />
         <Action
           onPress={openSave}
           a11y={r.saved ? `Saved. Save options for ${who}'s trip` : `Save ${place} or ${who}'s trip`}

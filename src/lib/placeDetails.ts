@@ -9991,7 +9991,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     ],
     "tips": [
       {
-        "tip": "Fly between camps in light aircraft; the roads take all day. Kilimanjaro is best seen from Arusha or Amboseli at dawn.",
+        "tip": "Fly between camps; the roads take all day. See Kilimanjaro from Arusha or Amboseli at dawn.",
         "from": "Jonah"
       }
     ],
@@ -12744,7 +12744,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     ],
     "tips": [
       {
-        "tip": "Stay in or near the old town so you can walk to dinner. Puerto Banús is for an evening, not a base.",
+        "tip": "Stay near the old town so you can walk to dinner. Puerto Banús is for an evening, not a base.",
         "from": "Jonah"
       }
     ],
@@ -13936,7 +13936,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     ],
     "tips": [
       {
-        "tip": "For a quieter trip, stay in the north or the old town. San Antonio and Playa d’en Bossa are the party ends.",
+        "tip": "For a quieter trip, stay in the north or old town. San Antonio and Playa d’en Bossa are for parties.",
         "from": "Tom"
       }
     ],

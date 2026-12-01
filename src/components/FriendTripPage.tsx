@@ -17,7 +17,7 @@ import { BackButton, Screen } from './ui';
 /**
  * A friend's trip on its own small page (owner, Nov 2026: the long travel-story page was "too much going on"; trips in
  * a profile's grid still need somewhere to open). Just the postcard you turn over, who posted it with Like / Comment /
- * Save, then a few quiet lines only when they said them (where they stayed, where they ate, a top tip) and small links.
+ * Save (where they stayed, ate and a tip are on the postcard's back since 1 Dec 2026), then small links.
  * Used by app/postcard/[id] and app/friend-trip/[id].
  */
 export function FriendTripPage({ trip }: { trip: FriendTrip | RealFriendTrip }) {
@@ -27,32 +27,12 @@ export function FriendTripPage({ trip }: { trip: FriendTrip | RealFriendTrip }) 
   const profile: Href | null = real ? { pathname: '/user/[id]', params: { id: real.ownerId } } : person ? { pathname: '/person/[who]', params: { who: person.id } } : null;
   const place = tripPlace(trip);
   const hasPage = !!getPlace(trip.slug);
-  const eats = trip.eats.map((e) => e.name).slice(0, 3);
-  const tip = trip.tips[0]?.tip ?? null;
-  const lines: [string, string][] = [];
-  if (trip.stay?.name) lines.push(['Stayed at', [trip.stay.name, trip.stay.type].filter(Boolean).join(' · ')]);
-  if (eats.length) lines.push(['Ate at', eats.join(', ')]);
-  if (tip) lines.push(['Top tip', tip]);
   return (
     <Screen>
       <View style={{ paddingHorizontal: GUTTER, paddingTop: 14, gap: 18 }}>
         <BackButton />
-        <FlipPostcard item={friendTripItem(trip)} link={false} profile={profile} />
+        <FlipPostcard item={friendTripItem(trip)} profile={profile} />
         {real && <TripPeople tripId={trip.id} />}
-        {lines.length > 0 && (
-          <View style={{ borderTopWidth: 1, borderColor: colors.line }}>
-            {lines.map(([label, text]) => (
-              <View key={label} style={{ flexDirection: 'row', gap: 14, paddingVertical: 12, borderBottomWidth: 1, borderColor: colors.line }}>
-                <Text variant="label" style={{ width: 84, fontSize: 10, marginTop: 3 }}>
-                  {label}
-                </Text>
-                <Text variant="body" style={{ flex: 1 }}>
-                  {text}
-                </Text>
-              </View>
-            ))}
-          </View>
-        )}
         <View style={{ gap: 12, alignItems: 'flex-start' }}>
           {hasPage && (
             <Pressable onPress={() => router.push(`/place/${trip.slug}`)} accessibilityRole="link" hitSlop={8}>

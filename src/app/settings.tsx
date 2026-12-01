@@ -17,6 +17,7 @@ import { updatePrivacy, type PrivacyChange } from '@/lib/profiles';
 import { hotelPrefsLine } from '@/lib/hotelPrefs';
 import { useTaste } from '@/lib/taste';
 import { getFindFriendsVersion, setFindFriendsVersion, type FindFriendsVersion } from '@/lib/feedTrial';
+import { ensureWishList, fetchBoards, updateBoard } from '@/lib/boards';
 
 /** Settings: what your scores use, blocked people, privacy policy, sign out and deleting your account (plan Step J). */
 export default function Settings() {
@@ -40,6 +41,23 @@ export default function Settings() {
   useEffect(() => {
     getFindFriendsVersion().then(setFindFriends);
   }, []);
+  // "Show my Want to go to others" (owner, 1 Dec 2026): your Want to go board's own who-can-see. Off = only you see it,
+  // on your profile and travel map; on = whoever can see your boards. A new Want to go board starts off.
+  const [wishShared, setWishShared] = useState<boolean | null>(null);
+  useEffect(() => {
+    fetchBoards()
+      .then((b) => setWishShared(b.find((x) => x.kind === 'wish')?.visibility === 'friends'))
+      .catch(() => setWishShared(false));
+  }, []);
+  async function shareWish(on: boolean) {
+    const before = wishShared;
+    setWishShared(on);
+    try {
+      await updateBoard(await ensureWishList(), { visibility: on ? 'friends' : 'private' });
+    } catch {
+      setWishShared(before);
+    }
+  }
   const [privacyError, setPrivacyError] = useState<string | null>(null);
   async function changePrivacy(change: PrivacyChange) {
     setPrivacyError(null);
@@ -111,6 +129,7 @@ export default function Settings() {
                 sub={profile.isPublic ? `Anyone on ${APP_NAME} can follow you without asking, and see what you choose below.` : 'Private: only followers you accept see what you share.'}
                 value={profile.isPublic}
                 onChange={(on) => changePrivacy({ is_public: on })}
+                a11y="Public profile"
               />
               {profile.isPublic && (
                 <>
@@ -150,6 +169,17 @@ export default function Settings() {
                 Public profiles are for over-18s. Until then, only followers you accept see what you share.
               </Text>
             </>
+          )}
+          {wishShared !== null && (
+            <View style={{ padding: 16, borderTopWidth: 1, borderTopColor: colors.line }}>
+              <SwitchRow
+                title="Show my Want to go to others"
+                sub={wishShared ? 'Followers (and everyone, on a public profile showing boards) see your Want to go board and its places on your travel map.' : 'Only you see your Want to go board and its places on your travel map.'}
+                value={wishShared}
+                onChange={shareWish}
+                a11y="Show my Want to go places to others"
+              />
+            </View>
           )}
         </Section>
         <Section label="Your scores">
@@ -204,6 +234,14 @@ export default function Settings() {
               {findFriends === 'A' ? 'A small Find friends button beside “Your feed”, while you follow nobody.' : 'No Find friends prompt in the feed. The button at the top of Home stays.'}
             </Text>
           </View>
+          {/* TEMPORARY (owner, 1 Dec 2026): every postcard state on one screen. */}
+          <Pressable onPress={() => router.push('/postcard-preview')} accessibilityRole="link" style={{ padding: 16, flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: 1, borderTopColor: colors.line }}>
+            <View style={{ flex: 1 }}>
+              <Text variant="strong">Postcard preview</Text>
+              <Text variant="small">Feed postcards with a little, some and a lot on them.</Text>
+            </View>
+            <Text variant="link">Open →</Text>
+          </Pressable>
         </Section>
         <Section label="Your taste">
           <Pressable onPress={() => router.push('/setup')} accessibilityRole="link" style={{ padding: 16, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
@@ -294,14 +332,14 @@ function Section({ label, children }: { label: string; children: React.ReactNode
   );
 }
 
-function SwitchRow({ title, sub, value, onChange }: { title: string; sub: string; value: boolean; onChange: (on: boolean) => void }) {
+function SwitchRow({ title, sub, value, onChange, a11y }: { title: string; sub: string; value: boolean; onChange: (on: boolean) => void; a11y?: string }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
       <View style={{ flex: 1 }}>
         <Text variant="strong">{title}</Text>
         <Text variant="small">{sub}</Text>
       </View>
-      <Switch value={value} onValueChange={onChange} trackColor={{ true: colors.olive, false: colors.line }} thumbColor={colors.card} ios_backgroundColor={colors.line} accessibilityLabel={`Use ${title.toLowerCase()} for my scores`} />
+      <Switch value={value} onValueChange={onChange} trackColor={{ true: colors.olive, false: colors.line }} thumbColor={colors.card} ios_backgroundColor={colors.line} accessibilityLabel={a11y ?? `Use ${title.toLowerCase()} for my scores`} />
     </View>
   );
 }

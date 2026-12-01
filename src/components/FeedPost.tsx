@@ -11,7 +11,7 @@ import { shareText } from '@/lib/share';
 import { sampleCountry } from '@/lib/placeFeatures';
 import type { Companions } from '@/lib/trips';
 import { Avatar } from './Avatar';
-import { FlipCard, idOf, openTrip } from './FeedPostcards';
+import { FlipCard, idOf } from './FeedPostcards';
 import { PhotoFill } from './Photo';
 import { ScoreStamp } from './ScoreStamp';
 import { Text } from './Text';
@@ -20,15 +20,14 @@ import { FeedActions } from './TripActions';
 /**
  * One post in "Your feed" (owner, Nov 2026, borrowing the structure of a feed like Beli's, in COVA's own style):
  * edge to edge with a hairline between posts, no card box. Top to bottom: their face, their name and our score stamp;
- * a grey details line ("6 nights · as a couple"); a strip you swipe sideways (the flip postcard, with the place's name and
- * country on its photo and their words on its back, then their other photos); "14 likes · 2 comments"; like, comment,
- * share, Want to go and save; when they posted it. The header opens the trip (owner, 30 Nov 2026: the place is said once,
- * on the postcard, and their words only on its back).
+ * a grey details line ("6 nights · as a couple · stayed at Casa Ammos"); a strip you swipe sideways (the flip postcard, then their other
+ * photos); "14 likes · 2 comments"; like, comment, share and save; when they posted it.
+ * Owner, 1 Dec 2026 ("everything about a friend's trip should fit on the postcard"): nothing in a post opens the trip
+ * page. Their face and name open their profile, the place's name on the postcard opens the place, and tapping the
+ * postcard turns it over. No Want to go here.
  */
 
 const WITH: Record<Companions, string> = { solo: 'on their own', partner: 'as a couple', friends: 'with friends', family: 'with family', work: 'for work' };
-
-export type WishBoard = { isOn: (p: { name: string; country: string; slug?: string | null }) => boolean; isBusy: (p: { name: string; country: string }) => boolean; toggle: (p: { name: string; country: string; slug?: string | null }) => void };
 
 /**
  * Who-with, nights and their other photos: from the post itself (real trips: the trip's photos after the cover) or the
@@ -50,14 +49,15 @@ function extrasOf(item: FeedItem) {
   return { nights: t?.nights ?? null, companions: t?.companions ?? null, more: more.slice(0, 5) };
 }
 
-export function FeedPost({ item, hint = false, wish }: { item: FeedItem; hint?: boolean; wish: WishBoard }) {
+export function FeedPost({ item, hint = false }: { item: FeedItem; hint?: boolean }) {
   const { nights, companions, more } = extrasOf(item);
   const country = item.country ?? (item.slug ? sampleCountry(item.slug) : item.region.split(',').pop()?.trim() ?? '');
-  const details = [nights ? `${nights} ${nights === 1 ? 'night' : 'nights'}` : null, companions ? WITH[companions] : null].filter(Boolean).join(' · ');
-  const profile = personHref(item.who);
-  // The place is on the postcard now; screen readers can still go straight to its page.
-  const openPlace = () => (item.slug ? router.push(`/place/${item.slug}`) : openTrip(item));
-  const place = { name: item.place, country, slug: item.slug || null };
+  // Where they stayed sits in the grey line too (owner, 1 Dec 2026), so the postcard's back doesn't repeat it.
+  const stay = item.stayName?.trim();
+  const details = [nights ? `${nights} ${nights === 1 ? 'night' : 'nights'}` : null, companions ? WITH[companions] : null, stay ? `stayed at ${stay}` : null].filter(Boolean).join(' · ');
+  const profile = item.ownerId ? `/user/${item.ownerId}` : personHref(item.who);
+  const openProfile = profile ? () => router.push(profile as never) : undefined;
+  const openPlace = item.slug ? () => router.push(`/place/${item.slug}`) : undefined;
 
   // The strip: the postcard fills the width on its own; with more photos it's a little narrower so the next one peeks in.
   const contentW = appWidth() - GUTTER * 2;
@@ -66,70 +66,50 @@ export function FeedPost({ item, hint = false, wish }: { item: FeedItem; hint?: 
   const photoW = Math.round(cardH * 0.78);
 
   const share = () => shareText(`${item.who}'s trip`, `${item.who} went to ${item.place} and gave it ${item.score.toFixed(1)} on ${APP_NAME}.`);
-  const a11y = `${item.who} went to ${item.place}, ${item.score.toFixed(1)} out of 10.${details ? ` ${details}.` : ''}${item.posted ? ` Posted ${item.posted.toLowerCase()}.` : ''} Open the trip`;
+  const who = `${item.who}, ${item.score.toFixed(1)} out of 10${details ? `, ${details}` : ''}${item.posted ? `, posted ${item.posted.toLowerCase()}` : ''}`;
 
   return (
     <View style={{ paddingTop: 20, paddingBottom: 18, gap: 14 }}>
-      {/* Header: face, name and stamp. */}
+      {/* Header: face and name (→ their profile), the details line and the score. */}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: GUTTER }}>
         <Pressable
-          onPress={() => (profile ? router.push(profile as never) : openTrip(item))}
-          accessibilityRole="link"
-          accessibilityLabel={profile ? `${item.who}. Open their profile` : `${item.who}'s trip`}
-          hitSlop={6}
+          disabled={!openProfile}
+          onPress={openProfile}
+          accessibilityRole={openProfile ? 'link' : 'text'}
+          accessibilityLabel={openProfile ? `${who}. Open their profile` : who}
+          style={({ pressed }) => ({ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44, opacity: pressed ? 0.7 : 1 })}
         >
           <Avatar face={item.face} uri={item.faceUri} name={item.who} size={44} />
-        </Pressable>
-        <Pressable
-          onPress={() => openTrip(item)}
-          accessibilityRole="link"
-          accessibilityLabel={a11y}
-          accessibilityActions={item.slug ? [{ name: 'activate' }, { name: 'openPlace', label: `Open ${item.place}` }] : undefined}
-          onAccessibilityAction={(e) => (e.nativeEvent.actionName === 'openPlace' ? openPlace() : openTrip(item))}
-          style={({ pressed }) => ({ flex: 1, gap: 2, minHeight: 44, justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}
-        >
-          <Text style={{ fontFamily: fonts.sansBold, fontSize: 17, lineHeight: 23, color: colors.ink }}>{item.who}</Text>
-          {!!details && (
-            <Text variant="small" style={{ color: colors.muted }}>
-              {details}
-            </Text>
-          )}
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={{ fontFamily: fonts.sansBold, fontSize: 17, lineHeight: 23, color: colors.ink }}>{item.who}</Text>
+            {!!details && (
+              <Text variant="small" numberOfLines={3} style={{ color: colors.muted }}>
+                {details}
+              </Text>
+            )}
+          </View>
         </Pressable>
         <ScoreStamp score={item.score} size="sm" label={`${item.who} gave it ${item.score.toFixed(1)} out of 10`} />
       </View>
 
-      {/* The strip: the postcard first, then their other photos. */}
+      {/* The strip: the postcard first, then their other photos (just photos; they don't open anything). */}
       {more.length ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} decelerationRate="fast" contentContainerStyle={{ paddingHorizontal: GUTTER, gap: 10 }}>
-          <FlipCard item={item} width={cardW} height={cardH} hint={hint} stamp={false} />
+          <FlipCard item={item} width={cardW} height={cardH} hint={hint} stamp={false} onPlace={openPlace} stay={false} />
           {more.map((p, i) => (
-            <Pressable
-              key={`${p.photo ?? p.uri}-${i}`}
-              onPress={() => openTrip(item)}
-              accessibilityRole="imagebutton"
-              accessibilityLabel={`${item.who}'s photo ${i + 2} from ${item.place}. Open the trip`}
-              style={{ width: photoW, height: cardH, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.sand }}
-            >
+            <View key={`${p.photo ?? p.uri}-${i}`} accessible accessibilityRole="image" accessibilityLabel={`${item.who}'s photo ${i + 2} from ${item.place}`} style={{ width: photoW, height: cardH, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.sand }}>
               <PhotoFill photo={p.photo ?? null} uri={p.uri ?? null} />
-            </Pressable>
+            </View>
           ))}
         </ScrollView>
       ) : (
         <View style={{ paddingHorizontal: GUTTER }}>
-          <FlipCard item={item} width={cardW} height={cardH} hint={hint} stamp={false} />
+          <FlipCard item={item} width={cardW} height={cardH} hint={hint} stamp={false} onPlace={openPlace} stay={false} />
         </View>
       )}
 
       <View style={{ paddingHorizontal: GUTTER, gap: 10 }}>
-        <FeedActions
-          id={idOf(item)}
-          who={item.who}
-          place={item.place}
-          slug={item.slug}
-          country={country}
-          wish={{ saved: wish.isOn(place), busy: wish.isBusy(place), toggle: () => wish.toggle(place) }}
-          onShare={share}
-        />
+        <FeedActions id={idOf(item)} who={item.who} place={item.place} slug={item.slug} country={country} onShare={share} />
         {!!item.posted && <Text variant="tiny" style={{ color: colors.muted }}>{item.posted}</Text>}
       </View>
     </View>

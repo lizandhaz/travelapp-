@@ -1,4 +1,5 @@
 import { countryOf } from './knownPlaces';
+import { slugForPlaceName } from './placeStays';
 import { getPlace } from './sample';
 import { boardsOf, getPerson, tripsOf } from './samplePeople';
 import type { Place } from './trips';
@@ -11,6 +12,12 @@ import type { Place } from './trips';
  * or country, drawn where that place is (lib/geo.ts): never an address or where someone is now.
  */
 export type MapPlace = Place & { href: string | null };
+
+/** Where a place on someone else's map opens: its place page, when we have one ("Chania" → Crete). */
+export function placeHref(name: string): string | null {
+  const slug = slugForPlaceName(name);
+  return slug ? `/place/${slug}` : null;
+}
 
 const keyOf = (p: Place) => `${p.name.trim().toLowerCase().replace(/^the /, '')}|${p.country.trim().toLowerCase()}`;
 
@@ -43,7 +50,7 @@ export const placeKey = keyOf;
 /** Someone else's map: whose (real person by id, or an example friend by name), and what you're allowed to see. */
 export type PersonMap = { name: string; first: string; been: MapPlace[]; wish: MapPlace[]; countries: number; locked: boolean };
 
-/** An example friend's map: their trips (→ their trip) and their Want to go board. */
+/** An example friend's map: their trips and their Want to go board (each → the place). */
 export function sampleMap(who: string): PersonMap | null {
   const person = getPerson(who);
   if (!person) return null;
@@ -51,7 +58,7 @@ export function sampleMap(who: string): PersonMap | null {
     const p = getPlace(slug);
     return p ? { name: p.name, country: countryOf({ name: p.name, country: p.region.split(', ').pop() ?? '' }), href } : null;
   };
-  const been = uniquePlaces(tripsOf(person).map((t) => placeOf(t.slug, `/friend-trip/${t.id}`)).filter((p): p is MapPlace => !!p));
+  const been = uniquePlaces(tripsOf(person).map((t) => placeOf(t.slug, `/place/${t.slug}`)).filter((p): p is MapPlace => !!p));
   const wish = uniquePlaces((boardsOf(person)[0]?.slugs ?? []).map((slug) => placeOf(slug, `/place/${slug}`)).filter((p): p is MapPlace => !!p));
   return { name: person.name, first: person.name.split(' ')[0], been, wish, countries: countriesOf(been), locked: false };
 }

@@ -19,6 +19,7 @@ import { follow, unfollow } from '@/lib/friends';
 import { fetchTripsOfPerson, type RealFriendTrip } from '@/lib/friendsFeed';
 import { isoMonth } from '@/lib/samplePeople';
 import { countryOf } from '@/lib/knownPlaces';
+import { placeHref } from '@/lib/travelMapData';
 import { fetchProfileCard, type ProfileCard } from '@/lib/profiles';
 import { countriesOf, uniquePlaces, wishPlaces, type MapPlace } from '@/lib/travelPlaces';
 import { useTripPhoto } from '@/lib/useTripPhoto';
@@ -90,7 +91,7 @@ export default function UserProfile() {
   const isMe = card.status === 'me';
   // Their travel map, only what they share with you (lib/travelPlaces.ts loadUserMap has the same rules): Been from the
   // trips you can see, Want to go only if their Want to go board is visible to you.
-  const been: MapPlace[] = uniquePlaces(trips.map((t) => ({ name: t.place, country: countryOf({ name: t.place, country: t.country }), href: `/friend-trip/${t.id}` })));
+  const been: MapPlace[] = uniquePlaces(trips.map((t) => ({ name: t.place, country: countryOf({ name: t.place, country: t.country }), href: placeHref(t.place) })));
   const wish = card.seeStats ? uniquePlaces(wishPlaces(boards.find((b) => b.kind === 'wish')?.items ?? [])) : [];
   const nothingShared = !card.seeTrips && !card.seeBoards && !card.seeStats;
 

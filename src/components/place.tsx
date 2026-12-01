@@ -9,7 +9,6 @@ import { placeMaps, pinPosition } from '@/lib/placeMaps';
 import { kmBetween } from '@/lib/mapView';
 import { useTaste } from '@/lib/taste';
 import { formatScore } from '@/lib/score';
-import { getTrip, tripId } from '@/lib/friendTrips';
 import { personHref } from '@/lib/samplePeople';
 import { photoForActivity } from '@/lib/sample';
 import { parseStaySub } from '@/lib/placeFeatures';
@@ -94,18 +93,6 @@ export function FriendName({ who, face, size = 36, children }: { who: string; fa
   );
 }
 
-/** "See Tom's trip →": opens a friend's trip to this place, when there is one. */
-export function FriendTripLink({ who, slug }: { who: string; slug: string }) {
-  if (!getTrip(who, slug)) return null;
-  return (
-    <Pressable onPress={() => router.push(`/friend-trip/${tripId(who, slug)}`)} accessibilityRole="link" hitSlop={6} style={{ alignSelf: 'flex-start' }}>
-      <Text variant="small" style={{ color: colors.accentText, fontFamily: fonts.sansSemiBold }}>
-        See {who}’s trip →
-      </Text>
-    </Pressable>
-  );
-}
-
 export function SaidList({ items, slug }: { items: PlaceDetail['said']; slug: string }) {
   return (
     <View style={{ paddingHorizontal: GUTTER, gap: 14 }}>
@@ -124,7 +111,6 @@ export function SaidList({ items, slug }: { items: PlaceDetail['said']; slug: st
                 {s.quote}
               </Text>
             )}
-            <FriendTripLink who={s.who} slug={slug} />
           </View>
           {s.score != null && (
             <Text accessibilityLabel={`${formatScore(s.score)} out of 10`} style={{ fontFamily: fonts.display, fontSize: 20, color: colors.ink, fontVariant: ['tabular-nums'] }}>

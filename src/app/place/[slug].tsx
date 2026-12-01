@@ -8,7 +8,7 @@ import { BestTimeSection } from '@/components/BestTime';
 import { InviteSheet } from '@/components/InviteSheet';
 import { MonthPill } from '@/components/MonthPill';
 import { PhotoFill, PhotoTile, Shade } from '@/components/Photo';
-import { DoRow, EatRow, FriendName, FriendTripLink, MoreAbout, PlaceFacts, PlaceMapSection, SaidList, StayRow, YourScore, InviteRow } from '@/components/place';
+import { DoRow, EatRow, FriendName, MoreAbout, PlaceFacts, PlaceMapSection, SaidList, StayRow, YourScore, InviteRow } from '@/components/place';
 import { PhotoBadge, Row } from '@/components/cards';
 import { ScoreStamp } from '@/components/ScoreStamp';
 import { Text } from '@/components/Text';
@@ -183,7 +183,6 @@ export default function PlaceScreen() {
                     Stayed at <Text variant="strong">{s.stayName}</Text> ({s.stayType})
                   </Text>
                 </View>
-                <FriendTripLink who={s.who} slug={slug} />
               </Card>
             ))}
           </View>

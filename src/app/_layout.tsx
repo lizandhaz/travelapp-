@@ -92,8 +92,6 @@ function Navigator() {
             <Stack.Screen name="map" />
             <Stack.Screen name="collection/[id]" />
             <Stack.Screen name="taste/[tag]" />
-            <Stack.Screen name="friend-trip/[id]" />
-            <Stack.Screen name="postcard/[id]" />
             <Stack.Screen name="people" />
             <Stack.Screen name="user/[id]" />
             <Stack.Screen name="person/[who]/index" />

@@ -162,7 +162,14 @@ src/
                           3. Stats and map as one section: ProfileStats (one serif line with thin dividers, no boxes; Countries and % "Of the
                              world" open CountriesSheet on You) with TravelMapCard directly under it (no heading of its own; a light key line
                              "9 been · 7 want to go · Open map"; hidden when there are no places at all).
-                          4. TasteLine: a small label, then "Beaches · Food · Islands · Culture" as plain text, each word → taste/[tag].
+                          4. TasteLine → components/TasteBadges.tsx TasteSection (owner, 1 Dec 2026: "boring right now"): **TEMPORARY three
+                             designs**, switched in Settings → Try out (lib/tasteTrial.ts, on the phone), all three side by side on
+                             app/taste-preview.tsx: a) postage stamps (sage stamp paper like ScoreStamp, olive line drawing, name in small
+                             capitals, slight tilts, sideways row, a "thud" on press), b) luggage tags (terracotta / sand / deep green,
+                             hole + string, slight tilts, swing on press), c) a "<Name>'s taste passport" card of round and oval ink stamps
+                             (terracotta / olive, faded, tilted, long words on ovals, wraps; an ink press). Line drawings for every taste in
+                             components/TasteIcons.tsx (compass for new ones). Up to 8 tastes; each → taste/[tag]. Remove the losers,
+                             tasteTrial.ts, the Settings row and the preview once the owner chooses.
                           5. "Your boards": one row of same-size BoardCards (title up to two lines, just the count under it), with
                              **"Hotels I love" as a board that makes itself** once you've loved a hotel (LovedHotelsBoard → hotels.tsx; the
                              ♥ chips row was removed; also a tile in Saved), then saved friends' trips; See all → Saved.

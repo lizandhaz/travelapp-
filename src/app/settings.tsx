@@ -18,6 +18,7 @@ import { hotelPrefsLine } from '@/lib/hotelPrefs';
 import { useTaste } from '@/lib/taste';
 import { getFindFriendsVersion, setFindFriendsVersion, type FindFriendsVersion } from '@/lib/feedTrial';
 import { ensureWishList, fetchBoards, updateBoard } from '@/lib/boards';
+import { getTasteDesign, setTasteDesign, type TasteDesign } from '@/lib/tasteTrial';
 
 /** Settings: what your scores use, blocked people, privacy policy, sign out and deleting your account (plan Step J). */
 export default function Settings() {
@@ -38,8 +39,10 @@ export default function Settings() {
   }, []);
 
   const [findFriends, setFindFriends] = useState<FindFriendsVersion>('A');
+  const [tasteDesign, setTasteDesignState] = useState<TasteDesign>('stamps');
   useEffect(() => {
     getFindFriendsVersion().then(setFindFriends);
+    getTasteDesign().then(setTasteDesignState);
   }, []);
   // "Show my Want to go to others" (owner, 1 Dec 2026): your Want to go board's own who-can-see. Off = only you see it,
   // on your profile and travel map; on = whoever can see your boards. A new Want to go board starts off.
@@ -233,6 +236,26 @@ export default function Settings() {
             <Text variant="tiny">
               {findFriends === 'A' ? 'A small Find friends button beside “Your feed”, while you follow nobody.' : 'No Find friends prompt in the feed. The button at the top of Home stays.'}
             </Text>
+          </View>
+          {/* TEMPORARY (owner, 1 Dec 2026): three designs for the taste section on profiles. */}
+          <View style={{ padding: 16, gap: 10, borderTopWidth: 1, borderTopColor: colors.line }}>
+            <Text variant="strong">Taste on profiles</Text>
+            <Segmented
+              label="Taste on profiles"
+              options={[
+                ['stamps', 'Stamps'],
+                ['tags', 'Luggage tags'],
+                ['passport', 'Passport'],
+              ]}
+              value={tasteDesign}
+              onChange={(v) => {
+                setTasteDesignState(v);
+                setTasteDesign(v);
+              }}
+            />
+            <Pressable onPress={() => router.push('/taste-preview')} accessibilityRole="link" hitSlop={6}>
+              <Text variant="link">See all three side by side →</Text>
+            </Pressable>
           </View>
           {/* TEMPORARY (owner, 1 Dec 2026): every postcard state on one screen. */}
           <Pressable onPress={() => router.push('/postcard-preview')} accessibilityRole="link" style={{ padding: 16, flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: 1, borderTopColor: colors.line }}>

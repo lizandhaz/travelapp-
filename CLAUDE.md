@@ -87,7 +87,6 @@ app.json                  Icon, splash, plugins, Expo project link
 app.config.ts             Adds the app name (from src/constants/brand.json) on top of app.json
 assets/images/            App icon, splash, Android adaptive icons, favicon
 assets/photos/            Sample photos: only the owner's own (own-*.jpg); no stock/Unsplash photos
-assets/maps/              Illustrated place maps from the prototype, drawn to JPEG (now only the web stand-in; pin positions come from them)
 src/
   app/                    Every file is a screen (Expo Router)
     _layout.tsx           Fonts, AuthProvider, Stack + Stack.Protected (signed in / signed out)
@@ -264,14 +263,18 @@ src/
     TravelMap.tsx         TravelMapCard (profiles: calm map zoomed to the places, pins only, under the stats line with a light key; tap to open on You) and
                           TravelMapFull (map screen: names placed so they don't overlap, filters, pinch zoom, place chips)
     place.tsx             Place page pieces (stay/eat/do cards have a bookmark to save that spot to a board under its place): YourScore ("Your score" with no word after it, owner Nov 2026), PlaceFacts (Best time / Stays as plain text, no boxes), PlaceMapSection
-                          (on the page: the real map itself, interactive (pinch, drag, tap a pin to open it in the key) + the numbered
-                          key with your score for each spot, in sections (Where to stay, Where to eat, Things to do incl. hidden gems), each best for you first
-                          (owner Nov 2026: each heading has its pins' colour dot, "● Hidden gem" too; name first, a small line only for Hidden gem / Top pick,
-                          the score small and grey; top 3 per section + "See all N"),
-                          and the pins renumbered to match so 1 is your best stay and numbers read top to bottom (owner Nov 2026; the web stand-in's drawn picture keeps its old numbers), tap for why; tapping a pin on the map (Marker onPress + onSelect + MapView onMarkerPress via `identifier`, picks never toggle so a doubled report is harmless, and zIndex keeps the picked pin and lower numbers on top so labels don't cover numbers; owner Nov 2026: some numbers didn't respond) opens a sage details card under the map (kind, name, line, friend's note, score, "See the stay →" for stays, Close); tapping a row in the list opens its details in place (with the same stay link); tap the map or "Full screen" for the big real map (zoom from the street to the world) +
-                          "Where are you staying?" (typing only; picks the stay once one name matches) → "Near <stay>": the rest
-                          nearest first, Right nearby / A short way / Further out. The drawn maps are no longer shown on phones
-                          (owner, Nov 2026); they're only the web stand-in), old BestTimeChart (removed Nov 2026 for components/BestTime.tsx, below; it was: a cream card with the picked month big in italic + its °C, a crowd pill and "✦ Best month"; a smooth SVG temperature curve with a soft terracotta fill, best months shaded as joined sage bands (`bestRuns`), a dot per month; the chart and months are one area you slide a finger across (or tap) and it follows month by month, using react-native-gesture-handler's v3 hooks (usePanGesture with activeOffsetX/failOffsetY so sideways drags take over and up/down drags still scroll the page, plus useTapGesture, runOnJS; owner Nov 2026: the plain touch version didn't respond on iPhone; the app root is wrapped in GestureHandlerRootView in _layout.tsx), with a dashed guide line, a bigger dot and the °C above it, the top updating live with month, "Average daytime high", crowds and best month; screen readers swipe up/down by month (owner Nov 2026: "I don't want it static"); default the first best month; each month has a crowd bar sage/blush/terracotta; a small key and "Slide to explore ↔"), SaidList, StayRow (`PriceSlider`, owner Nov 2026: no broad buckets: "Up to £X a night", drag or tap from the cheapest stay to the dearest in £10 steps, a dot per stay's price, all the way right = any price, "N of M stays"; shown when prices differ; "No stays that low here" when none fit; each card opens stay/[slug]; Explore also has "Stays under £150 a night" and "Worth the splurge" (£500+) collections, whose stays open stay/[slug] too), EatRow (Pinterest-style: no photos until friends add their own, owner Nov 2026; soft sage/blush/sky/champagne cards in a
+                          ("On the map", rebuilt 1 Dec 2026: "I can't easily see where the recommended places are"): All / Stay / Eat / Do chips
+                          (each with its kind's icon in its colour and a count, so they double as the key) filter the map and the list and
+                          re-frame the map; the real map (AreaMap, light, ~square on the page) with MapPins; tapping a pin, or a row in the
+                          list, picks it in both: the row gets a soft tint of its colour, the map glides to the pin and a small white card sits
+                          over the bottom of the map (photo or the kind's icon, kind · Top pick, name, your score stamp, "See the stay →" for
+                          stays or "Open in Maps →" (Apple Maps / Google Maps link at its position) for the rest, "Same spot:" others within
+                          ~40 m, ×); tap the map to close it. The list: sections (Where to stay, Where to eat, Things to do incl. hidden gems),
+                          each best for you first and numbered in that order, so pin 1 is your best stay (top 3 per section + "See all N");
+                          each row has its kind badge with the number, "Not on the map" for spots with no position. "Full screen": the same
+                          chips, map, card and list in a page sheet, plus "Where are you staying?" (typing only; picks the stay once one name
+                          matches, shown as "Your stay") → "Near <stay>": the rest nearest first, "Right nearby · 400 m" (under 1.2 km) /
+                          "A short way · 3.1 km" (under 6 km) / "Further out · 24 km", straight-line), old BestTimeChart (removed Nov 2026 for components/BestTime.tsx, below; it was: a cream card with the picked month big in italic + its °C, a crowd pill and "✦ Best month"; a smooth SVG temperature curve with a soft terracotta fill, best months shaded as joined sage bands (`bestRuns`), a dot per month; the chart and months are one area you slide a finger across (or tap) and it follows month by month, using react-native-gesture-handler's v3 hooks (usePanGesture with activeOffsetX/failOffsetY so sideways drags take over and up/down drags still scroll the page, plus useTapGesture, runOnJS; owner Nov 2026: the plain touch version didn't respond on iPhone; the app root is wrapped in GestureHandlerRootView in _layout.tsx), with a dashed guide line, a bigger dot and the °C above it, the top updating live with month, "Average daytime high", crowds and best month; screen readers swipe up/down by month (owner Nov 2026: "I don't want it static"); default the first best month; each month has a crowd bar sage/blush/terracotta; a small key and "Slide to explore ↔"), SaidList, StayRow (`PriceSlider`, owner Nov 2026: no broad buckets: "Up to £X a night", drag or tap from the cheapest stay to the dearest in £10 steps, a dot per stay's price, all the way right = any price, "N of M stays"; shown when prices differ; "No stays that low here" when none fit; each card opens stay/[slug]; Explore also has "Stays under £150 a night" and "Worth the splurge" (£500+) collections, whose stays open stay/[slug] too), EatRow (Pinterest-style: no photos until friends add their own, owner Nov 2026; soft sage/blush/sky/champagne cards in a
                           row that scrolls sideways, with icon, type/price, a one-line "✦ We think you'd like it" pill above the name when featured (never beside the stamp, owner Nov 2026), name, why, a one-line friend's pick, score stamp, save bookmark), DoRow, MoreAbout
     BestTime.tsx          "Best time to go" (owner Nov 2026: "understand it within 2 seconds"; chose the cleaner chart from three designs):
                           headline ("Best May, June and September") + one line ("25–26° by day · quietest in June"), the temperature line
@@ -282,8 +285,10 @@ src/
                           useTapGesture, a smooth curve, a dashed guide and bigger dot at the picked month; screen readers swipe up/down by month
                           Uses lib/bestTime.ts: one verdict per month (Best; Good = a best month that's very busy; Not ideal),
                           bestSummary(), monthLine(); tests/bestTime.test.mjs
-    AreaMap.tsx           The real map of a place (Apple Maps, mutedStandard; numbered pins (overlay buttons) with name labels always shown, starting fitted to all pins; `preview` = still, tap to
-                          open). AreaMap.web.tsx shows the drawn map instead, as react-native-maps doesn't run on the web
+    AreaMap.tsx           The real map of a place (see "Real maps" under Stack): Apple Maps, light mutedStandard, MapPins on top; props in
+                          AreaMap.types.ts. AreaMap.web.tsx: plain stand-in with town names, drag and +/−, the same pins and camera
+    MapPins.tsx           Shared by both maps: SPOT_KINDS (colour + icon per kind), KindIcon / KindBadge (also the list and chips), Pin, ClusterBubble,
+                          names, ShowAllButton and useMapCamera (start framed, re-frame on filter, glide to a picked spot above the card)
     FriendTripPage.tsx    The small page a friend's trip opens on (see postcard/[id])
     FeedPost.tsx          One post in Home's "Your feed" (see (tabs)/index.tsx)
     TripActions.tsx       Like (heart + count), Comment (sheet: comments, then the box to write in along the bottom (owner's preference, Nov 2026),
@@ -335,14 +340,16 @@ src/
   lib/
     sample.ts             Sample content from the prototype: hero, rows, places, feed, board, boards, postcards
     photos.ts             Sample photo names → files
-    placeMaps.ts          Each sample place's numbered pins (stay / eat / do / hidden gem). The prototype's 40 have a drawn map picture and pins with `at`:
-                          where its tip sits on the 400 × 250 picture (taken from the prototype's drawing); placeCentres: each
-                          place's real latitude/longitude and how much area the real map shows first; pinLatLng(): a pin's ROUGH
-                          real position from the drawing (owner chose rough over looking up ~340 places, Nov 2026; replace with
-                          real coordinates in Step E). Newer places have no picture: their pins carry `ll`, a rough real latitude/longitude
-                          (pinPosition() reads either; mapDistance() keeps "Right nearby" the same scale). Add new place pages this way: an entry in
-                          sample.ts `places`, placeDetails.ts, and placeMaps.ts (pins with `ll` + a placeCentres entry). The owner's to-do list of places
-                          to add is the "Places to add" artifact (https://claude.ai/artifact/VLioSvYUbpoRAjHaoUPvw2)
+    placeMaps.ts          Each sample place's numbered spots (stay / eat / do / hidden gem) with `ll`, where it really is: looked up in
+                          OpenStreetMap (scripts/geocode-pins.mjs + scripts/pin-queries.json, run by the GitHub job "Look up map pins",
+                          results in scripts/out/; the cloud session can't reach OpenStreetMap) and checked by hand (1 Dec 2026; the prototype's
+                          drawn maps and the rough positions taken from them were retired). Spots with no single place (a tea ceremony, a ski
+                          day) or no reliable match have no `ll`: listed under the map as "Not on the map", no pin. placeCentres: each place's
+                          centre and rough size (the map's view when nothing has a position; the look-up's search area). Add new place pages
+                          this way: an entry in sample.ts `places`, placeDetails.ts, and placeMaps.ts (pins with `ll` + a placeCentres entry).
+                          The owner's to-do list of places to add is the "Places to add" artifact (https://claude.ai/artifact/VLioSvYUbpoRAjHaoUPvw2)
+    mapView.ts            A place map's maths (pure; tests/mapView.test.mjs): toScreen, fitRegion, clusterSpots, sameSpot, placeLabels,
+                          regionForSpot, movedFrom, kmBetween
     placeDetails.ts       Sample place details from the prototype (stays, food, things to do, best time, tips)
     hotels.ts             Hotel knowledge + hotel taste (pure; tests/hotels.test.mjs): BRANDS (Ikos, Four Seasons, Aman… with a class 1–5
                           and styles), KNOWN unbranded hotels' class/styles (never made-up review scores), hotelInfo(), buildHotelTaste()
@@ -560,7 +567,7 @@ Trips without photos use soft blush (`blushSoft`) with dark text (saved-trip til
 
 **Example content is labelled** (owner, Nov 2026): sample friends' feed posts and their hotel stays carry an EXAMPLE tag (`ExampleTag` in ui.tsx), sample profiles say "Example profile", place pages say "Example page: friends, scores and prices are made up while COVA is in testing". Home with no friends shows a "Your friends' trips show here" card (Find friends) above "Meanwhile, some example trips". Until we know your taste, place pages say "Traveller score · Popular with travellers" and Home says "Popular picks" instead of "Top picks for you".
 
-`accent` is too light for small text on `bg`. Use `accentText` for small text and `accentDeep` behind white text. The place maps in `assets/maps/` have their pins drawn in `olive`/`accent`/`ink`/`gold` (rendered from the prototype's SVGs with those colours swapped in); if those change, redraw the maps so the key still matches.
+`accent` is too light for small text on `bg`. Use `accentText` for small text and `accentDeep` behind white text.
 
 ### Type (`fonts.*`, via `<Text variant>`)
 

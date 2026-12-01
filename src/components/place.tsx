@@ -855,8 +855,8 @@ export function PlaceMapSection({ slug, name }: { slug: string; name: string }) 
       accessibilityLiveRegion="polite"
       style={{ position: 'absolute', left: 10, right: 10, bottom: 10, minHeight: MAP_CARD_H - 10, backgroundColor: colors.bg, borderRadius: radius.lg, padding: 10, flexDirection: 'row', gap: 12, alignItems: 'center', shadowColor: colors.ink, shadowOpacity: 0.18, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 5 }}
     >
-      <View style={{ width: 72, height: 72, borderRadius: radius.md, overflow: 'hidden', backgroundColor: tint(kindOf(chosen.kind).colour, 0.14), alignItems: 'center', justifyContent: 'center' }}>
-        {chosen.photo ? <PhotoFill photo={chosen.photo} label={chosen.name} /> : <KindBadge kind={chosen.kind} size={36} />}
+      <View style={{ width: width < 360 ? 52 : 72, height: width < 360 ? 52 : 72, borderRadius: radius.md, overflow: 'hidden', backgroundColor: tint(kindOf(chosen.kind).colour, 0.14), alignItems: 'center', justifyContent: 'center' }}>
+        {chosen.photo ? <PhotoFill photo={chosen.photo} label={chosen.name} /> : <KindBadge kind={chosen.kind} size={width < 360 ? 28 : 36} />}
       </View>
       <View style={{ flex: 1, gap: 3 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>

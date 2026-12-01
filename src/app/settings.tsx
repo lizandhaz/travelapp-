@@ -279,7 +279,7 @@ export default function Settings() {
           </View>
         </Section>
         <Text variant="tiny">Place names and map positions include data from GeoNames (geonames.org), CC BY 4.0.</Text>
-        <Text variant="tiny">Hotel names include data © OpenStreetMap contributors (openstreetmap.org/copyright), available under the Open Database Licence.</Text>
+        <Text variant="tiny">Hotel names and where places are on maps include data © OpenStreetMap contributors (openstreetmap.org/copyright), available under the Open Database Licence.</Text>
       </View>
     </Screen>
   );

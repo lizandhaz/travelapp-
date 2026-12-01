@@ -101,7 +101,7 @@ src/
                           hairline between posts, no card. **Owner, 1 Dec 2026: "everything about a friend's trip should fit on the postcard,
                           with the rest left to their profile"; nothing in a post opens the trip page.** Header: face + name in bold (one
                           button → their profile: /user/[ownerId] for real people, the sample profile otherwise) and a grey details line ("6
-                          nights · as a couple"), the score as our ScoreStamp on the right. A strip you swipe sideways: the flip postcard
+                          nights · as a couple · stayed at Casa Ammos", up to three lines; the stay is not on the feed postcard's back), the score as our ScoreStamp on the right. A strip you swipe sideways: the flip postcard
                           (FlipCard `stamp={false}`; tap = turn over, tapping the place's name = its place page), then their other photos (just
                           photos, they open nothing; real trips: photos after the cover; example posts with a photo of their own: the place's
                           other photos). "14 likes · 2 comments"; like, comment, share and save (TripActions FeedActions; no Want to go since
@@ -110,7 +110,7 @@ src/
                           the month at the top; the place's name big (lib/postcardPlace.ts `postcardPlace()`: the city or place as the title,
                           the country as the small spaced label, a country on its own = title with no label, never the same name twice; used
                           by every postcard: feed, profiles, trips grid) sized by `fitTitle()` to at most two lines. Back (`backOf()`: message,
-                          Stayed at, Ate at (two at most), Top tip (all of it: tips are at most 20 words, lib/tipLimit.ts, owner 1 Dec 2026); example posts take restaurants and tip from the sample trip):
+                          Stayed at (not in the feed: `stay={false}`, it's in the header), Ate at (two at most), Top tip (all of it: tips are at most 20 words, lib/tipLimit.ts, owner 1 Dec 2026); example posts take restaurants and tip from the sample trip):
                           message + details on a wide card (≥ 340) whose details fit down the side = two columns with a thin line; otherwise = message on top, a line,
                           then the details ("STAYED AT  Le Sirenuse", one line each, the tip in full); message only or details only = centred; the message ends in "…"
                           after as many lines as fit. Nothing on the back: the card doesn't turn over and has no "Tap to turn over" (the hint is

@@ -20,7 +20,7 @@ import { FeedActions } from './TripActions';
 /**
  * One post in "Your feed" (owner, Nov 2026, borrowing the structure of a feed like Beli's, in COVA's own style):
  * edge to edge with a hairline between posts, no card box. Top to bottom: their face, their name and our score stamp;
- * a grey details line ("6 nights · as a couple"); a strip you swipe sideways (the flip postcard, then their other
+ * a grey details line ("6 nights · as a couple · stayed at Casa Ammos"); a strip you swipe sideways (the flip postcard, then their other
  * photos); "14 likes · 2 comments"; like, comment, share and save; when they posted it.
  * Owner, 1 Dec 2026 ("everything about a friend's trip should fit on the postcard"): nothing in a post opens the trip
  * page. Their face and name open their profile, the place's name on the postcard opens the place, and tapping the
@@ -52,7 +52,9 @@ function extrasOf(item: FeedItem) {
 export function FeedPost({ item, hint = false }: { item: FeedItem; hint?: boolean }) {
   const { nights, companions, more } = extrasOf(item);
   const country = item.country ?? (item.slug ? sampleCountry(item.slug) : item.region.split(',').pop()?.trim() ?? '');
-  const details = [nights ? `${nights} ${nights === 1 ? 'night' : 'nights'}` : null, companions ? WITH[companions] : null].filter(Boolean).join(' · ');
+  // Where they stayed sits in the grey line too (owner, 1 Dec 2026), so the postcard's back doesn't repeat it.
+  const stay = item.stayName?.trim();
+  const details = [nights ? `${nights} ${nights === 1 ? 'night' : 'nights'}` : null, companions ? WITH[companions] : null, stay ? `stayed at ${stay}` : null].filter(Boolean).join(' · ');
   const profile = item.ownerId ? `/user/${item.ownerId}` : personHref(item.who);
   const openProfile = profile ? () => router.push(profile as never) : undefined;
   const openPlace = item.slug ? () => router.push(`/place/${item.slug}`) : undefined;
@@ -81,7 +83,7 @@ export function FeedPost({ item, hint = false }: { item: FeedItem; hint?: boolea
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={{ fontFamily: fonts.sansBold, fontSize: 17, lineHeight: 23, color: colors.ink }}>{item.who}</Text>
             {!!details && (
-              <Text variant="small" style={{ color: colors.muted }}>
+              <Text variant="small" numberOfLines={3} style={{ color: colors.muted }}>
                 {details}
               </Text>
             )}
@@ -93,7 +95,7 @@ export function FeedPost({ item, hint = false }: { item: FeedItem; hint?: boolea
       {/* The strip: the postcard first, then their other photos (just photos; they don't open anything). */}
       {more.length ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} decelerationRate="fast" contentContainerStyle={{ paddingHorizontal: GUTTER, gap: 10 }}>
-          <FlipCard item={item} width={cardW} height={cardH} hint={hint} stamp={false} onPlace={openPlace} />
+          <FlipCard item={item} width={cardW} height={cardH} hint={hint} stamp={false} onPlace={openPlace} stay={false} />
           {more.map((p, i) => (
             <View key={`${p.photo ?? p.uri}-${i}`} accessible accessibilityRole="image" accessibilityLabel={`${item.who}'s photo ${i + 2} from ${item.place}`} style={{ width: photoW, height: cardH, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.sand }}>
               <PhotoFill photo={p.photo ?? null} uri={p.uri ?? null} />
@@ -102,7 +104,7 @@ export function FeedPost({ item, hint = false }: { item: FeedItem; hint?: boolea
         </ScrollView>
       ) : (
         <View style={{ paddingHorizontal: GUTTER }}>
-          <FlipCard item={item} width={cardW} height={cardH} hint={hint} stamp={false} onPlace={openPlace} />
+          <FlipCard item={item} width={cardW} height={cardH} hint={hint} stamp={false} onPlace={openPlace} stay={false} />
         </View>
       )}
 

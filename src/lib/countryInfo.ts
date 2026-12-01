@@ -39,6 +39,12 @@ for (const row of TABLE.split(';')) {
   BY_NAME.set(plain(name), { name, flag: flagFor(code), continent: CONTINENTS[cont] });
 }
 
+/** True when a name is a country ("South Africa", "UK"), not a town or a place within one. */
+export function isCountryName(name: string): boolean {
+  const key = plain(name).replace(/^the /, '');
+  return BY_NAME.has(key) || BY_NAME.has(plain(ALIASES[key] ?? ''));
+}
+
 /** The country's flag, tidy name and continent; unknown names keep what was written, with a globe. */
 export function countryInfo(country: string): CountryInfo {
   const key = plain(country).replace(/^the /, '');

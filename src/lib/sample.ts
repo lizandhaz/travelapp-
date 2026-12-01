@@ -23,6 +23,11 @@ export type FeedItem = {
   nights?: number | null;
   companions?: Companions | null;
   morePhotos?: { photo?: PhotoName; uri?: string }[];
+  /** For the back of the postcard (real trips; example posts take them from the friend's sample trip). */
+  eats?: string[];
+  tip?: string | null;
+  /** A real person's id, so their name and face open their profile. */
+  ownerId?: string;
 };
 export type Board = { name: string; meta: string; photos: PhotoName[] };
 export type SamplePostcard = { who: string; text: string; when: string; photo: PhotoName | null; slug: string };
@@ -2048,8 +2053,8 @@ export const friendsFeed: FeedItem[] = [
   {
     "who": "Sophie",
     "face": null,
-    "place": "South Africa",
-    "region": "Cape Town & Kruger",
+    "place": "Cape Town",
+    "region": "South Africa",
     "month": "Mar 2026",
     "photo": "own-safari-drive",
     "quote": "“Table Mountain in the morning, a wine farm for lunch, penguins by teatime.”",

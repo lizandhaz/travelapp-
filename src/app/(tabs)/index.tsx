@@ -23,7 +23,6 @@ import { useTaste } from '@/lib/taste';
 import { feedItemFor, fetchFriendsTrips, type RealFriendTrip } from '@/lib/friendsFeed';
 import { fitLines, fitWordSize } from '@/lib/fit';
 import { getStartTaste } from '@/lib/startTaste';
-import { useWishBoard } from '@/lib/useWantToGo';
 import { fetchFollows } from '@/lib/friends';
 import { getFindFriendsVersion, onFindFriendsVersion, type FindFriendsVersion } from '@/lib/feedTrial';
 
@@ -190,13 +189,12 @@ export default function Home() {
  * drawn at first and more as you scroll, so a long feed stays smooth. One load of your Want to go board serves them all.
  */
 function Feed({ items, count }: { items: FeedItem[]; count: number }) {
-  const wish = useWishBoard();
   return (
     <View style={{ marginTop: 8 }}>
       {items.slice(0, count).map((f, i) => (
         <View key={f.id ?? `${f.who}-${f.place}`} style={i ? { borderTopWidth: 1, borderTopColor: colors.line } : undefined}>
           {/* "Tap to turn over" only on the first postcard: said once. */}
-          <FeedPost item={f} hint={i === 0} wish={wish} />
+          <FeedPost item={f} hint={i === 0} />
         </View>
       ))}
     </View>

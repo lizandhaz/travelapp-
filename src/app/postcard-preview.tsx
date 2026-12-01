@@ -24,12 +24,12 @@ const POSTS: { state: string; note: string; item: FeedItem }[] = [
   },
   {
     state: 'Hotel only',
-    note: 'Just where they stayed, centred.',
+    note: 'Just where they stayed: it’s in the grey line under the name, so the card doesn’t turn over.',
     item: { ...base, id: 'preview-3', who: 'Priya', place: 'Crete', country: 'Greece', month: 'JUN 2026', photo: null, quote: null, score: 9.1, stayName: 'Domes of Elounda', slug: 'crete', nights: 7, companions: 'family' },
   },
   {
     state: 'Medium',
-    note: 'A message and a hotel: two columns, like a postcard.',
+    note: 'A message and a hotel: the hotel in the grey line, the message on the back.',
     item: { ...base, id: 'preview-4', who: 'Maya', place: 'Hydra', country: 'Greece', month: 'SEP 2026', photo: 'own-hydra-harbour', quote: '“No cars, just donkeys and boats. Swam off the rocks every morning.”', score: 9.4, stayName: 'Hotel Leto', slug: 'hydra', nights: 5, companions: 'friends' },
   },
   {

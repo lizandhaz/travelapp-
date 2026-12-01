@@ -31,11 +31,12 @@ const quoteOf = (item: FeedItem) => (item.quote ? item.quote.trim().replace(/^[â
 
 /** What goes on the back. Example posts take their restaurants and tip from the friend's sample trip. */
 export type BackInfo = { message: string | null; stay: string | null; eats: string[]; tip: string | null };
-export function backOf(item: FeedItem): BackInfo {
+/** `stay: false` leaves the stay off the back (the feed shows it in the post's header). */
+export function backOf(item: FeedItem, { stay = true }: { stay?: boolean } = {}): BackInfo {
   const sample = item.eats === undefined || item.tip === undefined ? getTrip(item.who, item.slug) : null;
   return {
     message: quoteOf(item),
-    stay: item.stayName?.trim() || null,
+    stay: (stay && item.stayName?.trim()) || null,
     eats: (item.eats ?? sample?.eats.map((e) => e.name) ?? []).filter(Boolean).slice(0, 2),
     tip: (item.tip !== undefined ? item.tip : (sample?.tips[0]?.tip ?? null))?.trim() || null,
   };
@@ -195,10 +196,10 @@ export function FlipPostcard({ item, profile, hint = true }: { item: FeedItem; p
  * The postcard that turns over (owner, 1 Dec 2026: tapping it only flips it). Front and back share one fixed box, so it
  * never changes size. With nothing for the back it's just the front: no flip, no "Tap to turn over".
  */
-export function FlipCard({ item, width, height, hint = true, stamp = true, onPlace }: { item: FeedItem; width: number; height: number; hint?: boolean; stamp?: boolean; onPlace?: () => void }) {
+export function FlipCard({ item, width, height, hint = true, stamp = true, onPlace, stay = true }: { item: FeedItem; width: number; height: number; hint?: boolean; stamp?: boolean; onPlace?: () => void; /** False when the stay is shown elsewhere (the feed's header). */ stay?: boolean }) {
   const [turn] = useState(() => new Animated.Value(0));
   const [back, setBack] = useState(false);
-  const info = backOf(item);
+  const info = backOf(item, { stay });
   if (!hasBack(info)) {
     return (
       <View style={{ height, width }} accessible={!onPlace} accessibilityLabel={label(item)}>

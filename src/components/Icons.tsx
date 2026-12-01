@@ -104,3 +104,11 @@ export const BulbIcon = ({ color, size = 22, strokeWidth = 1.8 }: P) => (
 export const NoteIcon = ({ color, size = 22, strokeWidth = 1.8 }: P) => (
   <Svg {...base(size)}><Path d="M13 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" {...line(color, strokeWidth)} /><Path d="m18 3 3 3-8 8h-3v-3z" {...line(color, strokeWidth)} /></Svg>
 );
+/** A star: a thing to do (place maps). */
+export const StarIcon = ({ color, size = 22, strokeWidth = 1.8, filled = false }: P & { filled?: boolean }) => (
+  <Svg {...base(size)}><Path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.1 1 5.8L12 16.9l-5.25 2.7 1-5.8L3.5 9.7l5.9-.9z" {...line(color, strokeWidth)} fill={filled ? color : 'none'} /></Svg>
+);
+/** A sparkle: a hidden gem (place maps). */
+export const SparkleIcon = ({ color, size = 22, strokeWidth = 1.8, filled = false }: P & { filled?: boolean }) => (
+  <Svg {...base(size)}><Path d="M12 3c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7z" {...line(color, strokeWidth)} fill={filled ? color : 'none'} /></Svg>
+);

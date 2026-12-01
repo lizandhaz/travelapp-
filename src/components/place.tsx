@@ -1,25 +1,27 @@
 import { router } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Dimensions, Modal, Pressable, ScrollView, StyleSheet, View, type GestureResponderEvent } from 'react-native';
+import { Dimensions, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, View, type GestureResponderEvent } from 'react-native';
 
 import { colors, fonts, GUTTER, radius, MAX_WIDTH } from '@/constants/theme';
 import type { PlaceResult } from '@/lib/match';
 import { placeDetails, type PlaceDetail } from '@/lib/placeDetails';
-import { placeCentres, placeMaps, pinPosition, mapDistance } from '@/lib/placeMaps';
+import { placeMaps, pinPosition } from '@/lib/placeMaps';
+import { kmBetween } from '@/lib/mapView';
 import { useTaste } from '@/lib/taste';
 import { formatScore } from '@/lib/score';
 import { getTrip, tripId } from '@/lib/friendTrips';
 import { personHref } from '@/lib/samplePeople';
 import { photoForActivity } from '@/lib/sample';
 import { parseStaySub } from '@/lib/placeFeatures';
-import { PhotoTile } from './Photo';
+import { PhotoFill, PhotoTile } from './Photo';
 import { Avatar } from './Avatar';
 import { Row } from './cards';
 import { ScoreStamp } from './ScoreStamp';
 import { Text } from './Text';
 import { Card, Input, SectionHeader, useScrollLock } from './ui';
 import { AreaMap } from './AreaMap';
-import { BedIcon, BookmarkIcon, ForkIcon } from './Icons';
+import { KindBadge, kindOf, type MapSpot } from './MapPins';
+import { BedIcon, BookmarkIcon, CloseIcon, ForkIcon } from './Icons';
 
 
 /** Soft tint of a theme colour (e.g. sage at 35%). */
@@ -722,62 +724,61 @@ export function YourScore({ result, note, known = true, friends }: { result: Pla
   );
 }
 
-const PIN_COLOURS: Record<string, string> = { Stay: colors.olive, Eat: colors.accent, Do: colors.ink, 'Hidden gem': colors.gold };
-
-/** A section heading in the map's key: the pins' colour and the label ("● WHERE TO EAT"). */
-function KeyDot({ colour, label }: { colour: string; label: string }) {
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-      <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: colour }} />
-      <Text variant="label" style={{ color: colors.ink }}>
-        {label}
-      </Text>
-    </View>
-  );
-}
 /** The map key's sections, in order (hidden gems sit with things to do). */
 const MAP_SECTIONS = [
-  { kind: 'Stay', label: 'Where to stay' },
-  { kind: 'Eat', label: 'Where to eat' },
-  { kind: 'Do', label: 'Things to do' },
+  { kind: 'Stay', label: 'Where to stay', chip: 'Stay' },
+  { kind: 'Eat', label: 'Where to eat', chip: 'Eat' },
+  { kind: 'Do', label: 'Things to do', chip: 'Do' },
 ] as const;
+type MapFilter = 'All' | (typeof MAP_SECTIONS)[number]['kind'];
+
+/** How tall the card over the map is, so a picked spot glides into the part of the map you can still see. */
+const MAP_CARD_H = 112;
+
+/** Opens a spot in the phone's own maps app (Apple Maps on iPhone), where it really is. */
+function openInMaps(name: string, pos: [number, number]) {
+  const q = encodeURIComponent(name);
+  const url = Platform.OS === 'ios' ? `https://maps.apple.com/?q=${q}&ll=${pos[0]},${pos[1]}` : `https://www.google.com/maps/search/?api=1&query=${q}&center=${pos[0]},${pos[1]}`;
+  Linking.openURL(url).catch(() => {});
+}
 
 /**
- * "On the map": a still preview of the real (Apple) map with numbered pins (stay, eat, do, hidden gem)
- * and a key underneath with your score for each spot (from friends and your taste). Tap the map for
- * the big one: zoom from the street to the world, "Where are you staying?", and what's nearby.
+ * "On the map" (owner, 1 Dec 2026: "I can't easily see where the recommended places are"): chips to show everything or
+ * just stays, places to eat or things to do; the real map (Apple Maps on iPhone, light) framed on every spot, with pins
+ * that show what each spot is (bed, fork, star) and its number from the list underneath, clusters that split as you
+ * zoom, and a small card when you tap one (name, kind, your score, photo, a way to open it). Tapping a spot in the list
+ * picks it on the map, and the other way round. "Full screen" opens the same map big, with "Where are you staying?".
+ * Spots without a known position stay in the list, marked "Not on the map".
  */
 export function PlaceMapSection({ slug, name }: { slug: string; name: string }) {
   const taste = useTaste();
   const screen = Dimensions.get('window');
   const width = Math.min(screen.width, MAX_WIDTH);
-  // The big map: as wide as the screen and a bit over half its height; it starts filling that window,
-  // and zooms out until the whole map shows (and in, a long way).
-  const bigHeight = Math.round(Math.max(width * 0.75, screen.height * 0.55));
-  const fill = bigHeight / ((width * 250) / 400);
+  const bigHeight = Math.round(Math.max(width * 0.8, screen.height * 0.5));
   const [open, setOpen] = useState(false);
   const [picked, setPicked] = useState<number | null>(null);
-  // Tapped on the map (details open under the map) or in the list (details open in the list).
-  const [fromMap, setFromMap] = useState(false);
+  const [filter, setFilter] = useState<MapFilter>('All');
   const [shownAll, setShownAll] = useState<Set<string>>(() => new Set());
   const [typed, setTyped] = useState('');
-  const [focus, setFocus] = useState<{ n: number | null; zoom: number; key: number }>({ n: null, zoom: fill, key: 0 });
+  const [focus, setFocus] = useState<{ n: number | null; key: number }>({ n: null, key: 0 });
   const [lastStay, setLastStay] = useState<number | null>(null);
   const map = placeMaps[slug];
-  const centre = placeCentres[slug];
   const d = placeDetails[slug];
 
   // Ranked (owner, Nov 2026): the key is in sections (stay, eat, do), each best for you first, and the pins are numbered
   // in that order, so 1 is your best stay and the numbers read top to bottom.
   const scored = (map?.pins ?? []).map((p) => {
-    const kind = p.kind === 'Stay' ? 'Stay' : p.kind === 'Eat' ? 'Eat' : 'Do';
-    const { score, note } = taste.forItem({ slug, kind, name: p.name, friends: '' });
-    const what =
-      d?.stays.find((x) => x.name === p.name)?.sub ?? d?.eats.find((x) => x.name === p.name)?.what ?? d?.dos.find((x) => x.name === p.name)?.what ?? null;
-    return { ...p, section: kind, score, note, what };
+    const section = p.kind === 'Stay' ? 'Stay' : p.kind === 'Eat' ? 'Eat' : 'Do';
+    const { score } = taste.forItem({ slug, kind: section, name: p.name, friends: '' });
+    const stayRow = d?.stays.find((x) => x.name === p.name);
+    const eatRow = d?.eats.find((x) => x.name === p.name);
+    const doRow = d?.dos.find((x) => x.name === p.name);
+    const photo = stayRow?.photo ?? eatRow?.photo ?? (doRow ? photoForActivity(doRow) : null) ?? null;
+    return { ...p, section, score, photo, pos: pinPosition(slug, p), hasPage: !!stayRow };
   });
   const spots = MAP_SECTIONS.flatMap((sec) => scored.filter((s) => s.section === sec.kind).sort((a, b) => b.score - a.score)).map((s, i) => ({ ...s, n: i + 1 }));
-  const pins = spots.map(({ n, name, kind, at, ll }) => ({ n, name, kind, at, ll }));
+  const inFilter = (s: (typeof spots)[number]) => filter === 'All' || s.section === filter;
+  const onMap: MapSpot[] = spots.filter((s) => s.pos && inFilter(s)).map((s) => ({ n: s.n, name: s.name, kind: s.kind, pos: s.pos! }));
 
   // "Where are you staying?": typing picks the stay on the map once only one matches.
   const stays = spots.filter((p) => p.kind === 'Stay');
@@ -787,153 +788,186 @@ export function PlaceMapSection({ slug, name }: { slug: string; name: string }) 
   const stay = stayPin?.n ?? null;
   if (stay !== lastStay) {
     setLastStay(stay);
-    setPicked(null);
-    setFocus((f) => ({ n: stay, zoom: stay == null ? fill : Math.max(2.5, fill), key: f.key + 1 }));
+    setPicked(stay);
+    if (stay != null && filter !== 'All' && filter !== 'Stay') setFilter('All');
+    setFocus((f) => ({ n: stay, key: f.key + 1 }));
   }
   if (!map) return null;
 
   const top = [...spots].sort((a, b) => b.score - a.score)[0]?.n;
 
   // Everything else on the map, nearest your stay first.
-  const stayPos = stayPin ? pinPosition(slug, stayPin) : null;
-  const nearby = stayPos
+  const nearby = stayPin?.pos
     ? spots
-        .map((s) => ({ ...s, pos: pinPosition(slug, s) }))
         .filter((s) => s.kind !== 'Stay' && s.pos)
-        .map((s) => ({ ...s, dist: mapDistance(slug, s.pos!, stayPos) }))
+        .map((s) => ({ ...s, dist: kmBetween(s.pos!, stayPin.pos!) }))
         .sort((a, b) => a.dist - b.dist)
     : [];
-  const howFar = (dist: number) => (dist < 50 ? 'Right nearby' : dist < 110 ? 'A short way' : 'Further out');
+  // Straight-line distance in words (owner, Nov 2026), now from real positions: about 15 minutes' walk is "Right nearby".
+  const howFar = (km: number) => `${km < 1.2 ? 'Right nearby' : km < 6 ? 'A short way' : 'Further out'} · ${km < 1 ? `${Math.max(100, Math.round(km * 10) * 100)} m` : `${km < 10 ? km.toFixed(1) : Math.round(km)} km`}`;
 
-  const choosePin = (n: number, onMap = false) => {
-    setFromMap(onMap);
-    // From the map a tap always picks (iPhone can report one tap more than once); in the list a second tap closes it.
-    const next = onMap ? n : picked === n && !fromMap ? null : n;
+  /** Pick a spot (from the map or the list): it's highlighted in both and the map glides to it. Again to let go. */
+  const choose = (n: number, fromList = false) => {
+    const next = fromList && picked === n ? null : n;
     setPicked(next);
-    if (next != null) setFocus((f) => ({ n: next, zoom: Math.max(2.5, fill), key: f.key + 1 }));
+    const s = spots.find((x) => x.n === n);
+    if (next != null && s && !inFilter(s)) setFilter('All');
+    if (next != null && s?.pos) setFocus((f) => ({ n: next, key: f.key + 1 }));
+  };
+  const chooseFilter = (f: MapFilter) => {
+    setFilter(f);
+    const s = spots.find((x) => x.n === picked);
+    if (s && f !== 'All' && s.section !== f) setPicked(null);
   };
 
-  const row = (s: (typeof spots)[number], extra?: string) => {
-    const on = picked === s.n;
-    return (
-      <Pressable
-        key={s.n}
-        onPress={() => choosePin(s.n)}
-        accessibilityRole="button"
-        accessibilityState={{ expanded: on }}
-        accessibilityLabel={`${s.n}. ${s.name}, ${s.kind}${extra ? `, ${extra}` : ''}, ${formatScore(s.score)} out of 10${s.n === top ? ', top pick for you' : ''}`}
-        style={{ paddingVertical: 10, gap: 6 }}
-      >
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: PIN_COLOURS[s.kind] ?? colors.ink, alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ fontFamily: fonts.sansBold, fontSize: 11, lineHeight: 13, color: colors.onDark }}>{s.n}</Text>
-          </View>
-          {/* The name leads; a small line only when it adds something (owner, Nov 2026: "Eat" under every restaurant
-              in "Where to eat" said nothing new); the score sits quietly on the right. */}
-          <View style={{ flex: 1, gap: 1 }}>
-            <Text variant="strong" numberOfLines={2} style={{ fontSize: 15 }}>
-              {s.name}
-            </Text>
-            {(() => {
-              const sub = [extra, s.kind === 'Hidden gem' ? 'Hidden gem' : null, s.n === top ? '✦ Top pick for you' : null].filter(Boolean).join(' · ');
-              return sub ? <Text style={{ fontFamily: fonts.sans, fontSize: 13, lineHeight: 17, color: colors.muted }}>{sub}</Text> : null;
-            })()}
-          </View>
-          <Text style={{ fontFamily: fonts.sansMedium, fontSize: 14, color: colors.muted, fontVariant: ['tabular-nums'] }}>{formatScore(s.score)}</Text>
-        </View>
-        {on && !fromMap && (
-          <View style={{ marginLeft: 32, gap: 2 }}>
-            {!!s.what && <Text variant="small">{s.what}</Text>}
-            {!!s.note && (
-              <Text variant="small" style={{ color: colors.ink }}>
-                ✦ {s.note}
-              </Text>
-            )}
-            {s.kind === 'Stay' && !!d?.stays.some((x) => x.name === s.name) && (
-              <Pressable
-                onPress={() => {
-                  setOpen(false);
-                  router.push({ pathname: '/stay/[slug]', params: { slug, name: s.name } });
-                }}
-                accessibilityRole="link"
-                accessibilityLabel={`See ${s.name}: prices and details`}
-                hitSlop={8}
-                style={{ marginTop: 2 }}
-              >
-                <Text variant="link">See the stay →</Text>
-              </Pressable>
-            )}
-          </View>
-        )}
-      </Pressable>
-    );
-  };
-  // Tap a number (on the map or in the list) and its details open right under the map (owner, Nov 2026): what it is,
-  // why it suits you and its score, with a way into a stay's own page.
-  const chosenSpot = spots.find((s) => s.n === picked) ?? null;
-  const hasPage = !!chosenSpot && chosenSpot.kind === 'Stay' && !!d?.stays.some((x) => x.name === chosenSpot.name);
-  const panel = chosenSpot && fromMap && (
-    <View style={{ backgroundColor: colors.sageSoft, paddingHorizontal: 14, paddingVertical: 12, gap: 8 }} accessibilityLiveRegion="polite">
-      <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
-        <View style={{ width: 26, height: 26, borderRadius: 13, marginTop: 2, backgroundColor: PIN_COLOURS[chosenSpot.kind] ?? colors.ink, alignItems: 'center', justifyContent: 'center' }}>
-          <Text style={{ fontFamily: fonts.sansBold, fontSize: 12, lineHeight: 14, color: colors.onDark }}>{chosenSpot.n}</Text>
-        </View>
-        <View style={{ flex: 1, gap: 2 }}>
-          <Text variant="label" style={{ fontSize: 10 }}>
-            {chosenSpot.kind}
-            {chosenSpot.n === top ? ' · ✦ Top pick for you' : ''}
-          </Text>
-          <Text variant="subheading">{chosenSpot.name}</Text>
-          {!!chosenSpot.what && <Text variant="small">{chosenSpot.what}</Text>}
-          {!!chosenSpot.note && (
-            <Text variant="small" style={{ color: colors.ink }}>
-              ✦ {chosenSpot.note}
-            </Text>
-          )}
-        </View>
-        <ScoreStamp score={chosenSpot.score} size="sm" label={`Your score for ${chosenSpot.name}`} />
+  const chosen = spots.find((s) => s.n === picked) ?? null;
+  // Others on the very same spot (two restaurants in one building): listed on the card.
+  const alsoHere = chosen?.pos ? spots.filter((s) => s.n !== chosen.n && s.pos && kmBetween(s.pos, chosen.pos!) < 0.04) : [];
+
+  const chips = (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: GUTTER }} accessibilityRole="tablist">
+      {(['All', ...MAP_SECTIONS.map((s) => s.kind)] as MapFilter[]).map((f) => {
+        const count = f === 'All' ? spots.length : spots.filter((s) => s.section === f).length;
+        if (!count) return null;
+        const on = filter === f;
+        const sec = MAP_SECTIONS.find((s) => s.kind === f);
+        return (
+          <Pressable
+            key={f}
+            onPress={() => chooseFilter(f)}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: on }}
+            accessibilityLabel={`${f === 'All' ? 'Everything' : sec?.label}, ${count}`}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 36, paddingLeft: f === 'All' ? 14 : 6, paddingRight: 14, borderRadius: radius.pill, borderWidth: 1, borderColor: on ? colors.action : colors.line, backgroundColor: on ? colors.action : colors.card }}
+          >
+            {f !== 'All' && <KindBadge kind={f} size={24} />}
+            <Text style={{ fontFamily: fonts.sansMedium, fontSize: 14, lineHeight: 18, color: on ? colors.onDark : colors.ink }}>{f === 'All' ? 'All' : sec?.chip}</Text>
+            <Text style={{ fontFamily: fonts.sans, fontSize: 13, lineHeight: 18, color: on ? colors.onDark : colors.muted }}>{count}</Text>
+          </Pressable>
+        );
+      })}
+    </ScrollView>
+  );
+
+  // The small card over the bottom of the map: photo (or the kind's icon), kind, name, your score and a way in.
+  const card = chosen && (
+    <View
+      accessibilityLiveRegion="polite"
+      style={{ position: 'absolute', left: 10, right: 10, bottom: 10, minHeight: MAP_CARD_H - 10, backgroundColor: colors.bg, borderRadius: radius.lg, padding: 10, flexDirection: 'row', gap: 12, alignItems: 'center', shadowColor: colors.ink, shadowOpacity: 0.18, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 5 }}
+    >
+      <View style={{ width: width < 360 ? 52 : 72, height: width < 360 ? 52 : 72, borderRadius: radius.md, overflow: 'hidden', backgroundColor: tint(kindOf(chosen.kind).colour, 0.14), alignItems: 'center', justifyContent: 'center' }}>
+        {chosen.photo ? <PhotoFill photo={chosen.photo} label={chosen.name} /> : <KindBadge kind={chosen.kind} size={width < 360 ? 28 : 36} />}
       </View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginLeft: 36 }}>
-        {hasPage ? (
+      <View style={{ flex: 1, gap: 3 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <KindBadge kind={chosen.kind} n={chosen.n} size={18} />
+          <Text variant="label" numberOfLines={1} style={{ fontSize: 10, flexShrink: 1 }}>
+            {chosen.kind === 'Stay' ? 'Where to stay' : chosen.kind === 'Eat' ? 'Where to eat' : chosen.kind === 'Hidden gem' ? 'Hidden gem' : 'Thing to do'}
+            {chosen.n === top ? ' · ✦ Top pick' : ''}
+          </Text>
+        </View>
+        <Text numberOfLines={2} style={{ fontFamily: fonts.display, fontSize: 16, lineHeight: 20, color: colors.ink }}>
+          {chosen.name}
+        </Text>
+        {chosen.hasPage ? (
           <Pressable
             onPress={() => {
               setOpen(false);
-              router.push({ pathname: '/stay/[slug]', params: { slug, name: chosenSpot.name } });
+              router.push({ pathname: '/stay/[slug]', params: { slug, name: chosen.name } });
             }}
             accessibilityRole="link"
-            accessibilityLabel={`See ${chosenSpot.name}: prices and details`}
+            accessibilityLabel={`See ${chosen.name}: prices and details`}
             hitSlop={8}
           >
             <Text variant="link">See the stay →</Text>
           </Pressable>
-        ) : (
-          <View />
-        )}
-        <Pressable onPress={() => setPicked(null)} accessibilityRole="button" accessibilityLabel="Close" hitSlop={10}>
-          <Text variant="small" style={{ color: colors.muted }}>
-            Close
+        ) : chosen.pos ? (
+          <Pressable onPress={() => openInMaps(chosen.name, chosen.pos!)} accessibilityRole="link" accessibilityLabel={`Open ${chosen.name} in Maps`} hitSlop={8}>
+            <Text variant="link">Open in Maps →</Text>
+          </Pressable>
+        ) : null}
+        {alsoHere.length > 0 && (
+          <Text variant="tiny" numberOfLines={1} style={{ color: colors.muted }}>
+            Same spot:{' '}
+            {alsoHere.map((s, i) => (
+              <Text key={s.n} variant="tiny" onPress={() => choose(s.n)} style={{ color: colors.accentText }}>
+                {i ? ', ' : ''}
+                {s.n}. {s.name}
+              </Text>
+            ))}
           </Text>
+        )}
+      </View>
+      <View style={{ alignSelf: 'stretch', alignItems: 'flex-end', justifyContent: 'space-between' }}>
+        <Pressable onPress={() => setPicked(null)} accessibilityRole="button" accessibilityLabel="Close" hitSlop={10}>
+          <CloseIcon color={colors.muted} size={16} />
         </Pressable>
+        <ScoreStamp score={chosen.score} size="sm" label={`Your score for ${chosen.name}: ${formatScore(chosen.score)}`} />
       </View>
     </View>
   );
 
+  const mapBox = (w: number, h: number) => (
+    <View style={{ width: w, height: h }}>
+      <AreaMap
+        slug={slug}
+        name={name}
+        width={w}
+        height={h}
+        spots={onMap}
+        selected={picked}
+        stay={open ? stay : null}
+        focus={focus}
+        onPin={(n) => choose(n)}
+        onMapPress={() => setPicked(null)}
+        bottomInset={chosen ? MAP_CARD_H : 0}
+      />
+      {card}
+    </View>
+  );
+
+  const row = (s: (typeof spots)[number], extra?: string) => {
+    const on = picked === s.n;
+    const k = kindOf(s.kind);
+    const sub = [extra, s.kind === 'Hidden gem' ? 'Hidden gem' : null, s.n === top ? '✦ Top pick for you' : null, s.pos ? null : 'Not on the map'].filter(Boolean).join(' · ');
+    return (
+      <Pressable
+        key={s.n}
+        onPress={() => choose(s.n, true)}
+        accessibilityRole="button"
+        accessibilityState={{ selected: on }}
+        accessibilityLabel={`${s.n}. ${s.name}, ${s.kind}${sub ? `, ${sub}` : ''}, ${formatScore(s.score)} out of 10.${s.pos ? ' Show it on the map' : ''}`}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 9, paddingHorizontal: 8, marginHorizontal: -8, borderRadius: radius.md, backgroundColor: on ? tint(k.colour, 0.14) : 'transparent' }}
+      >
+        <View style={{ width: 46, alignItems: 'flex-start' }}>
+          <KindBadge kind={s.kind} n={s.n} size={24} />
+        </View>
+        {/* The name leads; a small line only when it adds something; the score sits quietly on the right. */}
+        <View style={{ flex: 1, gap: 1 }}>
+          <Text variant="strong" numberOfLines={2} style={{ fontSize: 15 }}>
+            {s.name}
+          </Text>
+          {!!sub && <Text style={{ fontFamily: fonts.sans, fontSize: 13, lineHeight: 17, color: colors.muted }}>{sub}</Text>}
+        </View>
+        <Text style={{ fontFamily: on ? fonts.sansBold : fonts.sansMedium, fontSize: 14, color: on ? colors.ink : colors.muted, fontVariant: ['tabular-nums'] }}>{formatScore(s.score)}</Text>
+      </Pressable>
+    );
+  };
+
   // Each section starts with its best three and "See all" (owner, Nov 2026: long cards were hard to read). A spot you
-  // picked on the map always shows. Each heading has the colour of its pins, so the numbers' colours explain themselves.
+  // picked always shows. The chips choose which sections show.
   const key = (
     <View style={{ gap: 4 }}>
-      {MAP_SECTIONS.map((sec, si) => {
+      {MAP_SECTIONS.filter((sec) => filter === 'All' || filter === sec.kind).map((sec, si) => {
         const inSection = spots.filter((s) => s.section === sec.kind);
         if (!inSection.length) return null;
         const all = shownAll.has(sec.kind);
         const visible = inSection.filter((s, i) => all || i < 3 || s.n === picked);
-        const gems = sec.kind === 'Do' && inSection.some((s) => s.kind === 'Hidden gem');
         return (
-          <View key={sec.kind} style={{ paddingTop: si ? 16 : 4, borderTopWidth: si ? StyleSheet.hairlineWidth : 0, borderTopColor: colors.line, marginTop: si ? 6 : 0 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 2 }}>
-              <KeyDot colour={PIN_COLOURS[sec.kind]} label={sec.label} />
-              {gems && <KeyDot colour={PIN_COLOURS['Hidden gem']} label="Hidden gem" />}
-            </View>
+          <View key={sec.kind} style={{ paddingTop: si ? 14 : 2, borderTopWidth: si ? StyleSheet.hairlineWidth : 0, borderTopColor: colors.line, marginTop: si ? 6 : 0 }}>
+            <Text variant="label" style={{ color: colors.ink, marginBottom: 2 }}>
+              {sec.label}
+            </Text>
             {visible.map((s) => row(s))}
             {inSection.length > 3 && (
               <Pressable
@@ -952,42 +986,31 @@ export function PlaceMapSection({ slug, name }: { slug: string; name: string }) 
     </View>
   );
 
+  const pageW = width - GUTTER * 2 - 2;
   return (
     <View style={{ marginTop: 40 }}>
       <SectionHeader action="Full screen" onAction={() => setOpen(true)}>
         On the map
       </SectionHeader>
+      <View style={{ marginBottom: 12 }}>{chips}</View>
       <Card style={{ marginHorizontal: GUTTER, overflow: 'hidden' }}>
-        {/* The real map, right here: pinch to zoom, drag to look around, tap a pin to see it in the list. */}
-        {!open && (
-          <AreaMap
-            slug={slug}
-            name={name}
-            width={width - GUTTER * 2 - 2}
-            height={Math.round(((width - GUTTER * 2) * 300) / 400)}
-            pins={pins}
-            picked={picked}
-            stay={null}
-            focus={focus}
-            onPin={(n) => choosePin(n, true)}
-          />
-        )}
-        {!open && panel}
+        {/* The real map, right here: pinch to zoom, drag to look around, tap a pin for its card. */}
+        {!open && mapBox(pageW, Math.round(pageW * 0.95))}
         <View style={{ paddingHorizontal: 18, paddingVertical: 14 }}>{key}</View>
       </Card>
 
       <Modal visible={open} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setOpen(false)}>
         <View style={{ flex: 1, backgroundColor: colors.bg }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: GUTTER, paddingTop: 18, paddingBottom: 10 }}>
-            <Text variant="heading">{name}</Text>
+            <Text variant="heading" numberOfLines={1} style={{ flexShrink: 1 }}>
+              {name}
+            </Text>
             <Pressable onPress={() => setOpen(false)} accessibilityRole="button" accessibilityLabel="Close the map" hitSlop={10}>
               <Text variant="link">Done</Text>
             </Pressable>
           </View>
-          {open && !!centre && (
-            <AreaMap slug={slug} name={name} width={width} height={bigHeight} pins={pins} picked={picked} stay={stay} focus={focus} onPin={(n) => choosePin(n, true)} />
-          )}
-          {open && panel}
+          <View style={{ paddingBottom: 10 }}>{chips}</View>
+          {open && mapBox(width, bigHeight)}
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: 14, paddingBottom: 40, gap: 12 }}>
             {stays.length > 0 && (
               <View style={{ gap: 8 }}>

@@ -79,7 +79,6 @@ function Navigator() {
             <Stack.Screen name="postcards" />
             <Stack.Screen name="settings" />
             <Stack.Screen name="postcard-preview" />
-            <Stack.Screen name="taste-preview" />
             <Stack.Screen name="edit-profile" />
             <Stack.Screen name="departure-city" />
             <Stack.Screen name="hotels" />

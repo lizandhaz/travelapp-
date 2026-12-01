@@ -293,9 +293,10 @@ src/
                           ("Priya shares their travel map with followers") and
                           TravelMapFull (map screen: names placed so they don't overlap, filters, pinch zoom, place chips)
     place.tsx             Place page pieces (stay/eat/do cards have a bookmark to save that spot to a board under its place): YourScore ("Your score" with no word after it, owner Nov 2026), PlaceFacts (Best time / Stays as plain text, no boxes), PlaceMapSection
-                          ("On the map", rebuilt 1 Dec 2026: "I can't easily see where the recommended places are"): All / Stay / Eat / Do chips
-                          (each with its kind's icon and a count, so they double as the key) filter the map and the list and
-                          re-frame the map; the real map (AreaMap, light, ~square on the page) with MapPins; tapping a pin, or a row in the
+                          ("On the map", rebuilt 1 Dec 2026: "I can't easily see where the recommended places are"): Stay / Eat / Do as one
+                          segmented control (owner, 1 Dec 2026: no "All"; one kind at a time, starting on Stay; a kind with nothing in it isn't
+                          offered; the chosen one olive with its icon and count) filters the map and the list and glides the map to fit that
+                          kind (same size, no jump); a kind whose places aren't on the map shows "These things to do aren't on the map yet"; the real map (AreaMap, light, ~square on the page) with MapPins; tapping a pin, or a row in the
                           list, picks it in both: the row gets a soft tint of its colour, the map glides to the pin and a small white card sits
                           over the bottom of the map (photo or the kind's icon, kind · Top pick, name, your score stamp, "See the stay →" for
                           stays or "Open in Maps →" (Apple Maps / Google Maps link at its position) for the rest, "Same spot:" others within

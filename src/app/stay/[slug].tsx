@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Linking, Pressable, View } from 'react-native';
 
 import { BedIcon, ChevronIcon } from '@/components/Icons';
@@ -9,6 +9,7 @@ import { BackButton, Button, Card, ExampleTag, Screen, SectionHeader } from '@/c
 import { colors, fonts, GUTTER, radius } from '@/constants/theme';
 import { sampleWouldReturn } from '@/lib/friendTrips';
 import { isLoved, loveHotel, unloveHotel } from '@/lib/lovedHotels';
+import { getNotForMe, toggleNotForMe } from '@/lib/notForMe';
 import { canScoreStay, findPlaceStay } from '@/lib/placeStays';
 import { parseStaySub, sampleCountry } from '@/lib/placeFeatures';
 import { getPlace } from '@/lib/sample';
@@ -28,6 +29,16 @@ export default function StayPage() {
   // Any stay we know here: the page's own, the catalogue or the stay guide (lib/placeStays.ts).
   const stay = name ? findPlaceStay(slug, name) : null;
   const [busy, setBusy] = useState(false);
+  const [howOpen, setHowOpen] = useState(false);
+  // "Not for me" (owner, 1 Dec 2026): it sinks to the bottom, and hotels very like it drop a little.
+  const [notForMe, setNotForMe] = useState(false);
+  useEffect(() => {
+    let live = true;
+    getNotForMe().then((list) => live && setNotForMe(list.some((h) => h.name.trim().toLowerCase() === (name ?? '').trim().toLowerCase() && (h.slug ?? '') === (slug ?? ''))));
+    return () => {
+      live = false;
+    };
+  }, [name, slug]);
   if (!place || !stay) return <NotFound />;
 
   const country = sampleCountry(slug);
@@ -54,7 +65,8 @@ export default function StayPage() {
   // Why, from your hotel taste ("Ikos, a brand you love", "Over your usual budget").
   // An OpenStreetMap hotel that isn't a brand we know has nothing to score it on (lib/placeStays canScoreStay).
   const scored = canScoreStay(stay);
-  const why = scored && (taste.knowsHotels || taste.profile.evidence > 0) ? taste.stayWhy(stay, slug) : null;
+  const verdict = scored ? taste.stayVerdict(stay, slug) : null;
+  const why = verdict && (taste.knowsHotels || taste.profile.evidence > 0 || verdict.parts.length) ? { reason: verdict.reason, against: verdict.against } : null;
   const friendScore = friend ? stay.score : null;
   const wouldReturn = friendScore != null ? sampleWouldReturn(friendScore) : null;
 
@@ -102,6 +114,32 @@ export default function StayPage() {
             )}
           </View>
         </View>
+        {/* How we worked this out: each thing that moved the score, with its points (lib/recommend.ts). */}
+        {!!verdict?.parts.length && (
+          <View style={{ gap: 6 }}>
+            <Pressable onPress={() => setHowOpen((o) => !o)} accessibilityRole="button" accessibilityState={{ expanded: howOpen }} hitSlop={6}>
+              <Text variant="link">{howOpen ? 'Hide how we worked it out' : 'How we worked this out'}</Text>
+            </Pressable>
+            {howOpen && (
+              <View style={{ gap: 4 }}>
+                {verdict.parts.map((p) => (
+                  <View key={p.label} style={{ flexDirection: 'row', gap: 10 }}>
+                    <Text variant="small" style={{ width: 40, textAlign: 'right', fontFamily: fonts.sansSemiBold, color: p.value >= 0 ? colors.olive : colors.accentText, fontVariant: ['tabular-nums'] }}>
+                      {p.value >= 0 ? '+' : '−'}
+                      {Math.abs(p.value).toFixed(1)}
+                    </Text>
+                    <Text variant="small" style={{ flex: 1, color: colors.ink }}>
+                      {p.label}
+                    </Text>
+                  </View>
+                ))}
+                <Text variant="tiny" style={{ marginTop: 2 }}>
+                  Every stay starts at about 7.3, a little more for a higher class of hotel, and these move it. Scores level off above 9.
+                </Text>
+              </View>
+            )}
+          </View>
+        )}
       </Card>
 
       {/* The facts: price, who stayed, what it's like. */}
@@ -159,7 +197,7 @@ export default function StayPage() {
       </View>
 
       {/* Love it and save it side by side (they stack on a small phone), not two more full-width buttons. */}
-      <View style={{ paddingHorizontal: GUTTER, marginTop: 30, marginBottom: 20, flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+      <View style={{ paddingHorizontal: GUTTER, marginTop: 30, marginBottom: 12, flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
         <Button
           title={loved ? '♥ Loved' : '♡ Love it'}
           kind={loved ? 'dark' : 'outline'}
@@ -177,6 +215,18 @@ export default function StayPage() {
           onPress={() => router.push({ pathname: '/save', params: { place: stay.name, country, slug, kind: 'stay', parent: place.name, parentSlug: slug } })}
         />
       </View>
+      <Pressable
+        onPress={() => toggleNotForMe({ name: stay.name, slug }).then(setNotForMe)}
+        accessibilityRole="button"
+        accessibilityState={{ selected: notForMe }}
+        accessibilityHint={notForMe ? 'Tap to undo' : 'It moves to the bottom of the stays here, and hotels like it drop a little'}
+        hitSlop={8}
+        style={({ pressed }) => ({ alignSelf: 'center', paddingVertical: 6, marginBottom: 30, opacity: pressed ? 0.6 : 1 })}
+      >
+        <Text variant="small" style={{ color: colors.muted }}>
+          {notForMe ? 'You said it’s not for you · Undo' : 'Not for me'}
+        </Text>
+      </Pressable>
     </Screen>
   );
 }

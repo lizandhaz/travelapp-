@@ -3,7 +3,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { buildProfile, stayVerdict } from '../src/lib/match.ts';
+import { buildProfile } from '../src/lib/match.ts';
+import { recContext, scoreStay } from '../src/lib/recommend.ts';
 import { searchHotels, slugForPlaceName, staysFor } from '../src/lib/placeStays.ts';
 import { STAY_CATALOG } from '../src/lib/stayCatalog.ts';
 import { stayMatchRank } from '../src/lib/stayQuery.ts';
@@ -66,11 +67,11 @@ test('a town someone types finds its place page', () => {
 
 test('loving a hotel lifts hotels like it and says so', () => {
   const love = (name, priceFrom, styles, tier) => ({ kind: 'hotel', name, type: 'Hotel', priceFrom, styles, tier, weight: 1, loved: true });
-  const p = buildProfile([love('Ikos Kissamos', 550, ['allinclusive', 'resort', 'family'], 4)]);
-  const loved = stayVerdict(p, { name: 'Ikos Kissamos', type: 'Hotel', priceFrom: 550, friendScore: null, styles: ['allinclusive', 'resort', 'family'], tier: 4 });
-  assert.equal(loved.reason, 'You loved this');
-  const kiani = stayVerdict(p, { name: 'Kiani Beach Resort', type: 'Hotel', priceFrom: 400, friendScore: null, styles: ['allinclusive', 'resort', 'family'], tier: 4 });
-  const hostel = stayVerdict(p, { name: 'Porto Veneziano Hotel', type: 'Hotel', priceFrom: 130, friendScore: null, styles: ['city'], tier: 3 });
+  const ctx = recContext(buildProfile([love('Ikos Kissamos', 550, ['allinclusive', 'resort', 'family'], 4)]));
+  const at = (name, priceFrom, styles, tier) => scoreStay(ctx, { name, type: 'Hotel', priceFrom, typical: 400, slug: 'crete', styles, tier });
+  assert.equal(at('Ikos Kissamos', 550, ['allinclusive', 'resort', 'family'], 4).reason, 'You loved it');
+  const kiani = at('Kiani Beach Resort', 400, ['allinclusive', 'resort', 'family'], 4);
+  const hostel = at('Porto Veneziano Hotel', 130, ['city'], 3);
   assert.ok(kiani.score > hostel.score + 0.5, `${kiani.score} vs ${hostel.score}`);
   assert.match(kiani.reason ?? '', /Ikos/);
 });

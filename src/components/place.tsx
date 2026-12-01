@@ -440,7 +440,7 @@ function WithSave({ at, name, kind, onDark = false, children }: { at?: SpotPlace
  * Where to eat: a price filter (owner, 1 Dec 2026: £ / ££ / £££ / ££££, more than one at once, in the user's own
  * currency from each restaurant's stored level), then cards with what to order, the price level and your score.
  */
-export function EatRow({ eats, at }: { eats: PlaceDetail['eats']; at?: SpotPlace }) {
+export function EatRow({ eats, at }: { eats: (PlaceDetail['eats'][number] & { /** Why it suits you (lib/recommend.ts). */ because?: string | null })[]; at?: SpotPlace }) {
   const [levels, setLevels] = useState<number[]>([]);
   const present = [1, 2, 3, 4].filter((l) => eats.some((e) => e.priceLevel === l));
   const shown = levels.length ? eats.filter((e) => e.priceLevel != null && levels.includes(e.priceLevel)) : eats;
@@ -455,7 +455,7 @@ export function EatRow({ eats, at }: { eats: PlaceDetail['eats']; at?: SpotPlace
               icon={<ForkIcon color={colors.olive} size={17} />}
               kind={priceLevelText(e.priceLevel)}
               name={e.name}
-              lines={[e.what]}
+              lines={[e.what, e.because]}
               score={e.score}
               scoreTone="olive"
               tall={i % 3 === 1}

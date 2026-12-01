@@ -224,8 +224,8 @@ test('a restaurant is matched on the restaurant: friends who loved it, and how m
   assert.equal(itemMatch(islander, { tasteTag: 'food', friendScore: 9, friendRecommended: true }) > 0, true);
 });
 
-test('things and stays get a score out of 10: friends first, nudged by your taste', async () => {
-  const { itemScore, stayScore } = await import('../src/lib/match.ts');
+test('things get a score out of 10: friends first, nudged by your taste', async () => {
+  const { itemScore } = await import('../src/lib/match.ts');
   const foodie = buildProfile([trip(place('Bologna', 'Italy', { food: 1, city: 0.3 }), 9.5)], [], NOW);
   const loved = itemScore(foodie, { tasteTag: 'food', friendScore: 9.3, friendRecommended: true });
   const unknown = itemScore(foodie, { tasteTag: 'food', friendScore: null, friendRecommended: false });
@@ -233,9 +233,7 @@ test('things and stays get a score out of 10: friends first, nudged by your tast
   assert.ok(loved > unknown, `${loved} > ${unknown}`);
   assert.ok(loved > notYourThing, `food lover: café ${loved} > bar ${notYourThing}`);
   assert.ok(loved <= 10 && notYourThing >= 1);
-  const villaFan = buildProfile([trip(algarve, 9, { stay: { type: 'Villa', score: 9.5 } })], [], NOW);
-  assert.ok(stayScore(villaFan, { type: 'Villa', priceFrom: null, friendScore: 8.5 }) > stayScore(villaFan, { type: 'Hotel', priceFrom: null, friendScore: 8.5 }) - 0.001);
-  assert.equal(stayScore(buildProfile([], [], NOW), { type: 'B&B', priceFrom: null, friendScore: 8.8 }), 8.8);
+  // Stays are scored in lib/recommend.ts (tests/recommend.test.mjs).
 });
 
 // "Like X" must be a realistic comparison (owner, Nov 2026: "Tenerife is not like the Maldives").

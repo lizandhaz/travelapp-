@@ -24,7 +24,7 @@
  *     a lot down for a poor one, so a place that isn't for them reads 5–7, not 8.
  */
 
-import { buildHotelTaste, EMPTY_HOTEL_TASTE, hotelFit, type HotelEvent, type HotelPrefs, type HotelStyle, type HotelTaste } from './hotels';
+import { buildHotelTaste, EMPTY_HOTEL_TASTE, type HotelEvent, type HotelPrefs, type HotelTaste } from './hotels';
 
 export type Tags = Record<string, number>;
 
@@ -878,57 +878,4 @@ export function itemScore(profile: Profile, item: { tasteTag: string | null; fri
   return nudge(base, interestFor(profile, item.tasteTag), profile);
 }
 
-/** A stay to score: its name (for the brand and class), kind, price a night and a friend's score. */
-export type StayInput = {
-  name?: string;
-  /** The kind you can pick on a trip (Hotel, Airbnb, Villa, B&B, Other). */
-  type: string;
-  /** The place page's own word for it ("Apartment", "Riad"), when it says more than `type`. */
-  label?: string;
-  priceFrom: number | null;
-  friendScore: number | null;
-  /** In a city (a city hotel, not a resort). */
-  city?: boolean;
-  /** Styles and class when the catalogue knows them. */
-  styles?: HotelStyle[];
-  tier?: number | null;
-};
-
-/** How far hotel taste moves a stay's score once we know it: up to about ±1.6. */
-const STAY_SWING = 3.2;
-
-/**
- * Your score out of 10 for a stay, and the main reason: the friend's score (or 7.6), moved by your hotel taste (owner,
- * Nov 2026: "I love Ikos, Four Seasons, luxury but not too expensive"): a brand you love or one like it, the class and
- * styles you go for and your budget a night (lib/hotels.ts), plus the kind of stay you rate well. Without a budget, a
- * price like you usually pay is a small plus and pricier counts against it.
- */
-export function stayVerdict(profile: Profile, stay: StayInput): { score: number; reason: string | null; against: boolean } {
-  const parts: [number, number][] = [];
-  const pref = profile.stayTypes[stay.type];
-  if (pref != null) parts.push([0.6, 0.5 + 0.25 * Math.tanh(pref)]); // a kind of stay you rate well: up to +; badly: up to −
-  const hotels = profile.hotels ?? EMPTY_HOTEL_TASTE;
-  const h = stay.name ? hotelFit(hotels, { name: stay.name, type: stay.label ?? stay.type, priceFrom: stay.priceFrom, city: stay.city, styles: stay.styles, tier: stay.tier }) : null;
-  if (!hotels.band && profile.price != null && stay.priceFrom != null) {
-    // Your usual price is a small plus; pricier counts against it; cheaper is roughly neutral.
-    const r = Math.log(stay.priceFrom / profile.price);
-    parts.push([0.4, r > 0 ? 0.25 + 0.4 * Math.exp(-((r / 0.6) ** 2)) : 0.5 + 0.15 * Math.exp(-((r / 0.6) ** 2))]);
-  }
-  if (h?.fit != null) parts.push([h.weight, h.fit]);
-  const w = parts.reduce((a, [pw]) => a + pw, 0);
-  const base = stay.friendScore ?? 7.6;
-  if (!w) return { score: round1(base), reason: null, against: false };
-  const fit = parts.reduce((a, [pw, v]) => a + pw * v, 0) / w;
-  if (h?.fit == null) return { score: nudge(base, fit, profile), reason: null, against: false };
-  // Hotel taste you've told us (or shown us) is trusted more than a guess from your places.
-  const conf = Math.max(0.4, profile.confidence, hotels.told ? 0.9 : Math.min(0.8, 0.5 * hotels.evidence));
-  const shift = STAY_SWING * (0.5 + (fit - 0.5) * conf - 0.5);
-  // Going up, the less room is left the less it moves (a friend's 9.5 doesn't become 10); going down, the full amount.
-  const score = shift > 0 ? Math.min(9.9, base + shift * clamp((10 - base) / 2.4, 0, 1)) : base + shift;
-  return { score: round1(clamp(score, 1, 10)), reason: h.reason, against: h.against };
-}
-
-/** Your score out of 10 for a stay (see stayVerdict). */
-export function stayScore(profile: Profile, stay: StayInput): number {
-  return stayVerdict(profile, stay).score;
-}
+// Stays and restaurants are scored in lib/recommend.ts (owner, 1 Dec 2026).

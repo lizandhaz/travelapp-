@@ -21,7 +21,7 @@ import { ScoreStamp } from './ScoreStamp';
 import { Text } from './Text';
 import { Card, Input, SectionHeader, useScrollLock } from './ui';
 import { AreaMap } from './AreaMap';
-import { KindBadge, kindOf, type MapSpot } from './MapPins';
+import { KindBadge, KindIcon, kindOf, type MapSpot } from './MapPins';
 import { BedIcon, BookmarkIcon, CloseIcon, ForkIcon } from './Icons';
 
 
@@ -766,7 +766,7 @@ const MAP_SECTIONS = [
   { kind: 'Eat', label: 'Where to eat', chip: 'Eat' },
   { kind: 'Do', label: 'Things to do', chip: 'Do' },
 ] as const;
-type MapFilter = 'All' | (typeof MAP_SECTIONS)[number]['kind'];
+type MapFilter = (typeof MAP_SECTIONS)[number]['kind'];
 
 /** How tall the card over the map is, so a picked spot glides into the part of the map you can still see. */
 const MAP_CARD_H = 112;
@@ -779,8 +779,8 @@ function openInMaps(name: string, pos: [number, number]) {
 }
 
 /**
- * "On the map" (owner, 1 Dec 2026: "I can't easily see where the recommended places are"): chips to show everything or
- * just stays, places to eat or things to do; the real map (Apple Maps on iPhone, light) framed on every spot, with pins
+ * "On the map" (owner, 1 Dec 2026: "I can't easily see where the recommended places are"): Stay / Eat / Do, one at a time
+ * (owner, 1 Dec 2026: no "All", so the map stays clean; starts on Stay; a kind with nothing in it isn't offered); the real map (Apple Maps on iPhone, light) framed on every spot, with pins
  * that show what each spot is (bed, fork, star) and its number from the list underneath, clusters that split as you
  * zoom, and a small card when you tap one (name, kind, your score, photo, a way to open it). Tapping a spot in the list
  * picks it on the map, and the other way round. "Full screen" opens the same map big, with "Where are you staying?".
@@ -793,7 +793,7 @@ export function PlaceMapSection({ slug, name }: { slug: string; name: string }) 
   const bigHeight = Math.round(Math.max(width * 0.8, screen.height * 0.5));
   const [open, setOpen] = useState(false);
   const [picked, setPicked] = useState<number | null>(null);
-  const [filter, setFilter] = useState<MapFilter>('All');
+  const [filter, setFilter] = useState<MapFilter>('Stay');
   const [shownAll, setShownAll] = useState<Set<string>>(() => new Set());
   const [typed, setTyped] = useState('');
   const [focus, setFocus] = useState<{ n: number | null; key: number }>({ n: null, key: 0 });
@@ -813,7 +813,10 @@ export function PlaceMapSection({ slug, name }: { slug: string; name: string }) 
     return { ...p, section, score, photo, pos: pinPosition(slug, p), hasPage: !!stayRow };
   });
   const spots = MAP_SECTIONS.flatMap((sec) => scored.filter((s) => s.section === sec.kind).sort((a, b) => b.score - a.score)).map((s, i) => ({ ...s, n: i + 1 }));
-  const inFilter = (s: (typeof spots)[number]) => filter === 'All' || s.section === filter;
+  // The kinds this place has; the chosen one, or the first there is (a place with no stays opens on Eat).
+  const kinds = MAP_SECTIONS.map((sec) => sec.kind).filter((k) => spots.some((s) => s.section === k));
+  const cat: MapFilter = kinds.includes(filter) ? filter : (kinds[0] ?? 'Stay');
+  const inFilter = (s: (typeof spots)[number]) => s.section === cat;
   const onMap: MapSpot[] = spots.filter((s) => s.pos && inFilter(s)).map((s) => ({ n: s.n, name: s.name, kind: s.kind, pos: s.pos! }));
 
   // "Where are you staying?": typing picks the stay on the map once only one matches.
@@ -825,7 +828,7 @@ export function PlaceMapSection({ slug, name }: { slug: string; name: string }) 
   if (stay !== lastStay) {
     setLastStay(stay);
     setPicked(stay);
-    if (stay != null && filter !== 'All' && filter !== 'Stay') setFilter('All');
+    if (stay != null) setFilter('Stay');
     setFocus((f) => ({ n: stay, key: f.key + 1 }));
   }
   if (!map) return null;
@@ -847,42 +850,42 @@ export function PlaceMapSection({ slug, name }: { slug: string; name: string }) 
     const next = fromList && picked === n ? null : n;
     setPicked(next);
     const s = spots.find((x) => x.n === n);
-    if (next != null && s && !inFilter(s)) setFilter('All');
+    if (next != null && s && !inFilter(s)) setFilter(s.section as MapFilter);
     if (next != null && s?.pos) setFocus((f) => ({ n: next, key: f.key + 1 }));
   };
   const chooseFilter = (f: MapFilter) => {
     setFilter(f);
     const s = spots.find((x) => x.n === picked);
-    if (s && f !== 'All' && s.section !== f) setPicked(null);
+    if (s && s.section !== f) setPicked(null);
   };
 
   const chosen = spots.find((s) => s.n === picked) ?? null;
   // Others on the very same spot (two restaurants in one building): listed on the card.
   const alsoHere = chosen?.pos ? spots.filter((s) => s.n !== chosen.n && s.pos && kmBetween(s.pos, chosen.pos!) < 0.04) : [];
 
-  const chips = (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: GUTTER }} accessibilityRole="tablist">
-      {(['All', ...MAP_SECTIONS.map((s) => s.kind)] as MapFilter[]).map((f) => {
-        const count = f === 'All' ? spots.length : spots.filter((s) => s.section === f).length;
-        if (!count) return null;
-        const on = filter === f;
-        const sec = MAP_SECTIONS.find((s) => s.kind === f);
+  // Stay / Eat / Do as one segmented control (owner, 1 Dec 2026): the chosen kind in olive, the others quiet.
+  const chips = kinds.length > 1 && (
+    <View accessibilityRole="tablist" style={{ marginHorizontal: GUTTER, flexDirection: 'row', padding: 3, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line, backgroundColor: colors.card }}>
+      {kinds.map((f) => {
+        const count = spots.filter((s) => s.section === f).length;
+        const on = cat === f;
+        const sec = MAP_SECTIONS.find((s) => s.kind === f)!;
         return (
           <Pressable
             key={f}
             onPress={() => chooseFilter(f)}
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
-            accessibilityLabel={`${f === 'All' ? 'Everything' : sec?.label}, ${count}`}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 36, paddingLeft: f === 'All' ? 14 : 6, paddingRight: 14, borderRadius: radius.pill, borderWidth: 1, borderColor: on ? colors.action : colors.line, backgroundColor: on ? colors.action : colors.card }}
+            accessibilityLabel={`${sec.label}, ${count}`}
+            style={({ pressed }) => ({ flex: 1, height: 36, borderRadius: radius.pill, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: on ? colors.action : 'transparent', opacity: pressed && !on ? 0.6 : 1 })}
           >
-            {f !== 'All' && <KindBadge kind={f} size={24} />}
-            <Text style={{ fontFamily: fonts.sansMedium, fontSize: 14, lineHeight: 18, color: on ? colors.onDark : colors.ink }}>{f === 'All' ? 'All' : sec?.chip}</Text>
-            <Text style={{ fontFamily: fonts.sans, fontSize: 13, lineHeight: 18, color: on ? colors.onDark : colors.muted }}>{count}</Text>
+            <KindIcon kind={f} color={on ? colors.onDark : colors.olive} size={15} />
+            <Text style={{ fontFamily: on ? fonts.sansSemiBold : fonts.sansMedium, fontSize: 14, lineHeight: 18, color: on ? colors.onDark : colors.ink }}>{sec.chip}</Text>
+            <Text style={{ fontFamily: fonts.sans, fontSize: 12, lineHeight: 18, color: on ? colors.onDark : colors.muted }}>{count}</Text>
           </Pressable>
         );
       })}
-    </ScrollView>
+    </View>
   );
 
   // The small card over the bottom of the map: photo (or the kind's icon), kind, name, your score and a way in.
@@ -958,6 +961,16 @@ export function PlaceMapSection({ slug, name }: { slug: string; name: string }) 
         onMapPress={() => setPicked(null)}
         bottomInset={chosen ? MAP_CARD_H : 0}
       />
+      {/* This kind has places, but none we can put on the map (a tea ceremony, a ski day): say so, not an empty map. */}
+      {!onMap.length && (
+        <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ backgroundColor: colors.bg, borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 8, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line }}>
+            <Text variant="small" style={{ color: colors.ink }}>
+              {{ Stay: 'These stays', Eat: 'These places to eat', Do: 'These things to do' }[cat]} aren’t on the map yet
+            </Text>
+          </View>
+        </View>
+      )}
       {card}
     </View>
   );
@@ -994,7 +1007,7 @@ export function PlaceMapSection({ slug, name }: { slug: string; name: string }) 
   // picked always shows. The chips choose which sections show.
   const key = (
     <View style={{ gap: 4 }}>
-      {MAP_SECTIONS.filter((sec) => filter === 'All' || filter === sec.kind).map((sec, si) => {
+      {MAP_SECTIONS.filter((sec) => sec.kind === cat).map((sec, si) => {
         const inSection = spots.filter((s) => s.section === sec.kind);
         if (!inSection.length) return null;
         const all = shownAll.has(sec.kind);

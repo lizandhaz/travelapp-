@@ -12,10 +12,8 @@ import { TravelMapCard } from '@/components/TravelMap';
 import { BackButton, Screen, SectionHeader } from '@/components/ui';
 import { GUTTER } from '@/constants/theme';
 import type { FriendTrip } from '@/lib/friendTrips';
-import { countryOf } from '@/lib/knownPlaces';
-import { getPlace } from '@/lib/sample';
 import { boardCover, boardsOf, getPerson, isoMonth, statsOf, tasteOf, tripsOf } from '@/lib/samplePeople';
-import type { MapPlace } from '@/lib/travelPlaces';
+import { sampleMap } from '@/lib/travelPlaces';
 import NotFound from '../../+not-found';
 
 /**
@@ -32,12 +30,8 @@ export default function PersonScreen() {
   if (!person) return <NotFound />;
 
   const stats = statsOf(person);
-  const placeOf = (slug: string): MapPlace | null => {
-    const p = getPlace(slug);
-    return p ? { name: p.name, country: countryOf({ name: p.name, country: p.region.split(', ').pop() ?? '' }), href: `/place/${slug}` } : null;
-  };
-  const been = trips.map((t) => placeOf(t.slug)).filter((p): p is MapPlace => !!p);
-  const wish = (boards[0]?.slugs ?? []).map(placeOf).filter((p): p is MapPlace => !!p);
+  // The same travel map as yours (owner, 1 Dec 2026): their trips (→ the trip) and their Want to go.
+  const map = sampleMap(person.id);
   const follows = (tab: 'followers' | 'following') => () => router.push({ pathname: '/person/[who]/follows', params: { who: person.id, tab } });
 
   return (
@@ -69,7 +63,7 @@ export default function PersonScreen() {
       />
 
       <ProfileStats trips={stats.trips} countries={stats.countries} />
-      {been.length > 0 && <TravelMapCard been={been} wish={wish} open={false} />}
+      {!!map && <TravelMapCard been={map.been} wish={map.wish} title={`${map.first}’s travel map`} countries={map.countries} href={`/map?who=${person.id}`} />}
 
       <TasteLine label={`${person.name}’s taste`} tastes={tasteOf(person)} />
 

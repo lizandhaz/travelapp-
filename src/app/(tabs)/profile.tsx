@@ -105,7 +105,7 @@ export default function You() {
       {/* Stats and the map are one section: the line of numbers, then where they are. */}
       <ProfileStats trips={list.length} countries={countries.length} known={!!trips} onCountries={() => setShowCountries(true)} />
       <CountriesSheet visible={showCountries} onClose={() => setShowCountries(false)} countries={countries} trips={list} />
-      {trips && been.length + wish.length > 0 && <TravelMapCard been={been} wish={wish} />}
+      {trips && <TravelMapCard been={been} wish={wish} title="Your travel map" countries={countries.length} href="/map" />}
 
       <TasteLine label="Your taste" tastes={taste.tastes} />
 

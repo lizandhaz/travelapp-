@@ -193,7 +193,11 @@ src/
                           <taste>", Spots for you (tastes that are search topics: food, ski, spas, walking, nightlife, history, culture, golf,
                           wine) and Best places for you (2-column, best for you first, opening tailored to the topic). explore.ts `tastePage(tag)`:
                           places tagged ≥ 0.5, or with enough matching things (TASTE_TOPIC `min`; never for ski/hiking/outdoors)
-    map.tsx               The full travel map: All/Been/Want to go, names on pins, pinch to zoom (iPhone), Whole world, place chips.
+    map.tsx               The full travel map: yours, or someone else's (?user=<id> real person, ?who=<id> example friend; owner 1 Dec 2026),
+                          only what they share with you (lib/travelPlaces.ts loadUserMap; locked line otherwise). All/Been/Want to go, names on
+                          pins, pinch to zoom (iPhone), Whole world, place chips; tap a pin → small card (place · country · Been/Want to go, "See
+                          Priya's trip →" / "More about X →"); on someone else's map "Compare with my map" rings places you've both been (olive)
+                          and theirs on your Want to go (terracotta) with "Priya's been to 3 places on your list".
                           The map has a fixed pixel size (`mapSize()`: app width less gutters, height from the aspect ratio) and is framed on
                           all your places whatever the tab, so switching tabs only changes which pins show (owner Nov 2026: it used to squash)
     save.tsx              "Save to a board" from a place page (or a hotel/restaurant/thing to do's bookmark: ?kind=stay|eat|do|gem
@@ -228,7 +232,8 @@ src/
                           (PICK_BRANDS), a budget a night (Good value / Comfortable / Luxury, sensibly priced £300–600 / Money no object)
                           and styles (All-inclusive, Villas…); kept on the phone per account (lib/hotelPrefs.ts). From Settings → Your
                           taste and the "Tuned to … · Change" pill under a place page's Where to stay
-    settings.tsx          Settings (public-profile note, Your scores: switches for my trips / saved places / friends' scores / places
+    settings.tsx          Settings (Privacy: public profile + who sees trips/boards/stats-and-map, and "Show my Want to go to others" (owner 1 Dec
+                          2026: the Want to go board's own visibility, friends ↔ private; a new one starts private, so off), public-profile note, Your scores: switches for my trips / saved places / friends' scores / places
                           I look at, clear viewed places, Blocked people, About → Privacy policy, sign out, Delete account), opened from You
     edit-profile.tsx      Edit profile (owner Nov 2026: handles looked auto-generated): your name and your handle ("@" box; checked as you
                           type: 3–30 letters, numbers or underscores; the database says if it's taken). lib/profiles.ts updateProfile
@@ -279,7 +284,9 @@ src/
     explore.tsx           CollectionTile, ItemCard (things without their own photo are soft sage/blush/sky/champagne cards led by the name, the
                           same tone per name, not blush squares), sorting helpers (used by Explore and collection pages)
     lists.tsx             ListCover (photo collage), PlaceThumb, WishStar, WantToGoButton, photoForItem, placeSlugForItem
-    TravelMap.tsx         TravelMapCard (profiles: calm map zoomed to the places, pins only, under the stats line with a light key; tap to open on You) and
+    TravelMap.tsx         TravelMapCard (every profile the same, owner 1 Dec 2026: title "Your travel map" / "Priya's travel map" + "11 countries",
+                          calm map zoomed to the places, key "9 been · 7 want to go", "Open map" → map.tsx; nothing on it = no map), TravelMapLocked
+                          ("Priya shares their travel map with followers") and
                           TravelMapFull (map screen: names placed so they don't overlap, filters, pinch zoom, place chips)
     place.tsx             Place page pieces (stay/eat/do cards have a bookmark to save that spot to a board under its place): YourScore ("Your score" with no word after it, owner Nov 2026), PlaceFacts (Best time / Stays as plain text, no boxes), PlaceMapSection
                           ("On the map", rebuilt 1 Dec 2026: "I can't easily see where the recommended places are"): All / Stay / Eat / Do chips
@@ -432,7 +439,10 @@ src/
     explore.ts            Explore's collections (worked out from place details: "Sunshine in <month>" from monthly temps,
                           Island escapes, Holiday without flying, Good value…), things gathered from every place, exploreFeed()
                           (the prototype's board first, then every other place, stay, restaurant, thing to do and gem)
-    travelPlaces.ts       beenPlaces/wishPlaces (your map's places) + useTravelPlaces() for the map screen
+    travelPlaces.ts       beenPlaces/wishPlaces (your map's places) + useTravelPlaces() for the map screen; loadUserMap/usePersonMap (someone
+                          else's: only if profile_card seeStats; Been from trips you can see, Want to go only if their Want to go board is visible
+                          to you). Pure parts in travelMapData.ts (sampleMap, uniquePlaces, countriesOf, compareMaps; tests/travelMap.test.mjs).
+                          Pins are only ever town/city/country positions (lib/geo.ts), never an address or where someone is now
     useWantToGo.ts        Hook: is a place on your Want to go list, and toggle() it in one tap
     match.ts              The matching engine (pure, tested in tests/match.test.mjs): profile, fit, % match, score, reasons
     placeFeatures.ts      Places in the engine's terms (holiday types, position, warmth, who it suits, base rating)

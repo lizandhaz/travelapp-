@@ -196,14 +196,14 @@ export function FlipPostcard({ item, profile, hint = true }: { item: FeedItem; p
  * The postcard that turns over (owner, 1 Dec 2026: tapping it only flips it). Front and back share one fixed box, so it
  * never changes size. With nothing for the back it's just the front: no flip, no "Tap to turn over".
  */
-export function FlipCard({ item, width, height, hint = true, stamp = true, onPlace, stay = true }: { item: FeedItem; width: number; height: number; hint?: boolean; stamp?: boolean; onPlace?: () => void; /** False when the stay is shown elsewhere (the feed's header). */ stay?: boolean }) {
+export function FlipCard({ item, width, height, hint = true, stamp = true, onPlace, stay = true, compact = false }: { item: FeedItem; width: number; height: number; hint?: boolean; stamp?: boolean; onPlace?: () => void; /** False when the stay is shown elsewhere (the feed's header). */ stay?: boolean; /** A small tile in a profile's grid. */ compact?: boolean }) {
   const [turn] = useState(() => new Animated.Value(0));
   const [back, setBack] = useState(false);
   const info = backOf(item, { stay });
   if (!hasBack(info)) {
     return (
       <View style={{ height, width }} accessible={!onPlace} accessibilityLabel={label(item)}>
-        <PostcardFront item={item} width={width} height={height} stamp={stamp} onPlace={onPlace} />
+        <PostcardFront item={item} width={width} height={height} stamp={stamp} onPlace={onPlace} compact={compact} />
       </View>
     );
   }
@@ -225,7 +225,7 @@ export function FlipCard({ item, width, height, hint = true, stamp = true, onPla
       style={{ height, width }}
     >
       <Animated.View style={[face, { transform: [{ perspective: 1200 }, { rotateY: front }] }]} pointerEvents={back ? 'none' : 'box-none'}>
-        <PostcardFront item={item} width={width} height={height} hint={hint ? 'Tap to turn over ↻' : undefined} stamp={stamp} onPlace={onPlace} />
+        <PostcardFront item={item} width={width} height={height} hint={hint ? 'Tap to turn over ↻' : undefined} stamp={stamp} onPlace={onPlace} compact={compact} />
       </Animated.View>
       <Animated.View style={[face, { transform: [{ perspective: 1200 }, { rotateY: rear }] }]} pointerEvents="none">
         <PostcardBack info={info} width={width} height={height} hint={hint} />
@@ -259,6 +259,7 @@ function Detail({ title, text, lines, centre }: { title: string; text: string; l
  * The message stops with "…" after as many lines as fit. Nothing here repeats the front or the post's header.
  */
 function PostcardBack({ info, width, height, hint }: { info: BackInfo; width: number; height: number; hint: boolean }) {
+  const small = width < 220;
   const pad = width < 300 ? 14 : 18;
   const foot = hint ? 22 : 0;
   // The tip is shown in full (owner, 1 Dec 2026: tips are 20 words at most, lib/tipLimit.ts); the hotel and restaurants
@@ -266,8 +267,12 @@ function PostcardBack({ info, width, height, hint }: { info: BackInfo; width: nu
   const details = [
     info.stay ? { title: 'Stayed at', text: info.stay, lines: 2 } : null,
     info.eats.length ? { title: 'Ate at', text: info.eats.join(' · '), lines: 2 } : null,
-    info.tip ? { title: 'Top tip', text: info.tip, lines: 0 } : null,
-  ].filter((d): d is { title: string; text: string; lines: number } => !!d);
+    // A small grid tile (a profile's columns, Saved) keeps the tip to two lines; everywhere else it's in full.
+    info.tip ? { title: 'Top tip', text: info.tip, lines: small ? 2 : 0 } : null,
+  ]
+    .filter((d): d is { title: string; text: string; lines: number } => !!d)
+    // …and two details at most (where they stayed and the tip first), so nothing is cut off.
+    .filter((d, _, all) => !small || all.length < 3 || d.title !== 'Ate at');
   const both = !!info.message && details.length > 0;
   const room = height - pad * 2 - foot;
   // Roughly how many lines a piece of text takes in a column this wide (DM Sans is about half its size per letter).
@@ -278,7 +283,7 @@ function PostcardBack({ info, width, height, hint }: { info: BackInfo; width: nu
   const wide = both && width >= 340 && rightH <= room;
   const stacked = both && !wide;
   const fullW = width - pad * 2;
-  const stackH = details.reduce((t, d) => t + 20 * linesIn(`${d.title}   ${d.text}`, fullW, 13, d.title === 'Top tip' ? 0 : 1), 0) + 6 * (details.length - 1) + 25;
+  const stackH = details.reduce((t, d) => t + 20 * linesIn(`${d.title}   ${d.text}`, fullW, 13, d.title === 'Top tip' ? d.lines : 1), 0) + 6 * (details.length - 1) + 25;
   const msgSize = both ? (wide ? 16 : 15) : width < 300 ? 17 : 19;
   const msgLine = Math.round(msgSize * 1.38);
   const msgRoom = stacked ? room - stackH : room;
@@ -289,14 +294,14 @@ function PostcardBack({ info, width, height, hint }: { info: BackInfo; width: nu
     </Text>
   );
   return (
-    <View style={{ height, width, borderRadius: radius.lg, backgroundColor: colors.cream, borderWidth: 1, borderColor: colors.line, padding: pad, paddingBottom: pad + foot }}>
+    <View style={{ height, width, overflow: 'hidden', borderRadius: radius.lg, backgroundColor: colors.cream, borderWidth: 1, borderColor: colors.line, padding: pad, paddingBottom: pad + foot }}>
       {stacked ? (
-        <View style={{ flex: 1, justifyContent: 'center', gap: 12 }}>
+        <View style={{ flex: 1, justifyContent: small ? 'flex-start' : 'center', gap: small ? 10 : 12 }}>
           {message}
           <View style={{ height: 1, backgroundColor: colors.line }} />
           <View style={{ gap: 6 }}>
             {details.map((d) => (
-              <Text key={d.title} numberOfLines={d.title === 'Top tip' ? undefined : 1} style={{ fontFamily: fonts.sansSemiBold, fontSize: 13, lineHeight: 20, color: colors.ink }}>
+              <Text key={d.title} numberOfLines={d.title === 'Top tip' ? d.lines || undefined : 1} style={{ fontFamily: fonts.sansSemiBold, fontSize: 13, lineHeight: 20, color: colors.ink }}>
                 <Text variant="label" style={{ fontSize: 9, letterSpacing: 1.3 }}>
                   {d.title.toUpperCase()}
                   {'  '}

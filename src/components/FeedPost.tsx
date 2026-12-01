@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
 import { APP_NAME } from '@/constants/brand';
@@ -13,6 +14,7 @@ import type { Companions } from '@/lib/trips';
 import { Avatar } from './Avatar';
 import { FlipCard, idOf } from './FeedPostcards';
 import { PhotoFill } from './Photo';
+import { SafetySheet } from './SafetySheet';
 import { ScoreStamp } from './ScoreStamp';
 import { Text } from './Text';
 import { FeedActions } from './TripActions';
@@ -24,7 +26,8 @@ import { FeedActions } from './TripActions';
  * photos); "14 likes · 2 comments"; like, comment, share and save; when they posted it.
  * Owner, 1 Dec 2026 ("everything about a friend's trip should fit on the postcard"): nothing in a post opens the trip
  * page. Their face and name open their profile, the place's name on the postcard opens the place, and tapping the
- * postcard turns it over. No Want to go here.
+ * postcard turns it over. No Want to go here. A real person's post has a small ••• by when it was posted: Report or
+ * block (the trip page it used to be on was retired, owner 1 Dec 2026).
  */
 
 const WITH: Record<Companions, string> = { solo: 'on their own', partner: 'as a couple', friends: 'with friends', family: 'with family', work: 'for work' };
@@ -50,6 +53,7 @@ function extrasOf(item: FeedItem) {
 }
 
 export function FeedPost({ item, hint = false }: { item: FeedItem; hint?: boolean }) {
+  const [safety, setSafety] = useState(false);
   const { nights, companions, more } = extrasOf(item);
   const country = item.country ?? (item.slug ? sampleCountry(item.slug) : item.region.split(',').pop()?.trim() ?? '');
   // Where they stayed sits in the grey line too (owner, 1 Dec 2026), so the postcard's back doesn't repeat it.
@@ -110,8 +114,20 @@ export function FeedPost({ item, hint = false }: { item: FeedItem; hint?: boolea
 
       <View style={{ paddingHorizontal: GUTTER, gap: 10 }}>
         <FeedActions id={idOf(item)} who={item.who} place={item.place} slug={item.slug} country={country} onShare={share} />
-        {!!item.posted && <Text variant="tiny" style={{ color: colors.muted }}>{item.posted}</Text>}
+        {(!!item.posted || !!item.ownerId) && (
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <Text variant="tiny" style={{ color: colors.muted }}>
+              {item.posted ?? ''}
+            </Text>
+            {!!item.ownerId && (
+              <Pressable onPress={() => setSafety(true)} accessibilityRole="button" accessibilityLabel={`Report this trip or block ${item.who}`} hitSlop={12} style={{ paddingHorizontal: 4 }}>
+                <Text style={{ fontFamily: fonts.sansBold, fontSize: 16, letterSpacing: 1, color: colors.muted }}>•••</Text>
+              </Pressable>
+            )}
+          </View>
+        )}
       </View>
+      {!!item.ownerId && safety && <SafetySheet target={{ userId: String(item.ownerId), tripId: idOf(item), name: item.who }} visible onClose={() => setSafety(false)} />}
     </View>
   );
 }

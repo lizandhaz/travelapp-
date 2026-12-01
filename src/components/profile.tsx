@@ -7,7 +7,7 @@ import { tripPic, tripPlace, type FriendTrip } from '@/lib/friendTrips';
 import type { PhotoName } from '@/lib/photos';
 import { getPlace, photoForPlaceName, type FeedItem } from '@/lib/sample';
 import { AccentTitle } from './AccentTitle';
-import { PostcardFront } from './FeedPostcards';
+import { FlipCard, PostcardFront } from './FeedPostcards';
 import { TasteSection } from './TasteBadges';
 import { BedIcon, ChevronIcon, LockIcon } from './Icons';
 import { PhotoFill } from './Photo';
@@ -518,14 +518,11 @@ export function friendTripItem(trip: FriendTrip): FeedItem {
   };
 }
 
-/** A friend's trip in their profile's grid. Tap opens the trip (app/friend-trip/[id]). */
+/**
+ * A friend's trip in their profile's grid: the postcard turns over where it is (owner, 1 Dec 2026: the separate trip
+ * page was retired; a friend's trip lives on the feed's postcard and on their profile). The place's name opens the place.
+ */
 export function FriendTripTile({ trip, box }: { trip: FriendTrip; box: TripBox }) {
-  return (
-    <TripTile
-      item={friendTripItem(trip)}
-      box={box}
-      onPress={() => router.push(`/friend-trip/${trip.id}`)}
-      accessibilityLabel={`${trip.who}'s ${tripPlace(trip)} trip, ${trip.month}, ${trip.score.toFixed(1)} out of 10. Open the trip`}
-    />
-  );
+  const item = friendTripItem(trip);
+  return <FlipCard item={item} width={box.width} height={box.height} compact={box.compact} hint={!box.compact} onPlace={getPlace(trip.slug) ? () => router.push(`/place/${trip.slug}`) : undefined} />;
 }

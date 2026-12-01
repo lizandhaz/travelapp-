@@ -2,14 +2,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { compareMaps, countriesOf, sampleMap, uniquePlaces } from '../src/lib/travelMapData.ts';
+import { compareMaps, countriesOf, placeHref, sampleMap, uniquePlaces } from '../src/lib/travelMapData.ts';
 import { positionOf } from '../src/lib/geo.ts';
 
-test("an example friend's map: their trips open the trip, Want to go opens the place", () => {
+test("an example friend's map: every place opens its place page (the friend's trip page was retired, 1 Dec 2026)", () => {
   const priya = sampleMap('priya');
   assert.ok(priya);
   assert.ok(priya.been.length > 0);
-  assert.ok(priya.been.every((p) => p.href?.startsWith('/friend-trip/')));
+  assert.ok(priya.been.every((p) => p.href?.startsWith('/place/')));
   assert.ok(priya.wish.every((p) => p.href?.startsWith('/place/')));
   assert.equal(priya.countries, countriesOf(priya.been));
   assert.equal(sampleMap('nobody'), null);
@@ -41,4 +41,10 @@ test('pins are only ever at town or country level, never an exact spot', () => {
   const unknown = positionOf({ name: "Grandma's house", country: 'Greece' });
   const greece = positionOf({ name: 'Greece', country: 'Greece' });
   assert.deepEqual(unknown, greece);
+});
+
+test("a place on someone's map opens its place page when there is one", () => {
+  assert.equal(placeHref('Crete'), '/place/crete');
+  assert.equal(placeHref('Chania'), '/place/crete');
+  assert.equal(placeHref("Grandma's house"), null);
 });

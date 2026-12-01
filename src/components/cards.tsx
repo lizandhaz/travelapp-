@@ -2,15 +2,17 @@ import { router } from 'expo-router';
 import { Pressable, ScrollView, View, type ViewStyle } from 'react-native';
 
 import { colors, fonts, GUTTER, radius } from '@/constants/theme';
-import type { BoardItem, RowItem, TasteItem } from '@/lib/sample';
+import { getPlace, type BoardItem, type RowItem, type TasteItem } from '@/lib/sample';
 import { useTaste } from '@/lib/taste';
-import { fitLines, fitWordSize } from '@/lib/fit';
 import { Avatar } from './Avatar';
-import { PhotoFill, PhotoTile, Shade } from './Photo';
+import { PhotoTile } from './Photo';
 import { ScoreStamp } from './ScoreStamp';
 import { Text } from './Text';
-import { tripPic, tripPlace } from '@/lib/friendTrips';
+import { tripPlace } from '@/lib/friendTrips';
 import { useFriendTrip } from '@/lib/friendsFeed';
+import { personHref } from '@/lib/samplePeople';
+import { FlipCard, PostcardFront } from './FeedPostcards';
+import { friendTripItem } from './profile';
 
 const openPlace = (slug: string | null, topic?: string) => slug && router.push(topic ? { pathname: '/place/[slug]', params: { slug, topic } } : `/place/${slug}`);
 
@@ -136,45 +138,36 @@ export function BoardTile({ item, height }: { item: BoardItem & { href?: string 
   );
 }
 
-/** A friend's trip you've saved: their photo (or soft blush with the place), "Maya's Hydra trip", month and score. */
+/**
+ * A friend's trip you saved. In Saved it's the postcard, which turns over where it is (owner, 1 Dec 2026: the separate
+ * trip page was retired), with their face and name under it (→ their profile). `square` is the small card in your
+ * profile's boards row, which opens Saved.
+ */
 export function SavedTripCard({ id, width = 160, square = false }: { id: string; width?: number; /** As tall as it's wide (a profile's boards row, where every card matches). */ square?: boolean }) {
   const { trip } = useFriendTrip(id);
   if (!trip) return null;
-  const cover = tripPic(trip, 0);
-  const height = square ? width : Math.round(width * 1.15);
+  const real = 'real' in trip && trip.real ? trip : null;
+  const profile = real ? `/user/${real.ownerId}` : personHref(trip.who);
+  const label = `${trip.who}'s ${tripPlace(trip)} trip, ${trip.month}, ${trip.score.toFixed(1)} out of 10`;
+  if (square) {
+    return (
+      <Pressable onPress={() => router.push('/saved')} accessibilityRole="link" accessibilityLabel={`${label}. Open Saved`} style={{ width }}>
+        <PostcardFront item={friendTripItem(trip)} width={width} height={width} compact stamp />
+        <Text variant="strong" numberOfLines={1} style={{ marginTop: 8 }}>
+          {trip.who}’s trip
+        </Text>
+      </Pressable>
+    );
+  }
   return (
-    <Pressable
-      onPress={() => router.push(`/friend-trip/${id}`)}
-      accessibilityRole="link"
-      accessibilityLabel={`${trip.who}'s ${tripPlace(trip)} trip, ${trip.month}, ${trip.score.toFixed(1)} out of 10`}
-      style={{ width }}
-    >
-      <View style={{ width, height, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.sand }}>
-        {cover ? (
-          <>
-            <PhotoFill {...cover} />
-            <Shade strength={0.5} />
-          </>
-        ) : (
-          // No photos: soft blush with the place in big type, like a feed post without photos.
-          <View style={{ position: 'absolute', inset: 0, backgroundColor: colors.blushSoft, justifyContent: 'center', paddingHorizontal: 12 }}>
-            <Text {...fitLines(tripPlace(trip))} style={{ fontFamily: fonts.displayItalic, fontSize: fitWordSize(tripPlace(trip), width - 24, 28, 16), color: colors.ink }}>
-              {tripPlace(trip)}
-            </Text>
-          </View>
-        )}
-        <View style={{ position: 'absolute', top: 8, right: 8 }}>
-          <ScoreStamp score={trip.score} size="sm" />
-        </View>
-        <View style={{ position: 'absolute', left: 10, bottom: 10, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <Avatar face={trip.face} uri={trip.faceUrl} name={trip.who} size={24} />
-          <Text style={{ fontFamily: fonts.sansSemiBold, fontSize: 12, color: cover ? colors.onDark : colors.ink }}>{trip.who}</Text>
-        </View>
-      </View>
-      <Text variant="strong" numberOfLines={1} style={{ marginTop: 8 }}>
-        {trip.who}’s {tripPlace(trip)} trip
-      </Text>
-      <Text variant="tiny">{trip.month}</Text>
-    </Pressable>
+    <View style={{ width, gap: 8 }}>
+      <FlipCard item={friendTripItem(trip)} width={width} height={Math.round(width * 1.15)} compact hint={false} onPlace={getPlace(trip.slug) ? () => router.push(`/place/${trip.slug}`) : undefined} />
+      <Pressable disabled={!profile} onPress={() => profile && router.push(profile as never)} accessibilityRole={profile ? 'link' : 'text'} accessibilityLabel={profile ? `${trip.who}. Open their profile` : trip.who} hitSlop={6} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' }}>
+        <Avatar face={trip.face} uri={trip.faceUrl} name={trip.who} size={22} />
+        <Text variant="small" numberOfLines={1} style={{ color: colors.ink, flexShrink: 1 }}>
+          {trip.who}
+        </Text>
+      </Pressable>
+    </View>
   );
 }

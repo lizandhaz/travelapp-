@@ -16,6 +16,7 @@ import { postedAgo } from '@/lib/friendsFeed';
 import { photos } from '@/lib/photos';
 import { fetchMyPostcards, fetchSeenAt, markPostcardsSeen, postcardLine, type LivePostcard } from '@/lib/postcardsLive';
 import { postcards } from '@/lib/postcards';
+import { personHref } from '@/lib/samplePeople';
 import { useTripPhoto } from '@/lib/useTripPhoto';
 
 /**
@@ -145,7 +146,7 @@ export default function Postcards() {
           {postcards.map((p) => (
             <Pressable
               key={p.id}
-              onPress={() => router.push(p.trip ? `/postcard/${p.id}` : `/place/${p.slug}`)}
+              onPress={() => router.push((p.trip && personHref(p.trip.who)) || `/place/${p.slug}`)}
               accessibilityRole="link"
               accessibilityLabel={`Postcard from ${p.from}: ${p.line}. ${p.when}`}
               style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colors.line }}

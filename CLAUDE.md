@@ -209,23 +209,23 @@ src/
     postcards.tsx         Postcards, opened from Home's paper-plane button (badge = lib/postcardsLive unread: newer than when you last
                           opened Postcards, plus follow requests). Follow requests (Accept / Decline right there), then "Your trips and
                           followers" (real, Step H: likes and comments on your trips → your trip; new followers → People), new ones dotted;
-                          then "From friends": the sample postcards (ones about a friend's trip open postcard/[id], the rest the place).
+                          then "From friends": the sample postcards (ones about a friend's trip open the friend's profile, the rest the place).
                           Requests are no longer shown on You (owner, Nov 2026)
     people.tsx            People (real; followers & following, owner Nov 2026): search by name or @username with Follow / Follow back /
                           Requested / Following; tabs Followers / Following / Requests (?tab=); remove a follower, unfollow, accept or
                           decline (each asks once); Invite friends (share sheet with your @username)
-    postcard/[id].tsx     A friend's trip from the feed ("Their trip →", trip id) or Postcards (the Postcard's id): the small trip page
-                          (components/FriendTripPage: just the flip postcard, who + Like/Comment/Save, then quiet lines only when said: Stayed at /
-                          Ate at / Top tip, "More about <place> →", Report for real trips). The long travel-story page was removed (owner Nov 2026:
-                          "too much going on"); a big postcard at the top of the profile was tried for a day and removed too
-    friend-trip/[id].tsx  The same page, from a profile's grid of trips, Saved and place pages' "See <who>'s trip →" (sample id "maya-hydra" or a real trip's id)
+    (retired)             **A friend's trip has no page of its own** (owner, 1 Dec 2026: postcard/[id], friend-trip/[id] and FriendTripPage were
+                          removed). It lives on the feed's postcard and on their profile: profile grid tiles (FriendTripTile) and Saved's
+                          friends' trips (SavedTripCard) are FlipCards that turn over where they are (small tiles: two details at most, the tip
+                          on two lines); Postcards about a friend's trip open the friend's profile; place pages have no "See Tom's trip →" (the
+                          friend's name opens their profile); someone's travel map opens the place. Report this trip or block: the ••• beside
+                          when a real person's post was posted (FeedPost)
     person/[who]/         A sample friend's profile, laid out like You (owner Nov 2026: "everyone's profile the same as mine"; lib/samplePeople.ts):
                           index.tsx: picture/initials, name, @handle · home town, followers & following counts at the top, bio, Follow/Following
                           (local only) + "Follows you", stats tiles, their taste, travel map (open={false}), "<Name>'s boards" and
-                          "<Name>'s trips" (the same grid of photo postcards as You; each opens friend-trip/[id]). follows.tsx: Followers/Following lists (?tab=).
+                          "<Name>'s trips" (the same grid of photo postcards as You; each turns over where it is). follows.tsx: Followers/Following lists (?tab=).
                           board.tsx?i=: one board's places. Linked from friends' avatars on feed cards, place pages' "What friends said"
-                          (FriendName) and the feed postcard's avatar. Place pages also show "See <who>'s trip →"
-                          (FriendTripLink) under each friend's quote
+                          (FriendName) and the feed postcard's avatar
     stays/[slug].tsx      "See all stays" for a place (owner Nov 2026: dozens of hotels): search box, style chips (Luxury, Boutique, Design,
                           Family, All-inclusive, Villas, Good value), the same price slider (stays without a price only at "Any price"),
                           then every stay best for you first (lib/rankedStays.ts), loved ones on top. Place pages show 8 + a "See all N" card
@@ -244,7 +244,7 @@ src/
     privacy.tsx           The privacy policy (plain-English draft; readable signed in or out)
     user/[id].tsx         A real person's profile (owner, Nov 2026), laid out like You: picture, name, @handle · Public/Private profile, follower
                           counts, Follow / Follow back / Requested / Following, ••• Report or block; then only what they share with you
-                          (profile_card: stats + travel map, boards, trips as the grid → friend-trip/[id]); "This profile is private" when nothing.
+                          (profile_card: stats + travel map, boards, trips as the grid of postcards that turn over); "This profile is private" when nothing.
                           Opened from People (tap a person) and a real friend's trip (the face on its page)
     setup.tsx             First-time setup (Step I, owner Nov 2026): 3 tap-only steps (holidays you love, who you go with, tap places once for Been
                           / twice for Want to go), "Skip for now". Home opens it once for anyone with nothing to go on (lib/startTaste.ts, kept on
@@ -325,8 +325,6 @@ src/
                           AreaMap.types.ts. AreaMap.web.tsx: plain stand-in with town names, drag and +/−, the same pins and camera
     MapPins.tsx           Shared by both maps: SPOT_KINDS (one olive colour for all; the icon per kind), KindIcon / KindBadge (also the list and chips), Pin, ClusterBubble,
                           names, ShowAllButton and useMapCamera (start framed, re-frame on filter, glide to a picked spot above the card)
-    FriendTripPage.tsx    The small page a friend's trip opens on (see postcard/[id]): FlipPostcard (whose back now holds where they stayed, ate
-                          and a tip), who + Like/Comment/Save, "More about <place> →", Report. Kept for profiles, Postcards, Saved and place pages
     FeedPost.tsx          One post in Home's "Your feed" (see (tabs)/index.tsx)
     TripActions.tsx       Like (heart + count), Comment (sheet: comments, then the box to write in along the bottom (owner's preference, Nov 2026),
                           lifted above the keyboard by useKeyboardOverlap (measures the sheet against the keyboard's top; KeyboardAvoidingView
@@ -559,7 +557,7 @@ docs/plan.md              Step-by-step plan
   - `follows` (follower_id, followee_id, status pending/accepted; existing friendships were copied in: friends follow each other). Read/delete your own rows (unfollow, cancel, decline, remove follower); follow only via `follow_user(p_user)` (public account → accepted, otherwise pending; refuses yourself, unknown people, and under-18s who don't already follow you; at most 300 pending) and accept via `accept_follower(p_user)`. `search_people_follows(q)` (status following/requested/none + follows_you; under-18s only if a follow exists either way) and `my_follows()`. The old friendships table and functions are left in place, unused.
   - `board_items.kind` (place default, or stay/eat/do/gem) with `parent_name`/`parent_slug` (the place a spot is in); `boards.cover` (an app photo name; updatable with name and visibility). Taste and the travel map only use `kind = 'place'` (`placesOn`).
   - `board_items.share_id`: `share_wish_item(p_item, p_users[])` (your Want to go item; only people you follow who follow you back; up to 20) adds a copy to each person's Want to go with the same share_id; `my_shared_wishes()` gives the other names ("With Maya"). Removing yours leaves theirs.
-- **Followers see trips and boards** (Step C, `20261128120000_followers_see_trips.sql`, owner Nov 2026): read-only SELECT policies so accepted followers see your Followers trips (+ trip_stops, stays, food_picks, top_tips, the destinations on them) and Followers boards (+ items), via security-definer helpers `i_follow()`, `can_see_trip()`, `can_see_board()`. Storage: `can_see_photo()` lets them open photos on those trips and the profile picture of anyone they follow or who follows them (accepted). `my_people()` gives names, handles and avatar paths of accepted follows either way. **Because of this, "my" queries must filter by owner**: `fetchMyTrips`, `fetchBoards` and `ensureWishList` use `.eq('owner_id', myUserId())` (lib/supabase.ts). `lib/friendsFeed.ts` loads followed people's trips for Home (newest first; the sample feed shows until there are any) and `useFriendTrip(id)` loads one (sample id or a real trip's uuid) for postcard/[id], friend-trip/[id] and Saved. Likes and comments on real trips are in the database (Step H, below).
+- **Followers see trips and boards** (Step C, `20261128120000_followers_see_trips.sql`, owner Nov 2026): read-only SELECT policies so accepted followers see your Followers trips (+ trip_stops, stays, food_picks, top_tips, the destinations on them) and Followers boards (+ items), via security-definer helpers `i_follow()`, `can_see_trip()`, `can_see_board()`. Storage: `can_see_photo()` lets them open photos on those trips and the profile picture of anyone they follow or who follows them (accepted). `my_people()` gives names, handles and avatar paths of accepted follows either way. **Because of this, "my" queries must filter by owner**: `fetchMyTrips`, `fetchBoards` and `ensureWishList` use `.eq('owner_id', myUserId())` (lib/supabase.ts). `lib/friendsFeed.ts` loads followed people's trips for Home (newest first; the sample feed shows until there are any) and `useFriendTrip(id)` loads one (sample id or a real trip's uuid) for Saved. Likes and comments on real trips are in the database (Step H, below).
 - **Likes, comments and Postcards** (Step H, `20261130120000_likes_comments_postcards.sql`, owner Nov 2026): `trip_likes` (trip_id + user_id) and `trip_comments` (1–500 characters, at most 60 an hour each). You can like or comment only on trips you can see (`can_see_trip`); you delete your own, and a trip's owner can delete comments on it. `trip_reactions(trip)` gives likes and comments with names only for people you know (`i_know`: you, accepted follows either way) or the trip's owner, else "Someone" (so under-18s never show to strangers, rule 3). `trip_like_counts(trips[])` for counts. `my_postcards()`: likes and comments on your trips by others, follow requests and new followers (90 days, 100 max). `postcards_seen` + `mark_postcards_seen()` for the unread count. Tested on local Postgres including the refusals.
 - **Would you go back?** (`20261201120000_would_go_back.sql`, owner Nov 2026): `trips.would_return` and `stays.would_return` (boolean, null = not answered). `save_trip` takes `would_return` and `stay.would_return`; older app versions leave them null. Add a trip asks "Would you go back?" (Yes/No chips under the score, tap again to clear) and "Would you stay here again?" in Where you stayed. Shown on your trip (summary line, stay), a friend's trip ("Go back?" fact, "would stay again"), the share text, and place pages ("↺ 3 of 4 friends would go back", `wouldGoBack()` in friendTrips.ts; sample friends: yes from 8.5, no under 7, else not answered).
 - **Safety basics** (Step J, `20261202120000_safety_block_report_delete.sql`, owner Nov 2026; tested on local Postgres incl. refusals):

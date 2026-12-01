@@ -116,16 +116,6 @@ export const placeDetails: Record<string, PlaceDetail> = {
         "because": null,
         "score": 9.0,
         "photo": null
-      },
-      {
-        "name": "Number One Bath",
-        "type": "B&B",
-        "match": 82,
-        "featured": false,
-        "sub": "from £160 a night · Sam stayed",
-        "because": null,
-        "score": 8.5,
-        "photo": null
       }
     ],
     "eats": [
@@ -263,8 +253,8 @@ export const placeDetails: Record<string, PlaceDetail> = {
     ],
     "stays": [
       {
-        "name": "The St. Regis Bora Bora",
-        "type": "Villa",
+        "name": "The St. Regis Bora Bora Resort",
+        "type": "Hotel",
         "match": 93,
         "featured": true,
         "sub": "from £1400 a night · Overwater villas with their own plunge pool.",
@@ -448,7 +438,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
         "match": 89,
         "featured": true,
         "sub": "from £190 a night · Sea-view rooms with baths in the window.",
-        "because": "Because you loved the views at Casa Arrozal",
+        "because": "Because you loved the views at Casa do Arrozal",
         "score": null,
         "photo": null
       },
@@ -493,7 +483,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
         "photo": null
       },
       {
-        "name": "Riddle & Finns on the Beach",
+        "name": "Riddle & Finns The Beach",
         "priceLevel": 2,
         "what": "Seafood platter on the seafront",
         "score": 8.6,
@@ -765,7 +755,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
         "photo": null
       },
       {
-        "name": "Hameau Albert 1er",
+        "name": "Le Hameau Albert 1er",
         "type": "Hotel",
         "match": 87,
         "featured": false,
@@ -1109,7 +1099,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Albergo Milano, Varenna",
-        "type": "B&B",
+        "type": "Hotel",
         "match": 89,
         "featured": false,
         "sub": "from £210 a night · Sophie stayed",
@@ -1250,7 +1240,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "stays": [
       {
         "name": "Sublime Comporta",
-        "type": "Villa",
+        "type": "Hotel",
         "match": 94,
         "featured": true,
         "sub": "from £420 a night · Cabins in the pines with a natural pool.",
@@ -1259,7 +1249,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
         "photo": null
       },
       {
-        "name": "Casa Arrozal",
+        "name": "Casa do Arrozal",
         "type": "Villa",
         "match": 85,
         "featured": false,
@@ -1413,16 +1403,6 @@ export const placeDetails: Record<string, PlaceDetail> = {
         "sub": "from £380 a night · Tiny, cosy and a short walk to Nyhavn.",
         "because": "Because you liked the small, central Hôtel du Marais",
         "score": null,
-        "photo": null
-      },
-      {
-        "name": "Nyhavn Canal Flat",
-        "type": "Airbnb",
-        "match": 86,
-        "featured": false,
-        "sub": "from £230 a night · Jonah stayed",
-        "because": null,
-        "score": 8.4,
         "photo": null
       },
       {
@@ -1585,8 +1565,8 @@ export const placeDetails: Record<string, PlaceDetail> = {
         "photo": null
       },
       {
-        "name": "The Wild Rabbit Cottage",
-        "type": "Airbnb",
+        "name": "The Wild Rabbit",
+        "type": "Inn",
         "match": 85,
         "featured": false,
         "sub": "from £210 a night · Priya stayed",
@@ -1625,7 +1605,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
         "photo": null
       },
       {
-        "name": "Daylesford Farm Café",
+        "name": "The Café at Daylesford",
         "priceLevel": 2,
         "what": "Farm breakfast",
         "score": 8.6,
@@ -1754,7 +1734,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
         "photo": null
       },
       {
-        "name": "Hotel Le Lana",
+        "name": "Hôtel Le Lana",
         "type": "Hotel",
         "match": 84,
         "featured": false,
@@ -1764,7 +1744,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
         "photo": null
       },
       {
-        "name": "Hôtel des Trois Vallées",
+        "name": "Les Trois Vallées",
         "type": "Hotel",
         "match": 80,
         "featured": false,
@@ -1795,7 +1775,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "La Saulire",
-        "priceLevel": 2,
+        "priceLevel": 4,
         "what": "Classic Savoyard dinner",
         "score": 8.6,
         "from": "Mum",
@@ -1966,20 +1946,11 @@ export const placeDetails: Record<string, PlaceDetail> = {
         "photo": null
       },
       {
-        "name": "Taverna Tamam",
+        "name": "Tamam",
         "priceLevel": 2,
         "what": "Dakos salad and lamb with stamnagathi",
         "score": 9.0,
         "from": "Maya",
-        "match": 83,
-        "photo": null
-      },
-      {
-        "name": "Raki at the harbour",
-        "priceLevel": 1,
-        "what": "Raki and meze on the house",
-        "score": 8.5,
-        "from": "Priya",
         "match": 83,
         "photo": null
       },
@@ -2121,8 +2092,8 @@ export const placeDetails: Record<string, PlaceDetail> = {
         "photo": null
       },
       {
-        "name": "Es Molí House",
-        "type": "B&B",
+        "name": "Hotel Es Molí",
+        "type": "Hotel",
         "match": 85,
         "featured": false,
         "sub": "from £160 a night · Jonah stayed",
@@ -2152,7 +2123,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
         "photo": null
       },
       {
-        "name": "Es Racó d'es Teix",
+        "name": "Ca Ses Sauerschell's",
         "priceLevel": 3,
         "what": "Tasting menu on the terrace",
         "score": 9.1,
@@ -2281,7 +2252,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
         "photo": null
       },
       {
-        "name": "Hotel Die Hirschgasse",
+        "name": "Die Hirschgasse",
         "type": "Hotel",
         "match": 86,
         "featured": false,
@@ -2301,7 +2272,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
         "photo": null
       },
       {
-        "name": "Der Europäische Hof",
+        "name": "Hotel Europäischer Hof",
         "type": "Hotel",
         "match": 85,
         "featured": false,
@@ -2448,23 +2419,13 @@ export const placeDetails: Record<string, PlaceDetail> = {
     ],
     "stays": [
       {
-        "name": "Orloff Resort",
+        "name": "Orloff Boutique Hotel",
         "type": "Hotel",
         "match": 93,
         "featured": true,
-        "sub": "from £240 a night · An old captain's mansion with a shady courtyard.",
+        "sub": "from £240 a night · Maya stayed",
         "because": "Because you loved breakfast in the garden at Es Molí",
-        "score": null,
-        "photo": null
-      },
-      {
-        "name": "The Old Mill House",
-        "type": "Airbnb",
-        "match": 89,
-        "featured": false,
-        "sub": "from £140 a night · Jonah stayed",
-        "because": null,
-        "score": 9.2,
+        "score": 8.8,
         "photo": null
       },
       {
@@ -2476,21 +2437,11 @@ export const placeDetails: Record<string, PlaceDetail> = {
         "because": null,
         "score": 8.7,
         "photo": null
-      },
-      {
-        "name": "Casa Ammos",
-        "type": "Hotel",
-        "match": 82,
-        "featured": false,
-        "sub": "from £190 a night · Maya stayed",
-        "because": null,
-        "score": 8.8,
-        "photo": null
       }
     ],
     "eats": [
       {
-        "name": "Taverna Ostria",
+        "name": "Ostria",
         "priceLevel": 2,
         "what": "Grilled octopus and fava",
         "score": 9.0,
@@ -2508,7 +2459,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
         "photo": null
       },
       {
-        "name": "Sunset Bar",
+        "name": "Sunset Restaurant",
         "priceLevel": 2,
         "what": "Ouzo at sunset",
         "score": 8.6,
@@ -2654,29 +2605,9 @@ export const placeDetails: Record<string, PlaceDetail> = {
         "type": "Ryokan",
         "match": 91,
         "featured": true,
-        "sub": "from £900 a night · Arrive by boat up the river to a quiet garden ryokan.",
+        "sub": "from £900 a night · Tom stayed",
         "because": "Because you gave Riad Zitoun a 9.1",
-        "score": null,
-        "photo": null
-      },
-      {
-        "name": "Ryokan Hana",
-        "type": "Ryokan",
-        "match": 85,
-        "featured": false,
-        "sub": "from £310 a night · Tom stayed",
-        "because": null,
         "score": 9.3,
-        "photo": null
-      },
-      {
-        "name": "Machiya in Higashiyama",
-        "type": "Airbnb",
-        "match": 83,
-        "featured": false,
-        "sub": "from £160 a night · Sam stayed",
-        "because": null,
-        "score": 8.8,
         "photo": null
       },
       {
@@ -3036,16 +2967,6 @@ export const placeDetails: Record<string, PlaceDetail> = {
         "photo": null
       },
       {
-        "name": "The Lord Thynne",
-        "type": "Hotel",
-        "match": 81,
-        "featured": false,
-        "sub": "from £140 a night · Sophie stayed",
-        "because": null,
-        "score": 8.5,
-        "photo": null
-      },
-      {
         "name": "Center Parcs Longleat Forest",
         "type": "Hotel",
         "match": 80,
@@ -3064,24 +2985,6 @@ export const placeDetails: Record<string, PlaceDetail> = {
         "score": 8.2,
         "from": "Maya",
         "match": 79,
-        "photo": null
-      },
-      {
-        "name": "The Bell at Kilmington",
-        "priceLevel": 2,
-        "what": "Pub lunch",
-        "score": 8.3,
-        "from": "Mum",
-        "match": 78,
-        "photo": null
-      },
-      {
-        "name": "Center Parcs Forest Café",
-        "priceLevel": 1,
-        "what": "Pancakes for the kids",
-        "score": 7.9,
-        "from": "Sam",
-        "match": 74,
         "photo": null
       }
     ],
@@ -3365,7 +3268,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "stays": [
       {
         "name": "Gili Lankanfushi",
-        "type": "Villa",
+        "type": "Hotel",
         "match": 95,
         "featured": true,
         "sub": "from £1500 a night · Barefoot luxury. Overwater villas with no shoes allowed.",
@@ -3385,7 +3288,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Joali",
-        "type": "Villa",
+        "type": "Hotel",
         "match": 89,
         "featured": false,
         "sub": "from £1500 a night · Sophie stayed",
@@ -3395,7 +3298,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Six Senses Laamu",
-        "type": "Villa",
+        "type": "Hotel",
         "match": 86,
         "featured": false,
         "sub": "from £1100 a night · Tom stayed",
@@ -3415,7 +3318,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Four Seasons Resort Maldives at Landaa Giraavaru",
-        "type": "Villa",
+        "type": "Hotel",
         "match": 85,
         "featured": false,
         "sub": "from £1200 a night · In Baa Atoll, a UNESCO biosphere reserve known for manta rays.",
@@ -3425,15 +3328,6 @@ export const placeDetails: Record<string, PlaceDetail> = {
       }
     ],
     "eats": [
-      {
-        "name": "Sandbank dinner",
-        "priceLevel": 3,
-        "what": "Grilled reef fish on a sandbank at sunset",
-        "score": 9.3,
-        "from": "Maya",
-        "match": 91,
-        "photo": null
-      },
       {
         "name": "Ithaa Undersea",
         "priceLevel": 3,
@@ -3600,16 +3494,6 @@ export const placeDetails: Record<string, PlaceDetail> = {
         "sub": "from £140 a night · Priya stayed",
         "because": null,
         "score": 8.8,
-        "photo": null
-      },
-      {
-        "name": "Dar Lila",
-        "type": "Airbnb",
-        "match": 85,
-        "featured": false,
-        "sub": "from £330 a night · Priya stayed",
-        "because": null,
-        "score": 8.4,
         "photo": null
       }
     ],
@@ -3995,16 +3879,6 @@ export const placeDetails: Record<string, PlaceDetail> = {
         "photo": null
       },
       {
-        "name": "Lakeside Pool Villa",
-        "type": "Villa",
-        "match": 87,
-        "featured": false,
-        "sub": "from £290 a night · Tom stayed",
-        "because": null,
-        "score": 8.8,
-        "photo": null
-      },
-      {
         "name": "Disney's Animal Kingdom Lodge",
         "type": "Hotel",
         "match": 83,
@@ -4023,16 +3897,6 @@ export const placeDetails: Record<string, PlaceDetail> = {
         "because": null,
         "score": 8.4,
         "photo": null
-      },
-      {
-        "name": "Palm Resort Orlando",
-        "type": "Hotel",
-        "match": 76,
-        "featured": false,
-        "sub": "from £210 a night · Jonah stayed",
-        "because": null,
-        "score": 8.2,
-        "photo": null
       }
     ],
     "eats": [
@@ -4043,33 +3907,6 @@ export const placeDetails: Record<string, PlaceDetail> = {
         "score": 8.6,
         "from": "Mum",
         "match": 84,
-        "photo": null
-      },
-      {
-        "name": "Winter Park brunch",
-        "priceLevel": 2,
-        "what": "Pancakes on Park Avenue",
-        "score": 8.6,
-        "from": "Tom",
-        "match": 83,
-        "photo": null
-      },
-      {
-        "name": "Kathmandu Kitchen",
-        "priceLevel": 2,
-        "what": "Dinner after the parks",
-        "score": 8.2,
-        "from": "Sam",
-        "match": 80,
-        "photo": null
-      },
-      {
-        "name": "Lake Eola food trucks",
-        "priceLevel": 1,
-        "what": "Tacos by the lake on a Sunday",
-        "score": 8.3,
-        "from": "Jonah",
-        "match": 78,
         "photo": null
       }
     ],
@@ -4750,26 +4587,6 @@ export const placeDetails: Record<string, PlaceDetail> = {
         "because": null,
         "score": 8.8,
         "photo": null
-      },
-      {
-        "name": "Masseria Ulivo",
-        "type": "Villa",
-        "match": 89,
-        "featured": false,
-        "sub": "from £450 a night · Priya stayed",
-        "because": null,
-        "score": 9.0,
-        "photo": null
-      },
-      {
-        "name": "Trullo near Alberobello",
-        "type": "Airbnb",
-        "match": 86,
-        "featured": false,
-        "sub": "from £150 a night · Sophie stayed",
-        "because": null,
-        "score": 9.0,
-        "photo": null
       }
     ],
     "eats": [
@@ -4960,9 +4777,9 @@ export const placeDetails: Record<string, PlaceDetail> = {
         "photo": null
       },
       {
-        "name": "Takamaka beach shack",
+        "name": "Takamaka Café",
         "priceLevel": 1,
-        "what": "Fresh coconut and banana fritters",
+        "what": "A beach café by Anse Sévère",
         "score": 8.4,
         "from": "Maya",
         "match": 82,
@@ -5090,16 +4907,6 @@ export const placeDetails: Record<string, PlaceDetail> = {
         "sub": "from £450 a night · Art nouveau palace with a pool right on the sea.",
         "because": "Because you gave Villa Limone a 9.0",
         "score": null,
-        "photo": null
-      },
-      {
-        "name": "Palazzo Butera Rooms",
-        "type": "Airbnb",
-        "match": 90,
-        "featured": false,
-        "sub": "from £110 a night · Maya stayed",
-        "because": null,
-        "score": 8.7,
         "photo": null
       },
       {
@@ -5273,7 +5080,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Chalet Valluga",
-        "type": "Airbnb",
+        "type": "Chalet",
         "match": 89,
         "featured": false,
         "sub": "from £300 a night · Sophie stayed",
@@ -5422,7 +5229,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
         "match": 91,
         "featured": true,
         "sub": "from £230 a night · Every room looks out over Carbis Bay.",
-        "because": "Because you loved the views at Casa Arrozal",
+        "because": "Because you loved the views at Casa do Arrozal",
         "score": null,
         "photo": null
       },
@@ -5467,7 +5274,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
         "photo": null
       },
       {
-        "name": "The Hub",
+        "name": "Hub St Ives",
         "priceLevel": 1,
         "what": "Fish and chips on the harbour",
         "score": 8.2,
@@ -5606,7 +5413,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
         "photo": null
       },
       {
-        "name": "Ettington Park",
+        "name": "Ettington Park Hotel",
         "type": "Hotel",
         "match": 78,
         "featured": false,
@@ -5749,7 +5556,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
         "match": 90,
         "featured": true,
         "sub": "from £1100 a night · A private island with a long, empty beach.",
-        "because": "Because you loved the views at Casa Arrozal",
+        "because": "Because you loved the views at Casa do Arrozal",
         "score": null,
         "photo": null
       },
@@ -5785,7 +5592,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
         "photo": null
       },
       {
-        "name": "Hemingway's",
+        "name": "Hemingway's on the Beach",
         "priceLevel": 2,
         "what": "Fish tacos on the beach",
         "score": 8.5,
@@ -5931,16 +5738,6 @@ export const placeDetails: Record<string, PlaceDetail> = {
         "photo": null
       },
       {
-        "name": "Ski-in Chalet Cîmes",
-        "type": "Hotel",
-        "match": 80,
-        "featured": false,
-        "sub": "from £320 a night · Maya stayed",
-        "because": null,
-        "score": 8.5,
-        "photo": null
-      },
-      {
         "name": "Koh-I Nor",
         "type": "Hotel",
         "match": 79,
@@ -5968,15 +5765,6 @@ export const placeDetails: Record<string, PlaceDetail> = {
         "score": 8.6,
         "from": "Sophie",
         "match": 82,
-        "photo": null
-      },
-      {
-        "name": "Le Bouchon",
-        "priceLevel": 2,
-        "what": "Tartiflette after skiing",
-        "score": 8.3,
-        "from": "Sam",
-        "match": 81,
         "photo": null
       }
     ],
@@ -6226,18 +6014,8 @@ export const placeDetails: Record<string, PlaceDetail> = {
     ],
     "stays": [
       {
-        "name": "The Lord Leycester Hotel",
-        "type": "Hotel",
-        "match": 85,
-        "featured": true,
-        "sub": "from £130 a night · Old coaching inn, a short walk to the castle.",
-        "because": "Because you liked the small, central Hôtel du Marais",
-        "score": null,
-        "photo": null
-      },
-      {
         "name": "Warwick Castle Knight's Village",
-        "type": "Hotel",
+        "type": "Lodge",
         "match": 84,
         "featured": false,
         "sub": "from £220 a night · Sam stayed",
@@ -6246,8 +6024,8 @@ export const placeDetails: Record<string, PlaceDetail> = {
         "photo": null
       },
       {
-        "name": "Warwick Castle Glamping",
-        "type": "Hotel",
+        "name": "Warwick Castle Medieval Glamping",
+        "type": "Glamping",
         "match": 81,
         "featured": false,
         "sub": "from £160 a night · Sam stayed",
@@ -6268,9 +6046,9 @@ export const placeDetails: Record<string, PlaceDetail> = {
     ],
     "eats": [
       {
-        "name": "Tailors",
+        "name": "Hem",
         "priceLevel": 2,
-        "what": "Seasonal dinner in town",
+        "what": "Seasonal cooking from the Tailors team, on Market Place",
         "score": 8.6,
         "from": "Mum",
         "match": 82,
@@ -6283,15 +6061,6 @@ export const placeDetails: Record<string, PlaceDetail> = {
         "score": 8.3,
         "from": "Sophie",
         "match": 79,
-        "photo": null
-      },
-      {
-        "name": "The castle feast",
-        "priceLevel": 2,
-        "what": "Dinner with jesters and knights in Knight's Village",
-        "score": 8.3,
-        "from": "Sam",
-        "match": 75,
         "photo": null
       }
     ],
@@ -6443,7 +6212,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
         "photo": null
       },
       {
-        "name": "Bettys",
+        "name": "Bettys Café Tea Rooms",
         "priceLevel": 2,
         "what": "Afternoon tea and a Fat Rascal scone",
         "score": 8.6,
@@ -6604,7 +6373,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     ],
     "eats": [
       {
-        "name": "Emerson Spice Rooftop",
+        "name": "Emerson Spice Rooftop Tea House",
         "priceLevel": 2,
         "what": "Swahili dinner at sunset",
         "score": 9.0,
@@ -6631,7 +6400,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
         "photo": null
       },
       {
-        "name": "Forodhani Gardens",
+        "name": "Forodhani Gardens night market",
         "priceLevel": 1,
         "what": "Zanzibar pizza at the night market",
         "score": 8.5,
@@ -6758,16 +6527,6 @@ export const placeDetails: Record<string, PlaceDetail> = {
         "sub": "from £650 a night · A calm hideaway on the rock above town.",
         "because": "Because you gave Riad Zitoun a 9.1",
         "score": null,
-        "photo": null
-      },
-      {
-        "name": "Chalet Matterhorn View",
-        "type": "Airbnb",
-        "match": 89,
-        "featured": false,
-        "sub": "from £450 a night · Jonah stayed",
-        "because": null,
-        "score": 9.2,
         "photo": null
       },
       {
@@ -6956,16 +6715,6 @@ export const placeDetails: Record<string, PlaceDetail> = {
         "sub": "from £700 a night · Sam stayed",
         "because": null,
         "score": 9.2,
-        "photo": null
-      },
-      {
-        "name": "A flat in Bo-Kaap",
-        "type": "Airbnb",
-        "match": 84,
-        "featured": false,
-        "sub": "from £90 a night · Priya stayed",
-        "because": null,
-        "score": 8.6,
         "photo": null
       }
     ],
@@ -8104,16 +7853,6 @@ export const placeDetails: Record<string, PlaceDetail> = {
         "sub": "from £250 a night · Sophie stayed",
         "because": null,
         "score": 8.9,
-        "photo": null
-      },
-      {
-        "name": "A villa in Quinta do Lago",
-        "type": "Villa",
-        "match": 85,
-        "featured": false,
-        "sub": "from £350 a night · Sam stayed",
-        "because": null,
-        "score": 8.6,
         "photo": null
       }
     ],
@@ -9279,7 +9018,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
         "photo": null
       },
       {
-        "name": "Amara",
+        "name": "L'Amara",
         "type": "Apartment",
         "match": 84,
         "featured": false,
@@ -9301,9 +9040,9 @@ export const placeDetails: Record<string, PlaceDetail> = {
     ],
     "eats": [
       {
-        "name": "Les Lindarets",
+        "name": "La Crémaillère",
         "priceLevel": 2,
-        "what": "A hamlet of mountain restaurants (and goats) for lunch",
+        "what": "Lunch in the hamlet of Les Lindarets",
         "score": 8.6,
         "from": "Sam",
         "match": 85,
@@ -9442,15 +9181,6 @@ export const placeDetails: Record<string, PlaceDetail> = {
         "score": 8.6,
         "from": "Sophie",
         "match": 85,
-        "photo": null
-      },
-      {
-        "name": "Café Praxmair",
-        "priceLevel": 1,
-        "what": "Florentines and coffee in the old town",
-        "score": 8.7,
-        "from": null,
-        "match": 84,
         "photo": null
       }
     ],
@@ -9909,7 +9639,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     ],
     "stays": [
       {
-        "name": "Four Seasons Safari Lodge",
+        "name": "Four Seasons Safari Lodge Serengeti",
         "type": "Lodge",
         "match": 90,
         "featured": true,
@@ -9939,17 +9669,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
         "photo": null
       }
     ],
-    "eats": [
-      {
-        "name": "A bush breakfast",
-        "priceLevel": null,
-        "what": "Breakfast laid out under an acacia on a game drive",
-        "score": 9.2,
-        "from": "Jonah",
-        "match": 88,
-        "photo": null
-      }
-    ],
+    "eats": [],
     "dos": [
       {
         "tag": "Animals",
@@ -10911,7 +10631,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
         "photo": null
       },
       {
-        "name": "Fairview",
+        "name": "Fairview Bar & Restaurant",
         "priceLevel": 3,
         "what": "Dinner looking at the glacier",
         "score": 8.5,
@@ -11214,7 +10934,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
         "photo": null
       },
       {
-        "name": "Manta Ray Café",
+        "name": "Manta Ray",
         "priceLevel": 1,
         "what": "Wood-fired pizza in the marina",
         "score": 8.3,
@@ -11325,8 +11045,8 @@ export const placeDetails: Record<string, PlaceDetail> = {
     ],
     "stays": [
       {
-        "name": "Discovery Rottnest Island",
-        "type": "Other",
+        "name": "Discovery Resorts Rottnest Island",
+        "type": "Glamping",
         "match": 87,
         "featured": true,
         "sub": "from £200 a night · Safari tents behind Pinky Beach.",
@@ -11671,7 +11391,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
         "photo": null
       },
       {
-        "name": "Bill & Coo Suites",
+        "name": "Bill & Coo Mykonos",
         "type": "Hotel",
         "match": 88,
         "featured": false,
@@ -11979,7 +11699,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     ],
     "stays": [
       {
-        "name": "Porto Zante Villas",
+        "name": "Porto Zante Villas & Spa",
         "type": "Villa",
         "match": 89,
         "featured": true,
@@ -12677,7 +12397,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Skina",
-        "priceLevel": 3,
+        "priceLevel": 4,
         "what": "A tiny Michelin-starred Andalusian restaurant in the old town",
         "score": 9.2,
         "from": "Sophie",
@@ -12819,7 +12539,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
         "photo": null
       },
       {
-        "name": "Faustino Gran Relais & Château",
+        "name": "Faustino Gran Relais & Châteaux",
         "type": "Hotel",
         "match": 89,
         "featured": false,
@@ -13363,7 +13083,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Sobrino de Botín",
-        "priceLevel": 2,
+        "priceLevel": 3,
         "what": "The world's oldest restaurant, famous for roast suckling pig",
         "score": 8.7,
         "from": "Sam",
@@ -14051,7 +13771,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
         "photo": null
       },
       {
-        "name": "Il Pescatore, Porto Cervo",
+        "name": "Quattropassi al Pescatore",
         "priceLevel": 3,
         "what": "Grilled fish by the old marina",
         "score": 8.6,
@@ -14924,15 +14644,6 @@ export const placeDetails: Record<string, PlaceDetail> = {
         "score": 8.7,
         "from": "Maya",
         "match": 85,
-        "photo": null
-      },
-      {
-        "name": "Restaurant Prévôt",
-        "priceLevel": 3,
-        "what": "Michelin-starred cooking in Cavaillon, famous for its melon menu",
-        "score": 8.6,
-        "from": null,
-        "match": 83,
         "photo": null
       }
     ],

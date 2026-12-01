@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 
 import { colors } from '@/constants/theme';
 import { placeMaps, type MapPin } from '@/lib/placeMaps';
+import { placeMapImages } from '@/lib/placeMapImages';
 import { Text } from './Text';
 
 /**
@@ -32,8 +33,8 @@ export function AreaMap({
   const map = placeMaps[slug];
   const body = (
     <View style={{ width, height, backgroundColor: colors.sand, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel={`Map of ${name}`}>
-      {map?.image ? (
-        <Image source={map.image} style={{ width, height: Math.min(height, (width * 250) / 400) }} contentFit="cover" />
+      {placeMapImages[slug] ? (
+        <Image source={placeMapImages[slug]} style={{ width, height: Math.min(height, (width * 250) / 400) }} contentFit="cover" />
       ) : (
         <Text variant="tiny">Map of {name}</Text>
       )}

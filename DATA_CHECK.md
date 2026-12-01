@@ -1,6 +1,18 @@
 # Data check: hotels and restaurants
 
-*Made 2026-12-01 for the owner's review (1 Dec 2026). Nothing has been changed or removed yet.*
+*Made 2026-12-01 for the owner's review. **The owner said "fix them all" (1 Dec 2026); what was done is below.** The tables further down are the original findings.*
+
+## What was fixed (1 Dec 2026)
+
+**Removed from destination pages (30):** descriptions posing as places, closed places and names no source could find: Number One Bath; Nyhavn Canal Flat (Copenhagen); Raki at the harbour (Crete); The Old Mill House and Casa Ammos (Hydra); Ryokan Hana and Machiya in Higashiyama (Kyoto); The Lord Thynne, The Bell at Kilmington and Center Parcs Forest Café (Longleat); Sandbank dinner (Maldives); Dar Lila (Marrakech); Lakeside Pool Villa, Palm Resort Orlando, Winter Park brunch, Kathmandu Kitchen and Lake Eola food trucks (Orlando); Masseria Ulivo and Trullo near Alberobello (Puglia); Palazzo Butera Rooms (Palermo); Ski-in Chalet Cîmes and Le Bouchon (Val Thorens); The Lord Leycester Hotel (closed 2016) and The castle feast (Warwick); Chalet Matterhorn View (Zermatt); A flat in Bo-Kaap (South Africa); A villa in Quinta do Lago (Algarve); Café Praxmair (Kitzbühel, closed 2023); A bush breakfast (Tanzania); Restaurant Prévôt (Provence, closed 2023). Their map pins went too, and Tanzania now has no "Where to eat".
+
+**Swapped for the real place the check found:** Tailors (closed) → **Hem**, the same team's restaurant on the same site; "Takamaka beach shack" → **Takamaka Café**, Anse Sévère (not on the map until its position is looked up); "Les Lindarets" (a hamlet) → **La Crémaillère**, a restaurant there.
+
+**Example friends' posts:** Maya's Hydra post now says she stayed at **Orloff Boutique Hotel**, and Tom's Kyoto post **Hoshinoya Kyoto** (example scores, as before).
+
+**Corrected (52):** proper names (e.g. Minos Palace Resort, Mitsis Selection Laguna, The Royal Blue Resort, Hotel Es Molí, Ca Ses Sauerschell's (was Es Racó d'es Teix), Orloff Boutique Hotel, Ostria, Hub St Ives, Hemingway's on the Beach, Les Trois Vallées, Quattropassi al Pescatore, Bill & Coo Mykonos…), types (Maldives resorts and St. Regis Bora Bora are hotels, not villas; Albergo Milano and Es Molí are hotels, not B&Bs; Chalet Valluga is a catered chalet; Warwick's Knight's Village lodges and glamping), and price levels (La Saulire and Skina ££££, Sobrino de Botín £££, Ca Ses Sauerschell's £££). Names where ours was right but shorter (Hotel Leto, Santiago de Alfama, Lindos Blu…) were left as they are.
+
+**Hotel guide:** the 357 hotels OpenStreetMap couldn't find were web-checked: 265 confirmed with a source, and these fixed: renamed (Aman Rosa Alpina, Beijing Yihe Hotel (was Aman Summer Palace), Awasi Mendoza (was Cavas Wine Lodge), Rosewood Matakauri, Rosewood Kauri Cliffs, Octant Furnas) and proper names (Bvlgari Resort Dubai, Les Barmes de l'Ours, Calcot Manor & Spa, Raes on Wategos, The Pavilions at MONA, Anantara Qasr Al Sarab, Lido Palace, The PuLi Shanghai, Hydrea, Mount Nelson, Cap Juluca, Hotel Cipriani, Palácio de Seteais, Casa Pestagua, The Cotton House…); Kasiiya Papagayo (closed) removed. **Still to check: 81 guide hotels** the search couldn't reach this time (none removed: not checked isn't the same as not real), and two single-source claims left unchanged until confirmed (Park Hyatt Mallorca → "Cap Vermell Grand Hotel"; Gran Hotel Atlantis Bahía Real → "Secrets Bahía Real").
 
 ## In short
 

@@ -268,7 +268,7 @@ export const rows = {
       "slug": "hydra",
       "kind": "Eat",
       "match": "95% match",
-      "name": "Taverna Ostria",
+      "name": "Ostria",
       "where": "Hydra, Greece",
       "because": "Because you gave Da Adolfo in Positano a 9.4",
       "friends": "2 friends have been too",
@@ -281,26 +281,6 @@ export const rows = {
       "name": "Du Pain et des Idées",
       "where": "Paris, France",
       "because": "Because you loved the corner boulangerie in Paris",
-      "friends": "1 friend has been too",
-      "photo": null
-    },
-    {
-      "slug": "puglia",
-      "kind": "Stay",
-      "match": "94% match",
-      "name": "Masseria Ulivo",
-      "where": "Polignano a Mare, Puglia, Italy",
-      "because": "Because you gave Riad Zitoun a 9.1",
-      "friends": "1 friend has been too",
-      "photo": null
-    },
-    {
-      "slug": "maldives",
-      "kind": "Eat",
-      "match": "94% match",
-      "name": "Sandbank dinner",
-      "where": "The Maldives, Indian Ocean",
-      "because": "Because you gave Sal in Comporta a 9.0",
       "friends": "1 friend has been too",
       "photo": null
     },
@@ -365,16 +345,6 @@ export const rows = {
       "photo": null
     },
     {
-      "slug": "hydra",
-      "kind": "Stay",
-      "match": "90% match",
-      "name": "Casa Ammos",
-      "where": "Hydra, Greece",
-      "because": "Because you gave Villa Limone a 9.0",
-      "friends": "2 friends have been too",
-      "photo": null
-    },
-    {
       "slug": "paris",
       "kind": "Drink",
       "match": "90% match",
@@ -388,7 +358,7 @@ export const rows = {
       "slug": "hydra",
       "kind": "Drink",
       "match": "89% match",
-      "name": "Sunset Bar",
+      "name": "Sunset Restaurant",
       "where": "Hydra, Greece",
       "because": "Because you loved Pego beach at 8pm",
       "friends": "2 friends have been too",
@@ -441,16 +411,6 @@ export const rows = {
       "name": "Domes of Elounda",
       "where": "Crete, Greece",
       "because": "Because you gave Villa Limone a 9.0",
-      "friends": "1 friend has been too",
-      "photo": null
-    },
-    {
-      "slug": "orlando",
-      "kind": "Café",
-      "match": "86% match",
-      "name": "Winter Park brunch",
-      "where": "Orlando, Florida, USA",
-      "because": "Because you loved the corner boulangerie in Paris",
       "friends": "1 friend has been too",
       "photo": null
     },
@@ -1887,13 +1847,6 @@ export const board: BoardItem[] = [
   },
   {
     "photo": null,
-    "kind": "Ryokan",
-    "name": "Ryokan Hana",
-    "sub": "Kyoto · from £310 a night · 9.3",
-    "slug": null
-  },
-  {
-    "photo": null,
     "kind": "Collection",
     "name": "Long lunches",
     "sub": "Tables friends never wanted to leave",
@@ -1918,7 +1871,7 @@ export const board: BoardItem[] = [
     "photo": null,
     "kind": "Eat",
     "name": "Grilled octopus and fava",
-    "sub": "Taverna Ostria, Hydra · ££",
+    "sub": "Ostria, Hydra · ££",
     "slug": "hydra"
   },
   {
@@ -1939,15 +1892,8 @@ export const board: BoardItem[] = [
   {
     "photo": null,
     "kind": "Villa",
-    "name": "Casa Arrozal",
+    "name": "Casa do Arrozal",
     "sub": "Comporta · from £280 a night · 8.9",
-    "slug": null
-  },
-  {
-    "photo": null,
-    "kind": "Villa",
-    "name": "Lakeside Pool Villa",
-    "sub": "Orlando · from £290 a night · 8.8",
     "slug": null
   },
   {
@@ -2015,7 +1961,7 @@ export const friendsFeed: FeedItem[] = [
     "quote": "“No cars, just donkeys and swimming off the rocks.”",
     "score": 9.4,
     "stayType": "Hotel",
-    "stayName": "Casa Ammos",
+    "stayName": "Orloff Boutique Hotel",
     "stayScore": 8.8,
     "slug": "hydra",
     "posted": "2 hours ago"
@@ -2045,7 +1991,7 @@ export const friendsFeed: FeedItem[] = [
     "quote": null,
     "score": 9.5,
     "stayType": "Ryokan",
-    "stayName": "Ryokan Hana",
+    "stayName": "Hoshinoya Kyoto",
     "stayScore": 9.3,
     "slug": "kyoto",
     "posted": "3 days ago"

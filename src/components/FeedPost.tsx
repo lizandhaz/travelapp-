@@ -20,7 +20,7 @@ import { FeedActions } from './TripActions';
 /**
  * One post in "Your feed" (owner, Nov 2026, borrowing the structure of a feed like Beli's, in COVA's own style):
  * edge to edge with a hairline between posts, no card box. Top to bottom: their face, their name and our score stamp;
- * a grey details line ("6 nights · as a couple · stayed at Casa Ammos"); a strip you swipe sideways (the flip postcard, then their other
+ * a grey details line ("6 nights · as a couple · stayed at Orloff Boutique Hotel"); a strip you swipe sideways (the flip postcard, then their other
  * photos); "14 likes · 2 comments"; like, comment, share and save; when they posted it.
  * Owner, 1 Dec 2026 ("everything about a friend's trip should fit on the postcard"): nothing in a post opens the trip
  * page. Their face and name open their profile, the place's name on the postcard opens the place, and tapping the

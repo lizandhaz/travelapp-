@@ -204,6 +204,14 @@ export default function Settings() {
               {findFriends === 'A' ? 'A small Find friends button beside “Your feed”, while you follow nobody.' : 'No Find friends prompt in the feed. The button at the top of Home stays.'}
             </Text>
           </View>
+          {/* TEMPORARY (owner, 1 Dec 2026): every postcard state on one screen. */}
+          <Pressable onPress={() => router.push('/postcard-preview')} accessibilityRole="link" style={{ padding: 16, flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: 1, borderTopColor: colors.line }}>
+            <View style={{ flex: 1 }}>
+              <Text variant="strong">Postcard preview</Text>
+              <Text variant="small">Feed postcards with a little, some and a lot on them.</Text>
+            </View>
+            <Text variant="link">Open →</Text>
+          </Pressable>
         </Section>
         <Section label="Your taste">
           <Pressable onPress={() => router.push('/setup')} accessibilityRole="link" style={{ padding: 16, flexDirection: 'row', alignItems: 'center', gap: 12 }}>

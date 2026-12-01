@@ -553,6 +553,8 @@ export function friendTripItem(trip: FriendTrip): FeedItem {
     stayName: trip.stay?.name ?? '',
     stayScore: trip.stay?.score ?? null,
     slug: trip.slug,
+    eats: trip.eats.map((e) => e.name),
+    tip: trip.tips[0]?.tip ?? null,
   };
 }
 

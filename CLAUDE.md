@@ -98,18 +98,25 @@ src/
                           friends" bar and ask.tsx). **TEMPORARY A/B** (lib/feedTrial.ts, Settings → Try out, kept on the phone): A = a small
                           person-with-a-plus button beside "Your feed" while you follow (or have asked to follow) nobody, → people.tsx; B = no
                           prompt in the feed. Remove the loser, the Settings section and feedTrial.ts once the owner chooses. Each post (components/FeedPost.tsx) runs edge to edge with a
-                          hairline between posts, no card: face (→ profile), the friend's name in bold (→ the trip) with the score as our
-                          ScoreStamp on the right; a grey details line ("6 nights · as a couple", no country: it's on the photo); a strip you
-                          swipe sideways: the flip postcard (FlipCard `stamp={false}`: the photo with the place's name in big serif and the country
-                          as a spaced label over a dark gradient, the month at the top, "Tap to turn over" on the first post; no stamp, as the
-                          header has it), then their other photos (real trips: photos after the cover; example posts with a photo of their own:
-                          the place's other photos; example posts without one stay a single postcard). Their words only on the postcard's back,
-                          which no longer says "Maya wrote" (the words sit in the middle of the left side; no words: that side stays empty, never a
-                          repeat of the place and month) and has no stamp (30 Nov: the header shows the score; the right side is postmark, place,
-                          Stayed at, Their trip). "14 likes · 2 comments"; like,
-                          comment, share, and on the right Want to go (outline star, one board load for the whole feed: useWishBoard) and save
-                          (TripActions FeedActions); when they posted it ("2 hours ago", "7 November") in small grey. A dozen posts are drawn,
-                          more as you scroll (useTripsWindow). Earlier (still used on a friend's trip page, FlipPostcard):
+                          hairline between posts, no card. **Owner, 1 Dec 2026: "everything about a friend's trip should fit on the postcard,
+                          with the rest left to their profile"; nothing in a post opens the trip page.** Header: face + name in bold (one
+                          button → their profile: /user/[ownerId] for real people, the sample profile otherwise) and a grey details line ("6
+                          nights · as a couple"), the score as our ScoreStamp on the right. A strip you swipe sideways: the flip postcard
+                          (FlipCard `stamp={false}`; tap = turn over, tapping the place's name = its place page), then their other photos (just
+                          photos, they open nothing; real trips: photos after the cover; example posts with a photo of their own: the place's
+                          other photos). "14 likes · 2 comments"; like, comment, share and save (TripActions FeedActions; no Want to go since
+                          1 Dec); when they posted it in small grey. A dozen posts are drawn, more as you scroll (useTripsWindow).
+                          **The postcard (components/FeedPostcards.tsx)**: front = the trip's photo, else the place's, else a soft map with a pin;
+                          the month at the top; the place's name big (lib/postcardPlace.ts `postcardPlace()`: the city or place as the title,
+                          the country as the small spaced label, a country on its own = title with no label, never the same name twice; used
+                          by every postcard: feed, profiles, trips grid) sized by `fitTitle()` to at most two lines. Back (`backOf()`: message,
+                          Stayed at, Ate at (two at most), Top tip (one line); example posts take restaurants and tip from the sample trip):
+                          message + details on a wide card (≥ 340) = two columns with a thin line; on a narrow card = message on top, a line,
+                          then one line per detail ("STAYED AT  Le Sirenuse"); message only or details only = centred; the message ends in "…"
+                          after as many lines as fit. Nothing on the back: the card doesn't turn over and has no "Tap to turn over" (the hint is
+                          on the first post only). Front and back share one fixed box. **Temporary:** app/postcard-preview.tsx (Settings → Try
+                          out → Postcard preview) shows every state (minimal, message only, hotel only, medium, full, country only, long name);
+                          remove once the owner signs off. Earlier (still used on a friend's trip page, FlipPostcard):
                           is a FlipPostcard (components/FeedPostcards.tsx): the front is the trip's photo, else the place's, else MapFront (a
                           muted map around the place with a terracotta pin and the name), with the score stamp and the month as plain small
                           capitals ("JUN 2026", Postmark; no circle) and "Tap to turn over" (first card only, overnight audit Nov 2026); tapping turns it (Animated rotateY) to a real
@@ -293,7 +300,8 @@ src/
                           AreaMap.types.ts. AreaMap.web.tsx: plain stand-in with town names, drag and +/−, the same pins and camera
     MapPins.tsx           Shared by both maps: SPOT_KINDS (one olive colour for all; the icon per kind), KindIcon / KindBadge (also the list and chips), Pin, ClusterBubble,
                           names, ShowAllButton and useMapCamera (start framed, re-frame on filter, glide to a picked spot above the card)
-    FriendTripPage.tsx    The small page a friend's trip opens on (see postcard/[id])
+    FriendTripPage.tsx    The small page a friend's trip opens on (see postcard/[id]): FlipPostcard (whose back now holds where they stayed, ate
+                          and a tip), who + Like/Comment/Save, "More about <place> →", Report. Kept for profiles, Postcards, Saved and place pages
     FeedPost.tsx          One post in Home's "Your feed" (see (tabs)/index.tsx)
     TripActions.tsx       Like (heart + count), Comment (sheet: comments, then the box to write in along the bottom (owner's preference, Nov 2026),
                           lifted above the keyboard by useKeyboardOverlap (measures the sheet against the keyboard's top; KeyboardAvoidingView

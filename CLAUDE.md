@@ -195,7 +195,7 @@ src/
                           places tagged ≥ 0.5, or with enough matching things (TASTE_TOPIC `min`; never for ski/hiking/outdoors)
     map.tsx               The full travel map: yours, or someone else's (?user=<id> real person, ?who=<id> example friend; owner 1 Dec 2026),
                           only what they share with you (lib/travelPlaces.ts loadUserMap; locked line otherwise). All/Been/Want to go, names on
-                          pins, pinch to zoom (iPhone), Whole world, place chips; tap a pin → small card (place · country · Been/Want to go, "See
+                          pins, pinch to zoom (iPhone), starts on the whole world ("Zoom in" frames the places), place chips; tap a pin → small card (place · country · Been/Want to go, "See
                           Priya's trip →" / "More about X →"); on someone else's map "Compare with my map" rings places you've both been (olive)
                           and theirs on your Want to go (terracotta) with "Priya's been to 3 places on your list".
                           The map has a fixed pixel size (`mapSize()`: app width less gutters, height from the aspect ratio) and is framed on
@@ -285,7 +285,7 @@ src/
                           same tone per name, not blush squares), sorting helpers (used by Explore and collection pages)
     lists.tsx             ListCover (photo collage), PlaceThumb, WishStar, WantToGoButton, photoForItem, placeSlugForItem
     TravelMap.tsx         TravelMapCard (every profile the same, owner 1 Dec 2026: title "Your travel map" / "Priya's travel map" + "11 countries",
-                          calm map zoomed to the places, key "9 been · 7 want to go", "Open map" → map.tsx; nothing on it = no map), TravelMapLocked
+                          calm map of the whole world on every profile, key "9 been · 7 want to go", "Open map" → map.tsx; nothing on it = no map), TravelMapLocked
                           ("Priya shares their travel map with followers") and
                           TravelMapFull (map screen: names placed so they don't overlap, filters, pinch zoom, place chips)
     place.tsx             Place page pieces (stay/eat/do cards have a bookmark to save that spot to a board under its place): YourScore ("Your score" with no word after it, owner Nov 2026), PlaceFacts (Best time / Stays as plain text, no boxes), PlaceMapSection

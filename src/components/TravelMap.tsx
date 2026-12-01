@@ -189,13 +189,14 @@ const cardStyle = {
 
 /**
  * The travel map on a profile, the same on every profile (owner, 1 Dec 2026: "the same map on other users' profiles"):
- * a title ("Your travel map" / "Priya's travel map") with the countries on the right, a calm map zoomed to the places
+ * a title ("Your travel map" / "Priya's travel map") with the countries on the right, a calm map of the whole world
  * (pins only), then a light key ("9 been · 7 want to go") and "Open map" (the full map, `href`). With nothing on it,
  * there's no map.
  */
 export function TravelMapCard({ been, wish, title, countries, href }: { been: MapPlace[]; wish: MapPlace[]; title: string; countries: number; href: string | null }) {
   const pins = useMemo(() => [...toPins(wish, 'wish'), ...toPins(been, 'been')], [been, wish]);
-  const view = frame(pins, false);
+  // Always the whole world, on every profile (owner, 1 Dec 2026: other people's maps zoomed in on their area, unlike yours).
+  const view = frame(pins, true);
   if (!been.length && !wish.length) return null;
   return (
     <View style={{ marginHorizontal: GUTTER, marginTop: 26, gap: 10 }}>
@@ -274,7 +275,8 @@ export function TravelMapLocked({ first, canFollow }: { first: string; canFollow
  */
 export function TravelMapFull({ been, wish, whose = null, mine = null }: { been: MapPlace[]; wish: MapPlace[]; /** Their first name, or null for your own map. */ whose?: string | null; /** Your places, to compare with theirs. */ mine?: { been: MapPlace[]; wish: MapPlace[] } | null }) {
   const [show, setShow] = useState<Show>('all');
-  const [whole, setWhole] = useState(false);
+  // Starts on the whole world, like the profile card; "Zoom in" frames the places.
+  const [whole, setWhole] = useState(true);
   const [picked, setPicked] = useState<Pin | null>(null);
   const [comparing, setComparing] = useState(false);
   const compare = useMemo(() => (mine ? compareMaps({ been }, mine) : null), [been, mine]);

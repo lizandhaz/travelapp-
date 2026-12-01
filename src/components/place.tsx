@@ -13,6 +13,7 @@ import { getTrip, tripId } from '@/lib/friendTrips';
 import { personHref } from '@/lib/samplePeople';
 import { photoForActivity } from '@/lib/sample';
 import { parseStaySub } from '@/lib/placeFeatures';
+import { PRICE_WORDS, priceLevelText } from '@/lib/currency';
 import { PhotoFill, PhotoTile } from './Photo';
 import { Avatar } from './Avatar';
 import { Row } from './cards';
@@ -140,8 +141,8 @@ export function SaidList({ items, slug }: { items: PlaceDetail['said']; slug: st
 /** Price bands for "Where to stay" (owner, Nov 2026: filter stays by budget). */
 /**
  * "Up to £X a night": drag (or tap) along the bar to set the most you'd pay (owner, Nov 2026: no broad buckets). It runs
- * from this place's cheapest stay to its dearest in £10 steps, with a small dot for each stay's price; all the way to
- * the right is any price. Screen readers swipe up/down to change it by £10.
+ * from this place's cheapest stay to its dearest in £10 steps; all the way to the right is any price (owner, 1 Dec 2026:
+ * a clean line with just the handle, no dot per stay). Screen readers swipe up/down to change it by £10.
  */
 export function PriceSlider({ prices, value, onChange, shown, total }: { prices: number[]; value: number | null; onChange: (v: number | null) => void; shown: number; /** All the stays, priced or not (defaults to the priced ones). */ total?: number }) {
   const width = useRef(1);
@@ -190,9 +191,6 @@ export function PriceSlider({ prices, value, onChange, shown, total }: { prices:
         <View pointerEvents="none" style={{ height: 6, borderRadius: 3, backgroundColor: colors.line, overflow: 'hidden' }}>
           <View style={{ width: `${pct(at)}%`, height: 6, backgroundColor: colors.olive }} />
         </View>
-        {prices.map((p, i) => (
-          <View key={i} pointerEvents="none" style={{ position: 'absolute', left: `${pct(p)}%`, marginLeft: -3, width: 6, height: 6, borderRadius: 3, backgroundColor: p <= at ? colors.card : colors.muted, opacity: p <= at ? 1 : 0.5 }} />
-        ))}
         <View
           pointerEvents="none"
           style={{
@@ -283,7 +281,6 @@ export function StayRow({
                 style={({ pressed }) => ({ opacity: pressed ? 0.88 : 1 })}
               >
                 <SpotCard
-                  tone={PIN_TONES[i % PIN_TONES.length]}
                   icon={<BedIcon color={colors.olive} size={18} />}
                   kind={s.type}
                   name={s.name}
@@ -329,19 +326,17 @@ export function StayRow({
 /** How many stays the sideways row shows before "See all" (owner, Nov 2026: dozens of hotels for big places). */
 const ROW_MAX = 8;
 
-/**
- * Hotels and restaurants on a place page (owner, Nov 2026): no photos until friends add their own, just
- * soft coloured cards in a row that scrolls sideways.
- */
-const PIN_TONES = [colors.sageSoft, colors.blushSoft, colors.skySoft, colors.champagneSoft];
-
 /** A row of spot cards that scrolls sideways (owner, Nov 2026: a scroll, not a long section). */
 function Pinboard({ items }: { items: React.ReactNode[] }) {
   return <Row gap={12}>{items}</Row>;
 }
 
+/**
+ * One hotel or restaurant on a place page (owner, 1 Dec 2026: "none of these colours mean anything"): every card the
+ * same warm cream with a hairline border; the only colour is one small tag when it says something ("We think you'd like
+ * it", "You loved this"). No photos until friends add their own.
+ */
 function SpotCard({
-  tone,
   icon,
   kind,
   name,
@@ -355,7 +350,6 @@ function SpotCard({
   quietLast = false,
   loved = false,
 }: {
-  tone: string;
   icon: React.ReactNode;
   kind: string | null;
   name: string;
@@ -372,26 +366,20 @@ function SpotCard({
   loved?: boolean;
 }) {
   return (
-    <View accessible accessibilityLabel={a11y} style={{ width: tall ? 200 : 180, minHeight: 230, borderRadius: radius.lg, backgroundColor: tone, padding: 14, paddingTop: 16, borderWidth: featured ? 2 : 0, borderColor: colors.olive }}>
+    <View accessible accessibilityLabel={a11y} style={{ width: tall ? 200 : 180, minHeight: 230, borderRadius: radius.lg, backgroundColor: colors.card, padding: 14, paddingTop: 16, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingRight: 30 }}>
-        <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' }}>{icon}</View>
+        <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: colors.bg, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' }}>{icon}</View>
         {!!kind && (
           <Text variant="label" numberOfLines={1} style={{ fontSize: 10, flexShrink: 1 }}>
             {kind}
           </Text>
         )}
       </View>
-      {loved ? (
-        <View style={{ alignSelf: 'flex-start', marginTop: 10, backgroundColor: colors.card, borderRadius: radius.pill, paddingHorizontal: 9, paddingVertical: 3 }}>
-          <Text variant="tiny" numberOfLines={1} style={{ color: colors.accentDeep, fontFamily: fonts.sansSemiBold }}>
-            ♥ You loved this
-          </Text>
-        </View>
-      ) : featured && (
-        // Its own line near the top, so it never wraps beside the score stamp (owner, Nov 2026).
-        <View style={{ alignSelf: 'flex-start', marginTop: 10, backgroundColor: colors.card, borderRadius: radius.pill, paddingHorizontal: 9, paddingVertical: 3 }}>
+      {(loved || featured) && (
+        // One quiet tag, on its own line near the top so it never wraps beside the score stamp (owner, Nov 2026).
+        <View style={{ alignSelf: 'flex-start', marginTop: 10, backgroundColor: colors.sageSoft, borderRadius: radius.pill, paddingHorizontal: 9, paddingVertical: 3 }}>
           <Text variant="tiny" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ color: colors.olive, fontFamily: fonts.sansSemiBold }}>
-            ✦ We think you’d like it
+            {loved ? '♥ You loved this' : '✦ We think you’d like it'}
           </Text>
         </View>
       )}
@@ -448,29 +436,77 @@ function WithSave({ at, name, kind, onDark = false, children }: { at?: SpotPlace
   );
 }
 
-/** Where to eat: soft cards with what to order, price and your score (no photos until friends add them). */
+/**
+ * Where to eat: a price filter (owner, 1 Dec 2026: £ / ££ / £££ / ££££, more than one at once, in the user's own
+ * currency from each restaurant's stored level), then cards with what to order, the price level and your score.
+ */
 export function EatRow({ eats, at }: { eats: PlaceDetail['eats']; at?: SpotPlace }) {
+  const [levels, setLevels] = useState<number[]>([]);
+  const present = [1, 2, 3, 4].filter((l) => eats.some((e) => e.priceLevel === l));
+  const shown = levels.length ? eats.filter((e) => e.priceLevel != null && levels.includes(e.priceLevel)) : eats;
   return (
     <View style={{ marginTop: 40 }}>
       <SectionHeader>Where to eat</SectionHeader>
+      {present.length >= 2 && <PriceLevels present={present} chosen={levels} onChange={setLevels} shown={shown.length} total={eats.length} />}
       <Pinboard
-        items={eats.map((e, i) => (
+        items={shown.map((e, i) => (
           <WithSave key={e.name} at={at} name={e.name} kind="eat">
             <SpotCard
-              tone={PIN_TONES[(i + 1) % PIN_TONES.length]}
-              icon={<ForkIcon color={colors.accentDeep} size={17} />}
-              kind={e.price}
+              icon={<ForkIcon color={colors.olive} size={17} />}
+              kind={priceLevelText(e.priceLevel)}
               name={e.name}
               lines={[e.what]}
               score={e.score}
-              scoreTone="stamp"
+              scoreTone="olive"
               tall={i % 3 === 1}
               footer={e.from ? `${e.from}’s pick` : null}
-              a11y={[e.name, e.price ? `price ${e.price}` : null, e.what, e.score != null ? `${formatScore(e.score)} out of 10` : null, e.from ? `from ${e.from}` : null].filter(Boolean).join(', ')}
+              a11y={[e.name, e.priceLevel ? PRICE_WORDS[e.priceLevel] : null, e.what, e.score != null ? `${formatScore(e.score)} out of 10` : null, e.from ? `from ${e.from}` : null].filter(Boolean).join(', ')}
             />
           </WithSave>
         ))}
       />
+    </View>
+  );
+}
+
+/**
+ * The restaurants' price filter, laid out like the stays' price slider: what's chosen in serif with "3 of 5 places" on
+ * the right, then small chips (All, £, ££ …) where you can pick more than one.
+ */
+function PriceLevels({ present, chosen, onChange, shown, total }: { present: number[]; chosen: number[]; onChange: (v: number[]) => void; shown: number; total: number }) {
+  const label = chosen.length ? [...chosen].sort().map((l) => priceLevelText(l)).join(' and ') : 'Any price';
+  const chip = (key: string, text: string, on: boolean, onPress: () => void, a11y: string) => (
+    <Pressable
+      key={key}
+      onPress={onPress}
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked: on }}
+      accessibilityLabel={a11y}
+      hitSlop={4}
+      style={{ height: 32, minWidth: 44, paddingHorizontal: 12, borderRadius: radius.pill, borderWidth: 1, borderColor: on ? colors.action : colors.line, backgroundColor: on ? colors.action : colors.card, alignItems: 'center', justifyContent: 'center' }}
+    >
+      <Text style={{ fontFamily: fonts.sansMedium, fontSize: 13, lineHeight: 17, color: on ? colors.onDark : colors.ink }}>{text}</Text>
+    </Pressable>
+  );
+  return (
+    <View style={{ paddingHorizontal: GUTTER, marginBottom: 16, gap: 10 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
+        <Text style={{ fontFamily: fonts.display, fontSize: 18, lineHeight: 24, color: colors.ink }} accessibilityLiveRegion="polite">
+          {label}
+        </Text>
+        <Text variant="tiny">
+          {shown} of {total} {total === 1 ? 'place' : 'places'}
+        </Text>
+      </View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        {chip('all', 'All', !chosen.length, () => onChange([]), 'Any price')}
+        {present.map((l) =>
+          chip(String(l), priceLevelText(l) ?? '', chosen.includes(l), () => {
+            const next = chosen.includes(l) ? chosen.filter((x) => x !== l) : [...chosen, l];
+            onChange(next);
+          }, PRICE_WORDS[l]),
+        )}
+      </View>
     </View>
   );
 }

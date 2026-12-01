@@ -16,12 +16,16 @@ import { Text } from './Text';
 /** One spot on a place's map, numbered as in the list under it. */
 export type MapSpot = { n: number; name: string; kind: string; pos: LatLng };
 
-/** Each kind of spot: its colour, what goes on top of it, its icon and its name. Hidden gems sit with things to do. */
+/**
+ * Each kind of spot: its name, and the one colour every pin and numbered circle shares (owner, 1 Dec 2026: colours that
+ * mean nothing look odd). The icon (bed, fork, star, sparkle) says what kind of spot it is.
+ */
+const PIN = { colour: colors.action, on: colors.onDark };
 export const SPOT_KINDS: Record<string, { colour: string; on: string; label: string }> = {
-  Stay: { colour: colors.olive, on: colors.onDark, label: 'Stay' },
-  Eat: { colour: colors.accentDeep, on: colors.onDark, label: 'Eat' },
-  Do: { colour: colors.skyDeep, on: colors.onDark, label: 'Do' },
-  'Hidden gem': { colour: colors.gold, on: colors.ink, label: 'Hidden gem' },
+  Stay: { ...PIN, label: 'Stay' },
+  Eat: { ...PIN, label: 'Eat' },
+  Do: { ...PIN, label: 'Do' },
+  'Hidden gem': { ...PIN, label: 'Hidden gem' },
 };
 export const kindOf = (kind: string) => SPOT_KINDS[kind] ?? SPOT_KINDS.Do;
 
@@ -247,7 +251,7 @@ function Pin({ at, spot, picked, stay, onPress }: { at: [number, number]; spot: 
   );
 }
 
-/** Spots too close to tell apart at this zoom: a dark circle with how many. Tap to zoom in until they separate. */
+/** Spots too close to tell apart at this zoom: a round circle with how many (pins are tags with an icon). Tap to zoom in until they separate. */
 function ClusterBubble({ at, members, onPress }: { at: [number, number]; members: MapSpot[]; onPress: () => void }) {
   const size = members.length >= 10 ? 40 : 34;
   const together = sameSpot(members);
@@ -264,7 +268,7 @@ function ClusterBubble({ at, members, onPress }: { at: [number, number]; members
         width: size,
         height: size,
         borderRadius: size / 2,
-        backgroundColor: colors.ink,
+        backgroundColor: colors.action,
         borderWidth: 2.5,
         borderColor: colors.bg,
         alignItems: 'center',
@@ -277,12 +281,6 @@ function ClusterBubble({ at, members, onPress }: { at: [number, number]; members
       }}
     >
       <Text style={{ fontFamily: fonts.sansBold, fontSize: 14, lineHeight: 17, color: colors.onDark }}>{members.length}</Text>
-      {/* A dot per kind inside, so you can tell a cluster of restaurants from a cluster of hotels. */}
-      <View style={{ position: 'absolute', bottom: -5, flexDirection: 'row', gap: 2 }}>
-        {[...new Set(members.map((m) => (m.kind === 'Hidden gem' ? 'Do' : m.kind)))].map((k) => (
-          <View key={k} style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: kindOf(k).colour, borderWidth: 1.5, borderColor: colors.bg }} />
-        ))}
-      </View>
     </Pressable>
   );
 }

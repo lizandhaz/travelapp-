@@ -110,9 +110,9 @@ src/
                           the month at the top; the place's name big (lib/postcardPlace.ts `postcardPlace()`: the city or place as the title,
                           the country as the small spaced label, a country on its own = title with no label, never the same name twice; used
                           by every postcard: feed, profiles, trips grid) sized by `fitTitle()` to at most two lines. Back (`backOf()`: message,
-                          Stayed at, Ate at (two at most), Top tip (one line); example posts take restaurants and tip from the sample trip):
-                          message + details on a wide card (≥ 340) = two columns with a thin line; on a narrow card = message on top, a line,
-                          then one line per detail ("STAYED AT  Le Sirenuse"); message only or details only = centred; the message ends in "…"
+                          Stayed at, Ate at (two at most), Top tip (all of it: tips are at most 20 words, lib/tipLimit.ts, owner 1 Dec 2026); example posts take restaurants and tip from the sample trip):
+                          message + details on a wide card (≥ 340) whose details fit down the side = two columns with a thin line; otherwise = message on top, a line,
+                          then the details ("STAYED AT  Le Sirenuse", one line each, the tip in full); message only or details only = centred; the message ends in "…"
                           after as many lines as fit. Nothing on the back: the card doesn't turn over and has no "Tap to turn over" (the hint is
                           on the first post only). Front and back share one fixed box. **Temporary:** app/postcard-preview.tsx (Settings → Try
                           out → Postcard preview) shows every state (minimal, message only, hotel only, medium, full, country only, long name);
@@ -327,7 +327,7 @@ src/
                           Who with), each showing your answer and opening its own page that slides up (SheetRow; picking a chip closes it);
                           "How was it?" on cream (big centred score + slider); "Add more (optional)" rows that open pages with a "Save …"
                           button: photos (up to 6, hold one then drag to reorder; screen readers get Move left/right/Make cover), note,
-                          where you stayed (score optional), other places, best restaurants (several, up to 10), top tip; a "Just me" switch; Save
+                          where you stayed (score optional), other places, best restaurants (several, up to 10), top tip (at most 20 words, "12 of 20 words" under the box; typing stops at 20, lib/tipLimit.ts); a "Just me" switch; Save
     trip/PlacePicker.tsx  rankPlaces() (exact, starts-with, word, country; places with a page win ties) and the suggestion list (flag, name, country
                           or "Country"; "Use '…'" for anything not in our list). PlacePicker: one place (boards). StopsPicker (owner Nov 2026): Add a
                           trip's "Where did you go?": each pick becomes a chip (flag, name, country, ×; the first, sage, is the main place) and the box

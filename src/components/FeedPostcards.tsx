@@ -233,14 +233,14 @@ export function FlipCard({ item, width, height, hint = true, stamp = true, onPla
   );
 }
 
-/** One thing on the back: a small spaced label over the words. */
+/** One thing on the back: a small spaced label over the words (`lines` 0 = all of it, for the tip). */
 function Detail({ title, text, lines, centre }: { title: string; text: string; lines: number; centre: boolean }) {
   return (
     <View style={{ gap: 2, alignItems: centre ? 'center' : 'flex-start' }}>
       <Text variant="label" style={{ fontSize: 10, letterSpacing: 1.4 }}>
         {title}
       </Text>
-      <Text numberOfLines={lines} style={{ fontFamily: fonts.sansSemiBold, fontSize: 14, lineHeight: 19, color: colors.ink, textAlign: centre ? 'center' : 'left' }}>
+      <Text numberOfLines={lines || undefined} style={{ fontFamily: fonts.sansSemiBold, fontSize: 14, lineHeight: 19, color: colors.ink, textAlign: centre ? 'center' : 'left' }}>
         {text}
       </Text>
     </View>
@@ -250,9 +250,9 @@ function Detail({ title, text, lines, centre }: { title: string; text: string; l
 /**
  * The back, laid out for what there is (owner, 1 Dec 2026: "balanced and intentional, not half empty"):
  * - a message and details on a wide card: two columns like a real postcard, the message on the left, a thin line, then
- *   Stayed at / Ate at (two at most) / Top tip (one line) on the right;
- * - a message and details on a narrow card (small phones, or beside a strip of photos): the message on top, a thin line,
- *   then the details one line each ("STAYED AT  Le Sirenuse"), so neither gets squeezed into a sliver;
+ *   Stayed at / Ate at (two at most) / Top tip (all of it) on the right, when they fit there;
+ * - otherwise (small phones, beside a strip of photos, or a long tip): the message on top, a thin line, then the details
+ *   ("STAYED AT  Le Sirenuse", one line each; the tip in full), so neither gets squeezed into a sliver;
  * - only a message: it sits centred, a little larger;
  * - only details: they sit centred in one column.
  * The message stops with "…" after as many lines as fit. Nothing here repeats the front or the post's header.
@@ -260,18 +260,28 @@ function Detail({ title, text, lines, centre }: { title: string; text: string; l
 function PostcardBack({ info, width, height, hint }: { info: BackInfo; width: number; height: number; hint: boolean }) {
   const pad = width < 300 ? 14 : 18;
   const foot = hint ? 22 : 0;
+  // The tip is shown in full (owner, 1 Dec 2026: tips are 20 words at most, lib/tipLimit.ts); the hotel and restaurants
+  // keep to a line or two, and the message gives up lines to make room.
   const details = [
     info.stay ? { title: 'Stayed at', text: info.stay, lines: 2 } : null,
     info.eats.length ? { title: 'Ate at', text: info.eats.join(' · '), lines: 2 } : null,
-    info.tip ? { title: 'Top tip', text: info.tip, lines: 1 } : null,
+    info.tip ? { title: 'Top tip', text: info.tip, lines: 0 } : null,
   ].filter((d): d is { title: string; text: string; lines: number } => !!d);
   const both = !!info.message && details.length > 0;
-  const wide = width >= 340;
+  const room = height - pad * 2 - foot;
+  // Roughly how many lines a piece of text takes in a column this wide (DM Sans is about half its size per letter).
+  const linesIn = (text: string, w: number, size: number, cap: number) => Math.max(1, Math.min(cap || 99, Math.ceil((text.length * size * 0.53) / Math.max(40, w))));
+  // Two columns only on a wide card, and only when the details fit down the right-hand side.
+  const rightW = (width - pad * 2 - 29) / 2.15;
+  const rightH = details.reduce((t, d) => t + 15 + 19 * linesIn(d.text, rightW, 14, d.lines), 0) + 14 * (details.length - 1);
+  const wide = both && width >= 340 && rightH <= room;
   const stacked = both && !wide;
+  const fullW = width - pad * 2;
+  const stackH = details.reduce((t, d) => t + 20 * linesIn(`${d.title}   ${d.text}`, fullW, 13, d.title === 'Top tip' ? 0 : 1), 0) + 6 * (details.length - 1) + 25;
   const msgSize = both ? (wide ? 16 : 15) : width < 300 ? 17 : 19;
   const msgLine = Math.round(msgSize * 1.38);
-  const room = height - pad * 2 - foot - (stacked ? details.length * 26 + 22 : 0);
-  const msgLines = Math.max(2, Math.min(both ? 9 : 7, Math.floor(room / msgLine)));
+  const msgRoom = stacked ? room - stackH : room;
+  const msgLines = Math.max(2, Math.min(both ? 9 : 7, Math.floor(msgRoom / msgLine)));
   const message = info.message && (
     <Text numberOfLines={msgLines} style={{ fontFamily: fonts.displayItalic, fontSize: msgSize, lineHeight: msgLine, color: colors.ink, textAlign: both ? 'left' : 'center' }}>
       “{info.message}”
@@ -285,7 +295,7 @@ function PostcardBack({ info, width, height, hint }: { info: BackInfo; width: nu
           <View style={{ height: 1, backgroundColor: colors.line }} />
           <View style={{ gap: 6 }}>
             {details.map((d) => (
-              <Text key={d.title} numberOfLines={1} style={{ fontFamily: fonts.sansSemiBold, fontSize: 13, lineHeight: 20, color: colors.ink }}>
+              <Text key={d.title} numberOfLines={d.title === 'Top tip' ? undefined : 1} style={{ fontFamily: fonts.sansSemiBold, fontSize: 13, lineHeight: 20, color: colors.ink }}>
                 <Text variant="label" style={{ fontSize: 9, letterSpacing: 1.3 }}>
                   {d.title.toUpperCase()}
                   {'  '}
@@ -295,7 +305,7 @@ function PostcardBack({ info, width, height, hint }: { info: BackInfo; width: nu
             ))}
           </View>
         </View>
-      ) : both ? (
+      ) : wide ? (
         <View style={{ flex: 1, flexDirection: 'row' }}>
           <View style={{ flex: 1.15, paddingRight: 14, justifyContent: 'center' }}>{message}</View>
           <View style={{ width: 1, backgroundColor: colors.line }} />

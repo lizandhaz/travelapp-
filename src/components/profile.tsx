@@ -6,9 +6,9 @@ import { appWidth, colors, fonts, GUTTER, radius } from '@/constants/theme';
 import { tripPic, tripPlace, type FriendTrip } from '@/lib/friendTrips';
 import type { PhotoName } from '@/lib/photos';
 import { getPlace, photoForPlaceName, type FeedItem } from '@/lib/sample';
-import { TASTE_LABELS } from '@/lib/taste';
 import { AccentTitle } from './AccentTitle';
 import { PostcardFront } from './FeedPostcards';
+import { TasteSection } from './TasteBadges';
 import { BedIcon, ChevronIcon, LockIcon } from './Icons';
 import { PhotoFill } from './Photo';
 import { Text } from './Text';
@@ -181,48 +181,8 @@ export function worldShare(countries: number): string {
  * (app/taste/[tag].tsx). The top four, or fewer on a small phone so it stays on one line.
  */
 export function TasteLine({ label, tastes }: { label: string; tastes: string[] }) {
-  // As many of the top four as fit on one line (roughly 8 points a letter, 24 for each " · "), so a small phone never
-  // ends a line on a stray dot. Always at least two.
-  const room = appWidth() - GUTTER * 2;
-  const shown: string[] = [];
-  let used = 0;
-  for (const t of tastes.slice(0, 4)) {
-    const w = (TASTE_LABELS[t] ?? t).length * 8 + (shown.length ? 24 : 0);
-    if (shown.length >= 2 && used + w > room) break;
-    shown.push(t);
-    used += w;
-  }
-  if (!shown.length) return null;
-  return (
-    <View style={{ paddingHorizontal: GUTTER, marginTop: 26, gap: 5 }}>
-      <Text variant="label" style={{ fontSize: 10 }}>
-        {label}
-      </Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' }}>
-        {shown.map((t, i) => {
-          const name = TASTE_LABELS[t] ?? t;
-          return (
-            <View key={t} style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <Pressable
-                onPress={() => router.push({ pathname: '/taste/[tag]', params: { tag: t } })}
-                accessibilityRole="link"
-                accessibilityLabel={`${name}. See places picked for this taste`}
-                hitSlop={{ top: 10, bottom: 10, left: 4, right: 4 }}
-                style={({ pressed }) => ({ opacity: pressed ? 0.5 : 1 })}
-              >
-                <Text style={{ fontFamily: fonts.sans, fontSize: 15, lineHeight: 24, color: colors.ink }}>{name}</Text>
-              </Pressable>
-              {i < shown.length - 1 && (
-                <Text accessibilityElementsHidden importantForAccessibility="no" style={{ fontSize: 15, lineHeight: 24, color: colors.muted }}>
-                  {'  ·  '}
-                </Text>
-              )}
-            </View>
-          );
-        })}
-      </View>
-    </View>
-  );
+  // Stamps, luggage tags or a passport page (owner, 1 Dec 2026; TEMPORARY choice in Settings → Try out).
+  return <TasteSection label={label} tastes={tastes} />;
 }
 
 /** How wide a board's card is in a profile's row: every card the same. */

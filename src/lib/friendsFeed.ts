@@ -74,7 +74,7 @@ function toFriendTrip(t: Trip, who: Person | undefined, photoUrls: string[], fac
     photoUrls,
     stay: t.stay ? { name: t.stay.name, type: t.stay.type, score: t.stay.score, sub: null, photo: null, wouldReturn: t.stay.wouldReturn ?? null } : null,
     wouldReturn: t.wouldReturn,
-    eats: t.restaurants.map((name) => ({ name, price: null, what: null, score: null, from: null, match: null, photo: null })),
+    eats: t.restaurants.map((name) => ({ name, priceLevel: null, what: null, score: null, from: null, match: null, photo: null })),
     dos: [],
     tips: t.tip ? [{ tip: t.tip, from: null }] : [],
     posted: postedAgo(t.createdAt),

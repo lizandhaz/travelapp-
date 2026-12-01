@@ -20,7 +20,7 @@ export type PlaceDetail = {
   crowds: number[] | null;
   said: { who: string; month: string; quote: string | null; score: number | null; face: PhotoName | null }[];
   stays: { name: string; type: string; match: number | null; featured: boolean; sub: string | null; because: string | null; score: number | null; photo: PhotoName | null }[];
-  eats: { name: string; price: string | null; what: string | null; score: number | null; from: string | null; match: number | null; photo: PhotoName | null }[];
+  eats: { name: string; /** How pricey, 1 (cheap) to 4 (very dear); shown in the user's currency by lib/currency.ts. */ priceLevel: 1 | 2 | 3 | 4 | null; what: string | null; score: number | null; from: string | null; match: number | null; photo: PhotoName | null }[];
   dos: { tag: string; name: string; what: string | null; from: string | null; gem: boolean }[];
   culture: { tag: string; when: string | null; name: string; what: string | null; from: string | null }[];
   tips: { tip: string; from: string | null }[];
@@ -131,7 +131,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Sally Lunn's",
-        "price": "£",
+        "priceLevel": 1,
         "what": "The famous Bath bun, in one of the city's oldest houses",
         "score": 8.4,
         "from": "Maya",
@@ -140,7 +140,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Colonna & Small's",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Flat white",
         "score": 8.8,
         "from": "Sophie",
@@ -149,7 +149,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Corkage",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Small plates and wine",
         "score": 8.7,
         "from": "Mum",
@@ -306,7 +306,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Bloody Mary's",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Fresh fish on a sand floor, shoes off at the door",
         "score": 8.9,
         "from": "Priya",
@@ -315,7 +315,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "La Villa Mahana",
-        "price": "£££",
+        "priceLevel": 3,
         "what": "Six tables, French menu",
         "score": 9.1,
         "from": "Sophie",
@@ -324,7 +324,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Snack Matira",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Poisson cru on the beach",
         "score": 8.7,
         "from": "Sam",
@@ -476,7 +476,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Small Batch Coffee",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Coffee in the Lanes",
         "score": 8.4,
         "from": "Sam",
@@ -485,7 +485,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Burnt Orange",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Charred small plates",
         "score": 8.8,
         "from": "Sophie",
@@ -494,7 +494,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Riddle & Finns on the Beach",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Seafood platter on the seafront",
         "score": 8.6,
         "from": "Priya",
@@ -632,7 +632,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Midsummer House",
-        "price": "£££",
+        "priceLevel": 3,
         "what": "Tasting menu by the river",
         "score": 9.0,
         "from": "Mum",
@@ -641,7 +641,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Fitzbillies",
-        "price": "£",
+        "priceLevel": 1,
         "what": "A sticky Chelsea bun",
         "score": 8.7,
         "from": "Tom",
@@ -650,7 +650,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Aromi",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Sicilian pizza slices",
         "score": 8.6,
         "from": "Sam",
@@ -798,7 +798,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "La Crèmerie du Glacier",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Croûte au fromage in the woods",
         "score": 9.0,
         "from": "Sam",
@@ -807,7 +807,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Refuge du Lac Blanc",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Lunch by a frozen lake",
         "score": 8.8,
         "from": "Sophie",
@@ -816,7 +816,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Le Cap Horn",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Fondue and après",
         "score": 8.4,
         "from": "Tom",
@@ -952,7 +952,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Le Champignon Sauvage",
-        "price": "£££",
+        "priceLevel": 3,
         "what": "Two-star tasting menu",
         "score": 9.1,
         "from": "Sophie",
@@ -961,7 +961,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Coffee Dispensary",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Coffee and cake",
         "score": 8.4,
         "from": "Sam",
@@ -970,7 +970,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "The Ivy Montpellier Brasserie",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Brunch under the Rotunda's dome",
         "score": 8.5,
         "from": "Maya",
@@ -1121,7 +1121,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Il Gatto Nero",
-        "price": "£££",
+        "priceLevel": 3,
         "what": "Risotto with perch",
         "score": 8.9,
         "from": "Tom",
@@ -1130,7 +1130,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Locanda La Tirlindana",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Lake fish risotto",
         "score": 8.8,
         "from": "Sophie",
@@ -1139,7 +1139,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Bar Il Molo",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Spritz on the jetty",
         "score": 8.4,
         "from": "Sam",
@@ -1282,7 +1282,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Sal",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Grilled fish on the beach",
         "score": 9.0,
         "from": "Priya",
@@ -1291,7 +1291,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Museu do Arroz",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Seafood rice in an old rice mill",
         "score": 9.0,
         "from": "Maya",
@@ -1300,7 +1300,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Comporta Café",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Grilled fish on the dunes",
         "score": 8.6,
         "from": "Sam",
@@ -1439,7 +1439,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Juno the Bakery",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Cardamom buns",
         "score": 9.1,
         "from": "Maya",
@@ -1448,7 +1448,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Barr",
-        "price": "£££",
+        "priceLevel": 3,
         "what": "Schnitzel and Nordic beer",
         "score": 8.9,
         "from": "Tom",
@@ -1457,7 +1457,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Torvehallerne",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Smørrebrød at the food market",
         "score": 8.7,
         "from": "Jonah",
@@ -1608,7 +1608,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "The Swan",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Sunday roast by the fire",
         "score": 8.8,
         "from": "Tom",
@@ -1617,7 +1617,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "The Wild Rabbit",
-        "price": "£££",
+        "priceLevel": 3,
         "what": "Sunday lunch by the fire",
         "score": 8.9,
         "from": "Sophie",
@@ -1626,7 +1626,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Daylesford Farm Café",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Farm breakfast",
         "score": 8.6,
         "from": "Mum",
@@ -1777,7 +1777,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Le Bel Air",
-        "price": "£££",
+        "priceLevel": 3,
         "what": "Long lunch on the terrace",
         "score": 8.7,
         "from": "Maya",
@@ -1786,7 +1786,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Le Chalet de Pierres",
-        "price": "£££",
+        "priceLevel": 3,
         "what": "Lunch by the Verdons piste",
         "score": 8.9,
         "from": "Sophie",
@@ -1795,7 +1795,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "La Saulire",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Classic Savoyard dinner",
         "score": 8.6,
         "from": "Mum",
@@ -1958,7 +1958,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "To Maridaki",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Fried calamari and dakos",
         "score": 8.9,
         "from": "Sam",
@@ -1967,7 +1967,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Taverna Tamam",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Dakos salad and lamb with stamnagathi",
         "score": 9.0,
         "from": "Maya",
@@ -1976,7 +1976,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Raki at the harbour",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Raki and meze on the house",
         "score": 8.5,
         "from": "Priya",
@@ -1985,7 +1985,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Bougatsa Iordanis",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Cheese bougatsa for breakfast",
         "score": 8.6,
         "from": "Maya",
@@ -2144,7 +2144,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Ca's Patró March",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Fish lunch over the cove",
         "score": 9.2,
         "from": "Jonah",
@@ -2153,7 +2153,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Es Racó d'es Teix",
-        "price": "£££",
+        "priceLevel": 3,
         "what": "Tasting menu on the terrace",
         "score": 9.1,
         "from": "Priya",
@@ -2162,7 +2162,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Sa Fonda",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Drinks in the village bar",
         "score": 8.2,
         "from": "Sam",
@@ -2314,7 +2314,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Zum Roten Ochsen",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Schnitzel in the old student tavern",
         "score": 8.6,
         "from": "Sophie",
@@ -2323,7 +2323,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Café Knösel",
-        "price": "£",
+        "priceLevel": 1,
         "what": "The Heidelberg Student Kiss chocolate",
         "score": 8.4,
         "from": "Mum",
@@ -2332,7 +2332,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Schnitzelbank",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Local wine in a tiny old tavern",
         "score": 8.8,
         "from": "Sophie",
@@ -2491,7 +2491,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Taverna Ostria",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Grilled octopus and fava",
         "score": 9.0,
         "from": "Maya",
@@ -2500,7 +2500,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Techne",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Lamb with lemon potatoes",
         "score": 8.8,
         "from": "Sophie",
@@ -2509,7 +2509,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Sunset Bar",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Ouzo at sunset",
         "score": 8.6,
         "from": "Jonah",
@@ -2518,7 +2518,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Isalos",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Breakfast by the boats",
         "score": 8.3,
         "from": "Sam",
@@ -2693,7 +2693,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Gion Okumura",
-        "price": "£££",
+        "priceLevel": 3,
         "what": "Kaiseki dinner",
         "score": 9.5,
         "from": "Tom",
@@ -2702,7 +2702,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Weekenders Coffee",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Pour-over in a tiny garden",
         "score": 8.9,
         "from": "Sophie",
@@ -2711,7 +2711,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Nishiki Market",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Snacks stall to stall",
         "score": 8.7,
         "from": "Sam",
@@ -2884,7 +2884,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Cervejaria Ramiro",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Garlic prawns and a steak roll",
         "score": 9.2,
         "from": "Maya",
@@ -2893,7 +2893,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Taberna da Rua das Flores",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Whatever's on the chalkboard",
         "score": 9.0,
         "from": "Priya",
@@ -2902,7 +2902,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Manteigaria",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Pastel de nata, still warm",
         "score": 9.0,
         "from": "Sophie",
@@ -3059,7 +3059,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "The Bath Arms",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Sunday lunch at the pub on the Longleat estate",
         "score": 8.2,
         "from": "Maya",
@@ -3068,7 +3068,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "The Bell at Kilmington",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Pub lunch",
         "score": 8.3,
         "from": "Mum",
@@ -3077,7 +3077,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Center Parcs Forest Café",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Pancakes for the kids",
         "score": 7.9,
         "from": "Sam",
@@ -3231,7 +3231,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Kampo",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Island fish and black scabbard",
         "score": 8.8,
         "from": "Tom",
@@ -3240,7 +3240,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Mercado dos Lavradores",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Passion fruit and espada",
         "score": 8.4,
         "from": "Jonah",
@@ -3249,7 +3249,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Taberna da Poncha",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Poncha by the barrel",
         "score": 8.5,
         "from": "Sam",
@@ -3427,7 +3427,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Sandbank dinner",
-        "price": "£££",
+        "priceLevel": 3,
         "what": "Grilled reef fish on a sandbank at sunset",
         "score": 9.3,
         "from": "Maya",
@@ -3436,7 +3436,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Ithaa Undersea",
-        "price": "£££",
+        "priceLevel": 3,
         "what": "Dinner under the sea",
         "score": 9.0,
         "from": "Tom",
@@ -3445,7 +3445,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Fish market, Malé",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Tuna curry before your boat",
         "score": 8.2,
         "from": "Sam",
@@ -3616,7 +3616,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Nomad",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Lamb tagine on the roof",
         "score": 8.9,
         "from": "Maya",
@@ -3625,7 +3625,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Café des Épices",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Mint tea above the spice square",
         "score": 8.5,
         "from": "Priya",
@@ -3634,7 +3634,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Dar Yacout",
-        "price": "£££",
+        "priceLevel": 3,
         "what": "Long Moroccan feast",
         "score": 8.5,
         "from": "Sam",
@@ -3643,7 +3643,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Le Jardin",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Lunch under the banana trees",
         "score": 8.7,
         "from": "Priya",
@@ -3815,7 +3815,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Le Château de Bel Ombre",
-        "price": "£££",
+        "priceLevel": 3,
         "what": "Creole dinner in the old house",
         "score": 8.8,
         "from": "Priya",
@@ -3824,7 +3824,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Chez Tante Athalie",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Creole lunch among old cars",
         "score": 8.6,
         "from": "Sam",
@@ -3833,7 +3833,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Port Louis street food",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Dholl puri and gateaux piments from the market stalls",
         "score": 8.7,
         "from": "Sam",
@@ -4038,7 +4038,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "The Ravenous Pig",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Gastropub in Winter Park",
         "score": 8.6,
         "from": "Mum",
@@ -4047,7 +4047,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Winter Park brunch",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Pancakes on Park Avenue",
         "score": 8.6,
         "from": "Tom",
@@ -4056,7 +4056,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Kathmandu Kitchen",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Dinner after the parks",
         "score": 8.2,
         "from": "Sam",
@@ -4065,7 +4065,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Lake Eola food trucks",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Tacos by the lake on a Sunday",
         "score": 8.3,
         "from": "Jonah",
@@ -4231,7 +4231,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Gee's",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Dinner in a glasshouse",
         "score": 8.7,
         "from": "Mum",
@@ -4240,7 +4240,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "The Turf Tavern",
-        "price": "£",
+        "priceLevel": 1,
         "what": "A pint in the hidden courtyard",
         "score": 8.3,
         "from": "Priya",
@@ -4249,7 +4249,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Vaults & Garden",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Lunch beside the Radcliffe Camera",
         "score": 8.5,
         "from": "Sam",
@@ -4404,7 +4404,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Clamato",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Oysters and raw fish",
         "score": 9.0,
         "from": "Maya",
@@ -4413,7 +4413,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Le Bistrot d'à Côté",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Steak frites and a carafe of red",
         "score": 8.9,
         "from": "Tom",
@@ -4422,7 +4422,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Bouillon Pigalle",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Steak frites for under £15",
         "score": 8.4,
         "from": "Sam",
@@ -4592,7 +4592,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Da Adolfo",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Mozzarella grilled on lemon leaves",
         "score": 9.4,
         "from": "Priya",
@@ -4601,7 +4601,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "La Tagliata",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Set menu up the hill",
         "score": 9.1,
         "from": "Tom",
@@ -4610,7 +4610,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Da Vincenzo",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Fried zucchini flowers",
         "score": 9.1,
         "from": "Sophie",
@@ -4619,7 +4619,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Chez Black",
-        "price": "£££",
+        "priceLevel": 3,
         "what": "Spaghetti with sea urchin",
         "score": 8.6,
         "from": "Maya",
@@ -4775,7 +4775,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Pescaria",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Raw prawn sandwich",
         "score": 8.7,
         "from": "Tom",
@@ -4784,7 +4784,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Il Super Mago del Gelo",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Coffee with almond milk granita",
         "score": 8.6,
         "from": "Sam",
@@ -4793,7 +4793,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Antiche Mura",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Orecchiette with turnip tops",
         "score": 8.9,
         "from": "Sophie",
@@ -4952,7 +4952,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Chez Jules",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Creole fish curry right on Anse Banane",
         "score": 9.0,
         "from": "Tom",
@@ -4961,7 +4961,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Takamaka beach shack",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Fresh coconut and banana fritters",
         "score": 8.4,
         "from": "Maya",
@@ -4970,7 +4970,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Fish Trap",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Creole grilled fish",
         "score": 8.6,
         "from": "Sam",
@@ -5116,7 +5116,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Ballarò Market",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Panelle and arancine",
         "score": 8.7,
         "from": "Sam",
@@ -5125,7 +5125,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Bisso Bistrot",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Pasta with sardines",
         "score": 8.9,
         "from": "Priya",
@@ -5134,7 +5134,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Antica Focacceria",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Arancine and cannoli",
         "score": 8.8,
         "from": "Maya",
@@ -5305,7 +5305,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Hospiz Alm",
-        "price": "£££",
+        "priceLevel": 3,
         "what": "Lunch with a slide to the cellar",
         "score": 9.0,
         "from": "Sophie",
@@ -5314,7 +5314,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "MooserWirt",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Après on the slopes, then ski down",
         "score": 9.2,
         "from": "Tom",
@@ -5323,7 +5323,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Krazy Kanguruh",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Après with live music",
         "score": 8.8,
         "from": "Sam",
@@ -5450,7 +5450,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Porthminster Beach Café",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Seafood on the sand",
         "score": 9.0,
         "from": "Maya",
@@ -5459,7 +5459,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Porthmeor Beach Café",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Tapas as the sun sets",
         "score": 8.8,
         "from": "Sophie",
@@ -5468,7 +5468,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "The Hub",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Fish and chips on the harbour",
         "score": 8.2,
         "from": "Sam",
@@ -5619,7 +5619,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "The Rooftop Restaurant",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Pre-theatre dinner",
         "score": 8.4,
         "from": "Mum",
@@ -5628,7 +5628,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "The Dirty Duck",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Pre-theatre dinner on the terrace, where the actors drink",
         "score": 8.2,
         "from": "Sam",
@@ -5637,7 +5637,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Lambs",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Classic bistro",
         "score": 8.5,
         "from": "Sophie",
@@ -5777,7 +5777,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Coco Bistro",
-        "price": "£££",
+        "priceLevel": 3,
         "what": "Dinner under the palms",
         "score": 8.9,
         "from": "Sophie",
@@ -5786,7 +5786,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Hemingway's",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Fish tacos on the beach",
         "score": 8.5,
         "from": "Sam",
@@ -5795,7 +5795,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Da Conch Shack",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Fresh conch salad on the beach",
         "score": 8.9,
         "from": "Priya",
@@ -5954,7 +5954,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "La Folie Douce",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Long lunch and dancing on the tables",
         "score": 8.7,
         "from": "Maya",
@@ -5963,7 +5963,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Les Chalets du Thorens",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Lunch on the slopes",
         "score": 8.6,
         "from": "Sophie",
@@ -5972,7 +5972,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Le Bouchon",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Tartiflette after skiing",
         "score": 8.3,
         "from": "Sam",
@@ -6116,7 +6116,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Cabane Mont Fort",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Rösti at 2,457m",
         "score": 8.9,
         "from": "Sam",
@@ -6125,7 +6125,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "La Marlenaz",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Raclette in a mountain hut",
         "score": 9.0,
         "from": "Sophie",
@@ -6134,7 +6134,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Le Rouge",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Lunch and DJ sets on the slopes",
         "score": 8.5,
         "from": "Maya",
@@ -6269,7 +6269,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Tailors",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Seasonal dinner in town",
         "score": 8.6,
         "from": "Mum",
@@ -6278,7 +6278,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Thomas Oken Tea Rooms",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Cream tea",
         "score": 8.3,
         "from": "Sophie",
@@ -6287,7 +6287,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "The castle feast",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Dinner with jesters and knights in Knight's Village",
         "score": 8.3,
         "from": "Sam",
@@ -6435,7 +6435,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Brew & Brownie",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Brownies and coffee",
         "score": 8.7,
         "from": "Sophie",
@@ -6444,7 +6444,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Bettys",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Afternoon tea and a Fat Rascal scone",
         "score": 8.6,
         "from": "Tom",
@@ -6453,7 +6453,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "The Star Inn the City",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Lunch by the river",
         "score": 8.5,
         "from": "Mum",
@@ -6605,7 +6605,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Emerson Spice Rooftop",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Swahili dinner at sunset",
         "score": 9.0,
         "from": "Sophie",
@@ -6614,7 +6614,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Lukmaan",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Biryani and chapati",
         "score": 8.7,
         "from": "Sam",
@@ -6623,7 +6623,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "The Rock",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Lobster in a restaurant on a rock in the sea",
         "score": 8.8,
         "from": "Jonah",
@@ -6632,7 +6632,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Forodhani Gardens",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Zanzibar pizza at the night market",
         "score": 8.5,
         "from": "Priya",
@@ -6784,7 +6784,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Chez Vrony",
-        "price": "£££",
+        "priceLevel": 3,
         "what": "Rösti on the terrace, mid-mountain",
         "score": 9.3,
         "from": "Jonah",
@@ -6793,7 +6793,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Findlerhof",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Rösti with Matterhorn views",
         "score": 9.0,
         "from": "Sophie",
@@ -6802,7 +6802,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Café du Pont",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Fondue in the old town",
         "score": 8.5,
         "from": "Sam",
@@ -6972,7 +6972,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "La Colombe",
-        "price": "£££",
+        "priceLevel": 3,
         "what": "Tasting menu in the Constantia vineyards",
         "score": 9.4,
         "from": "Sophie",
@@ -6981,7 +6981,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Babel at Babylonstoren",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Lunch picked from the farm's garden",
         "score": 9.1,
         "from": "Sophie",
@@ -6990,7 +6990,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Kloof Street House",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Dinner in an old Victorian house",
         "score": 8.8,
         "from": "Priya",
@@ -6999,7 +6999,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Mzoli's",
-        "price": "£",
+        "priceLevel": 1,
         "what": "A proper braai (barbecue) in Gugulethu",
         "score": 8.9,
         "from": "Sam",
@@ -7183,7 +7183,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "The Venetian Well",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Modern Greek in a hidden square",
         "score": 9.1,
         "from": "Sophie",
@@ -7192,7 +7192,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Taverna Agni",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Grilled fish on a tiny bay",
         "score": 9.0,
         "from": "Jonah",
@@ -7201,7 +7201,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Rex",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Old Town classics since 1932",
         "score": 8.5,
         "from": null,
@@ -7349,7 +7349,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Seven St Georges Tavern",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Meze from the family garden",
         "score": 9.2,
         "from": "Harriet",
@@ -7358,7 +7358,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Militzis",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Kleftiko from clay ovens",
         "score": 8.6,
         "from": "Sam",
@@ -7367,7 +7367,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Bunch of Grapes",
-        "price": "££",
+        "priceLevel": 2,
         "what": "An old village inn with a courtyard",
         "score": 8.7,
         "from": null,
@@ -7553,7 +7553,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Ca'n Joan de s'Aigo",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Ensaïmadas and hot chocolate since 1700",
         "score": 8.9,
         "from": "Priya",
@@ -7562,7 +7562,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Marc Fosh",
-        "price": "£££",
+        "priceLevel": 3,
         "what": "Michelin-starred tasting menu in Palma",
         "score": 9.2,
         "from": "Tom",
@@ -7571,7 +7571,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Sa Foradada",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Paella cooked over wood, reached on foot",
         "score": 9.0,
         "from": "Priya",
@@ -7749,7 +7749,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "El Rincón de Juan Carlos",
-        "price": "£££",
+        "priceLevel": 3,
         "what": "Tasting menu in Los Gigantes",
         "score": 9.1,
         "from": "Maya",
@@ -7758,7 +7758,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "A guachinche",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Family wine-cellar kitchens up in the hills. Cash only",
         "score": 8.8,
         "from": "Jonah",
@@ -7767,7 +7767,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "San Sebastián 57",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Creative Canarian in Puerto de la Cruz",
         "score": 8.6,
         "from": null,
@@ -7932,7 +7932,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "El Celler de Can Roca",
-        "price": "£££",
+        "priceLevel": 3,
         "what": "Book months ahead for one of the best in the world",
         "score": 9.6,
         "from": null,
@@ -7941,7 +7941,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Toc al Mar",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Grilled fish on the beach at Aiguablava",
         "score": 9.0,
         "from": "Tom",
@@ -7950,7 +7950,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Compartir",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Sharing plates in Cadaqués",
         "score": 8.9,
         "from": null,
@@ -8120,7 +8120,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Vila Joya",
-        "price": "£££",
+        "priceLevel": 3,
         "what": "Two-star cooking on the cliffs",
         "score": 9.4,
         "from": null,
@@ -8129,7 +8129,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "O Leão de Porches",
-        "price": "££",
+        "priceLevel": 2,
         "what": "An old farmhouse kitchen",
         "score": 8.8,
         "from": "Sophie",
@@ -8138,7 +8138,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Vai e Volta",
-        "price": "£",
+        "priceLevel": 1,
         "what": "All-you-can-eat grilled fish. Cash only",
         "score": 8.7,
         "from": "Sam",
@@ -8317,7 +8317,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Cantina Do Spade",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Cicchetti and spritz since 1475",
         "score": 8.9,
         "from": "Maya",
@@ -8326,7 +8326,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Harry's Bar",
-        "price": "£££",
+        "priceLevel": 3,
         "what": "Where the Bellini began",
         "score": 8.2,
         "from": "Harriet",
@@ -8335,7 +8335,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Trattoria Al Gatto Nero",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Risotto on Burano",
         "score": 9.1,
         "from": null,
@@ -8484,7 +8484,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Osteria Le Logge",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Pici and Tuscan classics in Siena",
         "score": 8.9,
         "from": "Harriet",
@@ -8493,7 +8493,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Antica Macelleria Cecchini",
-        "price": "££",
+        "priceLevel": 2,
         "what": "A famous butcher's table in Panzano",
         "score": 9.1,
         "from": "Sophie",
@@ -8502,7 +8502,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Trattoria Sostanza",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Florentine classics since 1869",
         "score": 8.8,
         "from": null,
@@ -8656,7 +8656,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Da Paolino",
-        "price": "£££",
+        "priceLevel": 3,
         "what": "Dinner under the lemon trees",
         "score": 9.0,
         "from": "Priya",
@@ -8665,7 +8665,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "La Fontelina",
-        "price": "£££",
+        "priceLevel": 3,
         "what": "Beach club lunch by the Faraglioni",
         "score": 8.9,
         "from": null,
@@ -8674,7 +8674,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Pulalli",
-        "price": "££",
+        "priceLevel": 2,
         "what": "A wine bar on the clock tower terrace",
         "score": 8.7,
         "from": "Priya",
@@ -8816,7 +8816,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Trattoria Milanese",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Saffron risotto and cotoletta",
         "score": 8.8,
         "from": "Tom",
@@ -8825,7 +8825,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Pasticceria Marchesi",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Pastries in an 1824 café",
         "score": 8.9,
         "from": null,
@@ -8834,7 +8834,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Ratanà",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Modern Milanese in an old railway house",
         "score": 8.7,
         "from": null,
@@ -8977,7 +8977,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Kronenhalle",
-        "price": "£££",
+        "priceLevel": 3,
         "what": "Swiss classics among Picassos and Chagalls",
         "score": 9.0,
         "from": "Harriet",
@@ -8986,7 +8986,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Zeughauskeller",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Sausages and rösti in an old armoury",
         "score": 8.4,
         "from": null,
@@ -8995,7 +8995,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Sprüngli",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Luxemburgerli and hot chocolate",
         "score": 8.8,
         "from": "Harriet",
@@ -9143,7 +9143,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "La Folie Douce",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Dancing on the tables in ski boots",
         "score": 8.9,
         "from": "Jonah",
@@ -9152,7 +9152,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "L'Edelweiss",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Mountain lunch on the slopes. Book ahead",
         "score": 9.0,
         "from": "Tom",
@@ -9161,7 +9161,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "La Fruitière",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Dairy-themed lunches up the mountain",
         "score": 8.8,
         "from": null,
@@ -9302,7 +9302,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Les Lindarets",
-        "price": "££",
+        "priceLevel": 2,
         "what": "A hamlet of mountain restaurants (and goats) for lunch",
         "score": 8.6,
         "from": "Sam",
@@ -9437,7 +9437,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Rosi's Sonnbergstuben",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Schnitzel and singing",
         "score": 8.6,
         "from": "Sophie",
@@ -9446,7 +9446,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Café Praxmair",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Florentines and coffee in the old town",
         "score": 8.7,
         "from": null,
@@ -9596,7 +9596,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Al Ustad Special Kebab",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Old-school kebabs since 1978",
         "score": 8.8,
         "from": "Jonah",
@@ -9605,7 +9605,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Pierchic",
-        "price": "£££",
+        "priceLevel": 3,
         "what": "Seafood at the end of a pier",
         "score": 8.7,
         "from": "Maya",
@@ -9614,7 +9614,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Arabian Tea House",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Breakfast in a courtyard in Al Fahidi",
         "score": 8.5,
         "from": null,
@@ -9788,7 +9788,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "The Lookout Café",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Lunch over the gorge, with zip-liners passing",
         "score": 8.6,
         "from": "Harriet",
@@ -9797,7 +9797,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Stanley's Terrace",
-        "price": "££",
+        "priceLevel": 2,
         "what": "High tea at the Victoria Falls Hotel",
         "score": 8.9,
         "from": "Sophie",
@@ -9942,7 +9942,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "A bush breakfast",
-        "price": null,
+        "priceLevel": null,
         "what": "Breakfast laid out under an acacia on a game drive",
         "score": 9.2,
         "from": "Jonah",
@@ -10090,7 +10090,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Maxwell Food Centre",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Tian Tian chicken rice",
         "score": 9.0,
         "from": "Priya",
@@ -10099,7 +10099,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Lau Pa Sat",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Satay Street at night",
         "score": 8.6,
         "from": "Sam",
@@ -10108,7 +10108,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Burnt Ends",
-        "price": "£££",
+        "priceLevel": 3,
         "what": "Wood-fired cooking. Hard to book",
         "score": 9.2,
         "from": null,
@@ -10258,7 +10258,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Ministry of Crab",
-        "price": "£££",
+        "priceLevel": 3,
         "what": "Giant lagoon crabs in Colombo",
         "score": 9.0,
         "from": "Maya",
@@ -10267,7 +10267,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Rice and curry",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Lunch in any local café: a dozen little curries",
         "score": 8.9,
         "from": "Sophie",
@@ -10276,7 +10276,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Pedlar's Inn Café",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Coffee and snacks inside Galle Fort",
         "score": 8.5,
         "from": null,
@@ -10426,7 +10426,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Katz's Delicatessen",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Pastrami on rye, as in the films",
         "score": 8.8,
         "from": "Tom",
@@ -10435,7 +10435,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Via Carota",
-        "price": "££",
+        "priceLevel": 2,
         "what": "West Village Italian. Walk in early",
         "score": 9.1,
         "from": "Harriet",
@@ -10444,7 +10444,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Joe's Pizza",
-        "price": "£",
+        "priceLevel": 1,
         "what": "The classic folded slice",
         "score": 8.6,
         "from": null,
@@ -10586,7 +10586,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Bacchanal Buffet",
-        "price": "££",
+        "priceLevel": 2,
         "what": "The famous Caesars buffet",
         "score": 8.2,
         "from": "Sam",
@@ -10595,7 +10595,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Lotus of Siam",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Northern Thai, a local favourite",
         "score": 8.9,
         "from": null,
@@ -10604,7 +10604,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Hash House A Go Go",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Giant brunch plates",
         "score": 8.0,
         "from": "Sam",
@@ -10744,7 +10744,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Tartine Bakery",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Morning buns and country loaves",
         "score": 8.9,
         "from": "Harriet",
@@ -10753,7 +10753,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Zuni Café",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Roast chicken for two",
         "score": 8.8,
         "from": null,
@@ -10762,7 +10762,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Swan Oyster Depot",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Oysters at a marble counter",
         "score": 8.9,
         "from": "Harriet",
@@ -10903,7 +10903,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Lake Agnes Tea House",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Tea at the end of a lake walk",
         "score": 9.0,
         "from": "Priya",
@@ -10912,7 +10912,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Fairview",
-        "price": "£££",
+        "priceLevel": 3,
         "what": "Dinner looking at the glacier",
         "score": 8.5,
         "from": null,
@@ -10921,7 +10921,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Laggan's Mountain Bakery",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Pastries for the trail",
         "score": 8.4,
         "from": "Priya",
@@ -11054,7 +11054,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Fish D'vine",
-        "price": "££",
+        "priceLevel": 2,
         "what": "A fish and rum bar in Airlie Beach",
         "score": 8.4,
         "from": "Sam",
@@ -11197,7 +11197,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Bommie",
-        "price": "£££",
+        "priceLevel": 3,
         "what": "Fine dining over the marina",
         "score": 8.7,
         "from": "Harriet",
@@ -11206,7 +11206,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Romano's",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Italian over the water",
         "score": 8.4,
         "from": null,
@@ -11215,7 +11215,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Manta Ray Café",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Wood-fired pizza in the marina",
         "score": 8.3,
         "from": null,
@@ -11358,7 +11358,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Hotel Rottnest",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Sunset drinks on the lawn",
         "score": 8.5,
         "from": "Tom",
@@ -11367,7 +11367,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Rottnest Bakery",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Famous for its doughnuts",
         "score": 8.6,
         "from": null,
@@ -11522,7 +11522,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Metaxi Mas",
-        "price": "££",
+        "priceLevel": 2,
         "what": "A village taverna locals love",
         "score": 9.2,
         "from": "Maya",
@@ -11531,7 +11531,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Ammoudi Fish Tavern",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Fish by the water below Oia",
         "score": 8.8,
         "from": "Sam",
@@ -11540,7 +11540,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Lucky's Souvlakis",
-        "price": "£",
+        "priceLevel": 1,
         "what": "The best cheap gyros in Fira",
         "score": 8.6,
         "from": null,
@@ -11694,7 +11694,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Kiki's Tavern",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Grilled meat above a beach, no sign, no bookings",
         "score": 9.0,
         "from": "Sophie",
@@ -11703,7 +11703,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Nammos",
-        "price": "£££",
+        "priceLevel": 3,
         "what": "The famous beach club at Psarou",
         "score": 8.1,
         "from": "Jonah",
@@ -11712,7 +11712,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Niko's Taverna",
-        "price": "££",
+        "priceLevel": 2,
         "what": "An Old Town classic",
         "score": 8.4,
         "from": null,
@@ -11854,7 +11854,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Mavrikos",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Family-run in Lindos for generations",
         "score": 9.0,
         "from": "Harriet",
@@ -11863,7 +11863,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Marco Polo Café",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Dinner in the courtyard of an old mansion",
         "score": 8.8,
         "from": null,
@@ -11872,7 +11872,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Kalypso",
-        "price": "££",
+        "priceLevel": 2,
         "what": "On the roof of an old captain's house",
         "score": 8.5,
         "from": "Sam",
@@ -12012,7 +12012,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Taverna Porto Limnionas",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Fish on the rocks, with a swim first",
         "score": 9.0,
         "from": "Tom",
@@ -12021,7 +12021,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Prosilio",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Modern Greek in Zakynthos Town",
         "score": 8.9,
         "from": "Priya",
@@ -12180,7 +12180,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Diporto",
-        "price": "£",
+        "priceLevel": 1,
         "what": "A basement taverna with no menu",
         "score": 9.0,
         "from": "Sophie",
@@ -12189,7 +12189,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Kuzina",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Modern Greek with an Acropolis view",
         "score": 8.7,
         "from": "Jonah",
@@ -12198,7 +12198,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Ta Karamanlidika tou Fani",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Cured meats and cheeses in Psyrri",
         "score": 8.8,
         "from": null,
@@ -12340,7 +12340,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Cal Pep",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Seafood at the counter, no menu",
         "score": 9.1,
         "from": "Tom",
@@ -12349,7 +12349,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "El Xampanyet",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Cava and anchovies in El Born",
         "score": 8.9,
         "from": "Priya",
@@ -12358,7 +12358,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Bar Cañete",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Classic tapas just off La Rambla",
         "score": 8.8,
         "from": null,
@@ -12507,7 +12507,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Eslava",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Inventive tapas in San Lorenzo. Queue early",
         "score": 9.1,
         "from": "Maya",
@@ -12516,7 +12516,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "El Rinconcillo",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Seville's oldest tapas bar, open since 1670",
         "score": 8.9,
         "from": "Sam",
@@ -12525,7 +12525,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Bodega Santa Cruz",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Standing-room tapas by the cathedral",
         "score": 8.6,
         "from": null,
@@ -12677,7 +12677,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Skina",
-        "price": "£££",
+        "priceLevel": 3,
         "what": "A tiny Michelin-starred Andalusian restaurant in the old town",
         "score": 9.2,
         "from": "Sophie",
@@ -12686,7 +12686,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "La Niña del Pisto",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Tapas and pisto in a little old-town bar",
         "score": 8.5,
         "from": "Jonah",
@@ -12695,7 +12695,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Nikki Beach",
-        "price": "£££",
+        "priceLevel": 3,
         "what": "A beach club lunch that runs into the evening",
         "score": 8.0,
         "from": null,
@@ -12842,7 +12842,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Es Cranc",
-        "price": "£££",
+        "priceLevel": 3,
         "what": "Lobster stew in Fornells, the island's classic",
         "score": 9.0,
         "from": "Harriet",
@@ -12851,7 +12851,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Smoix",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Modern Menorcan cooking in Ciutadella",
         "score": 8.7,
         "from": "Priya",
@@ -12860,7 +12860,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Sa Foganya",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Grilled meat in Ciutadella old town",
         "score": 8.5,
         "from": null,
@@ -13008,7 +13008,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Cantinho do Avillez",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Relaxed Portuguese cooking from chef José Avillez",
         "score": 8.9,
         "from": "Sophie",
@@ -13017,7 +13017,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Café Santiago",
-        "price": "£",
+        "priceLevel": 1,
         "what": "The classic francesinha, worth the queue",
         "score": 8.8,
         "from": "Tom",
@@ -13026,7 +13026,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Taberna dos Mercadores",
-        "price": "££",
+        "priceLevel": 2,
         "what": "A tiny Ribeira tavern for octopus and bacalhau",
         "score": 8.7,
         "from": null,
@@ -13176,7 +13176,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "El Risco",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Fresh fish looking out over Famara beach",
         "score": 8.9,
         "from": "Harriet",
@@ -13185,7 +13185,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "La Tegala",
-        "price": "£££",
+        "priceLevel": 3,
         "what": "Modern Canarian cooking in a glass-walled house in the hills",
         "score": 8.8,
         "from": "Jonah",
@@ -13194,7 +13194,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Bodega La Geria",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Malvasía wine and tapas among vines in black ash",
         "score": 8.6,
         "from": null,
@@ -13354,7 +13354,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Casa Lucio",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Huevos rotos in La Latina",
         "score": 8.8,
         "from": "Priya",
@@ -13363,7 +13363,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Sobrino de Botín",
-        "price": "££",
+        "priceLevel": 2,
         "what": "The world's oldest restaurant, famous for roast suckling pig",
         "score": 8.7,
         "from": "Sam",
@@ -13372,7 +13372,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Mercado de San Miguel",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Tapas stalls in an iron-and-glass market",
         "score": 8.4,
         "from": null,
@@ -13521,7 +13521,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Roscioli Salumeria con Cucina",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Carbonara and a deli counter near Campo de’ Fiori",
         "score": 9.2,
         "from": "Maya",
@@ -13530,7 +13530,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Da Enzo al 29",
-        "price": "££",
+        "priceLevel": 2,
         "what": "A tiny Trastevere trattoria. Queue before it opens",
         "score": 8.9,
         "from": "Tom",
@@ -13539,7 +13539,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Pizzarium Bonci",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Pizza by the slice near the Vatican",
         "score": 8.7,
         "from": null,
@@ -13689,7 +13689,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Poemas by Hermanos Padrón",
-        "price": "£££",
+        "priceLevel": 3,
         "what": "Michelin-starred Canarian cooking in Las Palmas",
         "score": 8.9,
         "from": "Sophie",
@@ -13698,7 +13698,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Mercado del Puerto",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Food stalls in an old iron market in Las Palmas",
         "score": 8.5,
         "from": "Sam",
@@ -13707,7 +13707,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Bodegón Vandama",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Canarian dishes next to a volcanic crater",
         "score": 8.6,
         "from": null,
@@ -13862,7 +13862,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Es Boldado",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Fish and paella looking out at Es Vedrà",
         "score": 8.9,
         "from": "Sophie",
@@ -13871,7 +13871,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "La Paloma",
-        "price": "££",
+        "priceLevel": 2,
         "what": "A garden restaurant in the countryside near Sant Llorenç",
         "score": 8.8,
         "from": "Tom",
@@ -13880,7 +13880,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Es Torrent",
-        "price": "£££",
+        "priceLevel": 3,
         "what": "Fresh fish on a little beach cove",
         "score": 8.6,
         "from": null,
@@ -14034,7 +14034,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "La Gritta",
-        "price": "£££",
+        "priceLevel": 3,
         "what": "Seafood on the rocks, looking out to La Maddalena",
         "score": 9.0,
         "from": "Harriet",
@@ -14043,7 +14043,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Su Gologone",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Roast porceddu in the hills near Oliena",
         "score": 8.8,
         "from": "Jonah",
@@ -14052,7 +14052,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Il Pescatore, Porto Cervo",
-        "price": "£££",
+        "priceLevel": 3,
         "what": "Grilled fish by the old marina",
         "score": 8.6,
         "from": null,
@@ -14200,7 +14200,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "La Rucola 2.0",
-        "price": "£££",
+        "priceLevel": 3,
         "what": "Michelin-starred cooking in Sirmione’s old town",
         "score": 9.0,
         "from": "Sophie",
@@ -14209,7 +14209,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Ai Beati",
-        "price": "£££",
+        "priceLevel": 3,
         "what": "Dinner on a terrace above the lake at Garda",
         "score": 8.7,
         "from": null,
@@ -14218,7 +14218,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Agli Angeli",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Lake fish and pasta in Gardone Riviera",
         "score": 8.6,
         "from": "Sam",
@@ -14374,7 +14374,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Belforte",
-        "price": "£££",
+        "priceLevel": 3,
         "what": "Seafood in an old tower above the sea in Vernazza",
         "score": 8.9,
         "from": "Maya",
@@ -14383,7 +14383,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Trattoria dal Billy",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Seafood up the hill in Manarola. Book ahead",
         "score": 8.8,
         "from": null,
@@ -14392,7 +14392,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Nessun Dorma",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Bruschetta and a spritz with the famous view",
         "score": 8.4,
         "from": "Tom",
@@ -14558,7 +14558,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Trattoria Mario",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Lunch only, at shared tables by the market",
         "score": 8.9,
         "from": "Priya",
@@ -14567,7 +14567,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Buca Mario",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Bistecca alla fiorentina in an old cellar",
         "score": 8.7,
         "from": "Sam",
@@ -14576,7 +14576,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "All'Antico Vinaio",
-        "price": "£",
+        "priceLevel": 1,
         "what": "The famous schiacciata sandwiches",
         "score": 8.5,
         "from": null,
@@ -14744,7 +14744,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "La Merenda",
-        "price": "££",
+        "priceLevel": 2,
         "what": "A tiny Niçoise bistro. Cash only",
         "score": 8.9,
         "from": "Harriet",
@@ -14753,7 +14753,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Chez Pipo",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Socca, the chickpea pancake, since 1923",
         "score": 8.8,
         "from": "Tom",
@@ -14762,7 +14762,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Le Plongeoir",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Dinner on a rock above the sea",
         "score": 8.4,
         "from": null,
@@ -14910,7 +14910,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "La Bastide de Moustiers",
-        "price": "£££",
+        "priceLevel": 3,
         "what": "Alain Ducasse's country inn in Moustiers",
         "score": 9.0,
         "from": "Sophie",
@@ -14919,7 +14919,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Le Bistrot du Paradou",
-        "price": "££",
+        "priceLevel": 2,
         "what": "A set lunch near Les Baux that locals love",
         "score": 8.7,
         "from": "Maya",
@@ -14928,7 +14928,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Restaurant Prévôt",
-        "price": "£££",
+        "priceLevel": 3,
         "what": "Michelin-starred cooking in Cavaillon, famous for its melon menu",
         "score": 8.6,
         "from": null,
@@ -15093,7 +15093,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Le Louis XV – Alain Ducasse",
-        "price": "£££",
+        "priceLevel": 3,
         "what": "Three Michelin stars in the Hôtel de Paris",
         "score": 9.3,
         "from": "Sophie",
@@ -15102,7 +15102,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Marché de la Condamine",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Socca and lunch stalls in the covered market",
         "score": 8.5,
         "from": null,
@@ -15111,7 +15111,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Café de Paris Monte-Carlo",
-        "price": "££",
+        "priceLevel": 2,
         "what": "People-watching on Casino Square",
         "score": 8.2,
         "from": "Jonah",
@@ -15259,7 +15259,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Le Chapon Fin",
-        "price": "£££",
+        "priceLevel": 3,
         "what": "Classic French dining since 1825",
         "score": 8.8,
         "from": "Maya",
@@ -15268,7 +15268,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Le Petit Commerce",
-        "price": "££",
+        "priceLevel": 2,
         "what": "A seafood bistro in the old town",
         "score": 8.7,
         "from": "Tom",
@@ -15277,7 +15277,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Marché des Capucins",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Oysters and a glass of white at the Saturday market",
         "score": 8.6,
         "from": null,
@@ -15444,7 +15444,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Noni",
-        "price": "£££",
+        "priceLevel": 3,
         "what": "Modern Maltese cooking in Valletta",
         "score": 9.0,
         "from": "Harriet",
@@ -15453,7 +15453,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Ta' Rikardu",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Gozo's own cheeses and wine in the Citadel",
         "score": 8.6,
         "from": null,
@@ -15462,7 +15462,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Is-Suq tal-Belt",
-        "price": "£",
+        "priceLevel": 1,
         "what": "Valletta's food market for a casual lunch",
         "score": 8.4,
         "from": "Jonah",
@@ -15627,7 +15627,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
     "eats": [
       {
         "name": "Proto, Dubrovnik",
-        "price": "£££",
+        "priceLevel": 3,
         "what": "Seafood in the old town since 1886",
         "score": 8.8,
         "from": "Priya",
@@ -15636,7 +15636,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Konoba Fetivi, Split",
-        "price": "££",
+        "priceLevel": 2,
         "what": "Family-run seafood just outside the palace",
         "score": 8.7,
         "from": "Tom",
@@ -15645,7 +15645,7 @@ export const placeDetails: Record<string, PlaceDetail> = {
       },
       {
         "name": "Zori, Palmižana",
-        "price": "£££",
+        "priceLevel": 3,
         "what": "A long island lunch, by taxi boat from Hvar",
         "score": 8.6,
         "from": null,

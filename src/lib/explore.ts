@@ -1,3 +1,4 @@
+import { priceLevelText } from './currency';
 import { countryOf } from './knownPlaces';
 import { currentMonth } from './months';
 import type { PhotoName } from './photos';
@@ -395,7 +396,7 @@ export function topicPicks(slug: string, topicId: string | undefined): { label: 
     ...d.dos.filter((x) => fits('do', x.name, `${x.tag} ${x.what ?? ''}`)).map((x) => ({ kind: 'do' as const, label: x.tag, name: x.name, what: x.what })),
     ...d.culture.filter((x) => fits('culture', x.name, `${x.tag} ${x.what ?? ''}`)).map((x) => ({ kind: 'culture' as const, label: x.tag, name: x.name, what: x.what })),
     ...d.stays.filter((x) => fits('stay', '', `${x.name} ${x.sub ?? ''}`)).map((x) => ({ kind: 'stay' as const, label: x.type, name: x.name, what: x.sub })),
-    ...d.eats.filter((x) => fits('eat', x.name, `restaurant ${x.what ?? ''}`)).map((x) => ({ kind: 'eat' as const, label: x.price ? `Eat · ${x.price}` : 'Eat', name: x.name, what: x.what })),
+    ...d.eats.filter((x) => fits('eat', x.name, `restaurant ${x.what ?? ''}`)).map((x) => ({ kind: 'eat' as const, label: priceLevelText(x.priceLevel) ? `Eat · ${priceLevelText(x.priceLevel)}` : 'Eat', name: x.name, what: x.what })),
     ...d.tips.filter((x) => fits('tip', '', x.tip)).map((x) => ({ kind: 'tip' as const, label: 'Top tip', name: x.tip, what: x.from ? `From ${x.from}` : null })),
   ];
   if (!picks.length) return null;

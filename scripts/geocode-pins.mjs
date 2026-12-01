@@ -6,12 +6,15 @@
 // Data © OpenStreetMap contributors, ODbL (credited in the app's Settings).
 //
 //   node --experimental-strip-types --no-warnings --import ./tests/register.mjs scripts/geocode-pins.mjs
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const { placeMaps, placeCentres, pinPosition } = await import('../src/lib/placeMaps.ts');
 const { places } = await import('../src/lib/sample.ts');
 
-const OUT = new URL('./out/pin-geocodes.json', import.meta.url);
+// With EXTRA=1: only the pins in scripts/pin-queries.json, with its search words, searched close to the place.
+const EXTRA = process.env.EXTRA === '1';
+const extra = EXTRA && existsSync(new URL('./pin-queries.json', import.meta.url)) ? JSON.parse(readFileSync(new URL('./pin-queries.json', import.meta.url), 'utf8')).queries : null;
+const OUT = new URL(EXTRA ? './out/pin-geocodes-extra.json' : './out/pin-geocodes.json', import.meta.url);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const km = (a, b) => {
   const r = Math.PI / 180;
@@ -57,11 +60,13 @@ for (const place of places) {
   const lons = [centre.at[1], ...known.map((p) => p[1])];
   const pad = Math.max(centre.span * 1.2, 0.15);
   // west, north, east, south: everywhere the pins are now, the place's first view, and a margin.
-  const box = [Math.min(...lons) - pad, Math.max(...lats) + pad, Math.max(...lons) + pad, Math.min(...lats) - pad].map((x) => +x.toFixed(4));
+  const near = Math.max(centre.span * 0.7, 0.08);
+  const box = (extra ? [centre.at[1] - near / Math.cos((centre.at[0] * Math.PI) / 180), centre.at[0] + near, centre.at[1] + near / Math.cos((centre.at[0] * Math.PI) / 180), centre.at[0] - near] : [Math.min(...lons) - pad, Math.max(...lats) + pad, Math.max(...lons) + pad, Math.min(...lats) - pad]).map((x) => +x.toFixed(4));
   for (const pin of map.pins) {
+    if (extra && !extra[`${place.slug} ${pin.n}`]) continue;
     const old = pinPosition(place.slug, pin);
     let found = null;
-    for (const q of variants(pin.name)) {
+    for (const q of extra ? extra[`${place.slug} ${pin.n}`] : variants(pin.name)) {
       const hits = await search(q, box);
       if (hits == null) break;
       if (hits.length) {
@@ -74,6 +79,7 @@ for (const place of places) {
     results.push({ slug: place.slug, n: pin.n, name: pin.name, kind: pin.kind, source: pin.ll ? 'll' : 'drawing', old, found });
     console.log(`${place.slug} ${pin.n} ${pin.name}: ${found ? `${found.at} (${found.km} km from before) ${found.type}` : 'not found'}`);
   }
+  if (!results.length) continue;
   mkdirSync(new URL('./out/', import.meta.url), { recursive: true });
   writeFileSync(OUT, JSON.stringify({ made: new Date().toISOString(), note: 'Data © OpenStreetMap contributors, ODbL', results }, null, 1));
 }

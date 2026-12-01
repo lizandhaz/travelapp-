@@ -8,8 +8,14 @@ on:
     branches: ['claude/**']
     paths:
       - 'scripts/geocode-pins.mjs'
+      - 'scripts/pin-queries.json'
       - '.github/workflows/geocode-pins.yml'
   workflow_dispatch:
+    inputs:
+      extra:
+        description: 'Only the pins in scripts/pin-queries.json'
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -28,13 +34,16 @@ jobs:
         with:
           node-version: 22
       - name: Look up the pins
+        # Pushes and the default run do the second look-up (pin-queries.json); untick to redo every pin.
+        env:
+          EXTRA: ${{ github.event_name == 'push' && '1' || (inputs.extra && '1' || '0') }}
         run: node --experimental-strip-types --no-warnings --import ./tests/register.mjs scripts/geocode-pins.mjs
       - name: Save the results
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add scripts/out/pin-geocodes.json || exit 0
+          git add scripts/out/ || exit 0
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git commit -m "Map pins looked up in OpenStreetMap"
           for i in 1 2 3; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push && exit 0; sleep 5; done

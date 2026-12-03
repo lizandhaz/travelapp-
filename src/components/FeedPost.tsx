@@ -22,7 +22,7 @@ import { FeedActions } from './TripActions';
 /**
  * One post in "Your feed" (owner, Nov 2026, borrowing the structure of a feed like Beli's, in COVA's own style):
  * edge to edge with a hairline between posts, no card box. Top to bottom: their face, their name and our score stamp;
- * a grey details line ("6 nights · as a couple · stayed at Orloff Boutique Hotel"); a strip you swipe sideways (the flip postcard, then their other
+ * a grey details line on one line ("6 nights · as a couple"; where they stayed is on the postcard's back); a strip you swipe sideways (the flip postcard, then their other
  * photos); "14 likes · 2 comments"; like, comment, share and save; when they posted it.
  * Owner, 1 Dec 2026 ("everything about a friend's trip should fit on the postcard"): nothing in a post opens the trip
  * page. Their face and name open their profile, the place's name on the postcard opens the place, and tapping the
@@ -36,6 +36,20 @@ const STAMP_PHOTO = 66;
 const STAMP_HEADER = 53;
 
 const WITH: Record<Companions, string> = { solo: 'on their own', partner: 'as a couple', friends: 'with friends', family: 'with family', work: 'for work' };
+/** The same, shorter, for when the long one won't fit on one line (owner, 3 Dec 2026). */
+const WITH_SHORT: Record<Companions, string> = { solo: 'solo', partner: 'couple', friends: 'friends', family: 'family', work: 'work' };
+
+/**
+ * The grey line under their name, always on one line (owner, 3 Dec 2026): "7 nights · with friends", or the shorter
+ * "7 nights · friends" when that won't fit in `room` points; past that the line itself ends in "…". DM Sans at the
+ * small size is about 7.3 points a letter.
+ */
+export function detailsLine(nights: number | null, companions: Companions | null, room: number): string {
+  const n = nights ? `${nights} ${nights === 1 ? 'night' : 'nights'}` : null;
+  const long = [n, companions ? WITH[companions] : null].filter(Boolean).join(' · ');
+  if (long.length * 7.3 <= room) return long;
+  return [n, companions ? WITH_SHORT[companions] : null].filter(Boolean).join(' · ');
+}
 
 /**
  * Who-with, nights and their other photos: from the post itself (real trips: the trip's photos after the cover) or the
@@ -62,9 +76,11 @@ export function FeedPost({ item, hint = false }: { item: FeedItem; hint?: boolea
   const { nights, companions, more } = extrasOf(item);
   const onPhoto = hasPhotoFront(item);
   const country = item.country ?? (item.slug ? sampleCountry(item.slug) : item.region.split(',').pop()?.trim() ?? '');
-  // Where they stayed sits in the grey line too (owner, 1 Dec 2026), so the postcard's back doesn't repeat it.
-  const stay = item.stayName?.trim();
-  const details = [nights ? `${nights} ${nights === 1 ? 'night' : 'nights'}` : null, companions ? WITH[companions] : null, stay ? `stayed at ${stay}` : null].filter(Boolean).join(' · ');
+  // Nights and who with, on one line (owner, 3 Dec 2026): where they stayed is on the postcard's back, not here. The room
+  // is the width beside the face (44 + 12), less the header's stamp when there is one (map fronts: 53 + 12).
+  const room = appWidth() - GUTTER * 2 - 56 - (onPhoto ? 0 : STAMP_HEADER + 12);
+  const details = detailsLine(nights, companions, room);
+  const fullDetails = detailsLine(nights, companions, Infinity);
   const profile = item.ownerId ? `/user/${item.ownerId}` : personHref(item.who);
   const openProfile = profile ? () => router.push(profile as never) : undefined;
   const openPlace = item.slug ? () => router.push(`/place/${item.slug}`) : undefined;
@@ -76,7 +92,7 @@ export function FeedPost({ item, hint = false }: { item: FeedItem; hint?: boolea
   const photoW = Math.round(cardH * 0.78);
 
   const share = () => shareText(`${item.who}'s trip`, `${item.who} went to ${item.place} and gave it ${item.score.toFixed(1)} on ${APP_NAME}.`);
-  const who = `${item.who}, ${item.score.toFixed(1)} out of 10${details ? `, ${details}` : ''}${item.posted ? `, posted ${item.posted.toLowerCase()}` : ''}`;
+  const who = `${item.who}, ${item.score.toFixed(1)} out of 10${fullDetails ? `, ${fullDetails}` : ''}${item.posted ? `, posted ${item.posted.toLowerCase()}` : ''}`;
 
   return (
     <View style={{ paddingTop: 20, paddingBottom: 18, gap: 14 }}>
@@ -93,7 +109,7 @@ export function FeedPost({ item, hint = false }: { item: FeedItem; hint?: boolea
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={{ fontFamily: fonts.sansBold, fontSize: 17, lineHeight: 23, color: colors.ink }}>{item.who}</Text>
             {!!details && (
-              <Text variant="small" numberOfLines={3} style={{ color: colors.muted }}>
+              <Text variant="small" numberOfLines={1} style={{ color: colors.muted }}>
                 {details}
               </Text>
             )}
@@ -105,7 +121,7 @@ export function FeedPost({ item, hint = false }: { item: FeedItem; hint?: boolea
       {/* The strip: the postcard first, then their other photos (just photos; they don't open anything). */}
       {more.length ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} decelerationRate="fast" contentContainerStyle={{ paddingHorizontal: GUTTER, gap: 10 }}>
-          <FlipCard item={item} width={cardW} height={cardH} hint={hint} stamp={onPhoto} stampPx={STAMP_PHOTO} onPlace={openPlace} stay={false} />
+          <FlipCard item={item} width={cardW} height={cardH} hint={hint} stamp={onPhoto} stampPx={STAMP_PHOTO} onPlace={openPlace} />
           {more.map((p, i) => (
             <View key={`${p.photo ?? p.uri}-${i}`} accessible accessibilityRole="image" accessibilityLabel={`${item.who}'s photo ${i + 2} from ${item.place}`} style={{ width: photoW, height: cardH, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.sand }}>
               <PhotoFill photo={p.photo ?? null} uri={p.uri ?? null} />
@@ -114,7 +130,7 @@ export function FeedPost({ item, hint = false }: { item: FeedItem; hint?: boolea
         </ScrollView>
       ) : (
         <View style={{ paddingHorizontal: GUTTER }}>
-          <FlipCard item={item} width={cardW} height={cardH} hint={hint} stamp={onPhoto} stampPx={STAMP_PHOTO} onPlace={openPlace} stay={false} />
+          <FlipCard item={item} width={cardW} height={cardH} hint={hint} stamp={onPhoto} stampPx={STAMP_PHOTO} onPlace={openPlace} />
         </View>
       )}
 

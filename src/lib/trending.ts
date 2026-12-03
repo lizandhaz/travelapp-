@@ -136,7 +136,8 @@ export function trendingList(today: TrendingCounts | null, weekAgo: TrendingCoun
   const live = rankByActivity(today);
   const before = new Map(rankByActivity(weekAgo).map((r, i) => [r.slug, i + 1]));
   const chosen: { slug: string; reason: string; source: 'activity' | 'seasonal'; up: boolean }[] = [];
-  for (const r of live.slice(0, TRENDING_SIZE)) chosen.push({ slug: r.slug, reason: r.reason, source: 'activity', up: false });
+  // Explore's trending row is photo cards, so places without a photo are left out (like the seasonal picks).
+  for (const r of live.filter((x) => getPlace(x.slug)?.photo).slice(0, TRENDING_SIZE)) chosen.push({ slug: r.slug, reason: r.reason, source: 'activity', up: false });
   if (!enough || chosen.length < TRENDING_SIZE) {
     for (const s of seasonalPicks(month, TRENDING_SIZE * 2)) {
       if (chosen.length >= TRENDING_SIZE) break;

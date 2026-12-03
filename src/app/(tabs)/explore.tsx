@@ -4,19 +4,18 @@ import { ActivityIndicator, Keyboard, Pressable, ScrollView, View } from 'react-
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AccentTitle } from '@/components/AccentTitle';
-import { BoardTile, PlaceCard, Row } from '@/components/cards';
+import { BoardTile, PlaceCard, Row, TrendCard } from '@/components/cards';
 import { CollectionTile } from '@/components/explore';
 import { NoResults, openHit, RecentSearches, SearchResults } from '@/components/SearchResults';
 import { ChevronIcon, PinIcon, SearchIcon } from '@/components/Icons';
 import { Text } from '@/components/Text';
-import { Chip, Input, Screen } from '@/components/ui';
+import { Chip, Input, Screen, SectionHeader } from '@/components/ui';
 import { colors, GUTTER, appWidth } from '@/constants/theme';
 import { collectionTiles, curateExploreFeed, exploreFeed, searchTrips, type FeedItem } from '@/lib/explore';
 import { searchNames, suggestNames, type NameHit } from '@/lib/placeSearch';
 import { clearRecentSearches, loadRecentSearches, rememberSearch } from '@/lib/recentSearches';
 import { useTaste } from '@/lib/taste';
 import { useTrending } from '@/lib/trendingLive';
-import { TrendingList } from '@/components/TrendingList';
 import { useExploreDeparture } from '@/lib/useExploreDeparture';
 
 /**
@@ -75,8 +74,8 @@ const FILTERS: { id: string; label: string; match: (b: FeedItem) => boolean }[] 
 const PAGE = 60;
 
 /**
- * Explore: search, filter chips, "Trending in <month>" (top 10, lib/trending.ts), "Find your next trip" collection
- * tiles (each opens its collection), and a long two-column feed of places and things to
+ * Explore: search, filter chips, "Find your next trip" collection tiles (each opens its collection), Trending this
+ * month (top 10, lib/trending.ts), and a long two-column feed of places and things to
  * stay, eat, do and see, which keeps loading as you scroll.
  */
 export default function Explore() {
@@ -227,17 +226,22 @@ export default function Explore() {
         )}
         {browse && (
           <>
-            {/* Near the top (owner, 3 Dec 2026): the ten places trending this month. */}
-            <View style={{ marginTop: 10 }}>
-              <TrendingList items={trending.items} month={trending.month} />
-            </View>
-            <View style={{ marginTop: 30 }}>
-              <View style={{ paddingHorizontal: GUTTER, marginBottom: 14 }}>
+            <View>
+              <View style={{ paddingHorizontal: GUTTER, marginTop: 10, marginBottom: 14 }}>
                 <AccentTitle before="Find your" accent="next" after="trip" />
               </View>
               <Row>
                 {collections.map((c) => (
                   <CollectionTile key={c.id} id={c.id} title={c.title} photo={c.photo} count={c.count} />
+                ))}
+              </Row>
+            </View>
+            {/* The same photo cards as before, now ten (owner, 3 Dec 2026), ranked by lib/trending.ts. */}
+            <View style={{ marginTop: 28 }}>
+              <SectionHeader>Trending this month</SectionHeader>
+              <Row>
+                {trending.items.map((t) => (
+                  <TrendCard key={t.slug} item={{ slug: t.slug, name: t.name, photo: t.photo, sub: t.reason, rank: `#${t.rank}${t.up ? ' ↑' : ''}` }} width={170} height={180} />
                 ))}
               </Row>
             </View>

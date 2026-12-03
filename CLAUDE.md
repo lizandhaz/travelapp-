@@ -106,7 +106,11 @@ src/
                           hairline between posts, no card. **Owner, 1 Dec 2026: "everything about a friend's trip should fit on the postcard,
                           with the rest left to their profile"; nothing in a post opens the trip page.** Header: face + name in bold (one
                           button → their profile: /user/[ownerId] for real people, the sample profile otherwise) and a grey details line ("6
-                          nights · as a couple · stayed at Casa Ammos", up to three lines; the stay is not on the feed postcard's back), the score as our ScoreStamp on the right. A strip you swipe sideways: the flip postcard
+                          nights · as a couple · stayed at Orloff Boutique Hotel", up to three lines; the stay is not on the feed postcard's back). **The score shows once**
+                          (owner, 3 Dec 2026): on a photo postcard it's a bigger stamp (66, 1.5× the old 44) stuck on the photo's top right,
+                          inset 14, tilted 1.5°, with a soft shadow under its perforated edge (ScoreStamp `px` + `shadow`; PostcardFront
+                          `stampPx`), so it flips away with the photo; on a map front (no photo) it stays at the header's right (53, 1.2×).
+                          The month is at the photo's top left; the place's name uses the full width (the stamp is at the top). A strip you swipe sideways: the flip postcard
                           (FlipCard `stamp={false}`; tap = turn over, tapping the place's name = its place page), then their other photos (just
                           photos, they open nothing; real trips: photos after the cover; example posts with a photo of their own: the place's
                           other photos). "14 likes · 2 comments"; like, comment, share and save (TripActions FeedActions; no Want to go since

@@ -12,7 +12,7 @@ import { shareText } from '@/lib/share';
 import { sampleCountry } from '@/lib/placeFeatures';
 import type { Companions } from '@/lib/trips';
 import { Avatar } from './Avatar';
-import { FlipCard, idOf } from './FeedPostcards';
+import { FlipCard, hasPhotoFront, idOf } from './FeedPostcards';
 import { PhotoFill } from './Photo';
 import { SafetySheet } from './SafetySheet';
 import { ScoreStamp } from './ScoreStamp';
@@ -26,9 +26,14 @@ import { FeedActions } from './TripActions';
  * photos); "14 likes · 2 comments"; like, comment, share and save; when they posted it.
  * Owner, 1 Dec 2026 ("everything about a friend's trip should fit on the postcard"): nothing in a post opens the trip
  * page. Their face and name open their profile, the place's name on the postcard opens the place, and tapping the
- * postcard turns it over. No Want to go here. A real person's post has a small ••• by when it was posted: Report or
+ * postcard turns it over. No Want to go here. The score shows once (owner, 3 Dec 2026): on a photo postcard it's a bigger
+ * stamp on the photo's top right corner (1.5×, flips away with the photo); on the map front it stays in the header (1.2×). A real person's post has a small ••• by when it was posted: Report or
  * block (the trip page it used to be on was retired, owner 1 Dec 2026).
  */
+
+/** The feed's score stamps (owner, 3 Dec 2026): on the photo 1.5× the old header stamp (44), in the header 1.2×. */
+const STAMP_PHOTO = 66;
+const STAMP_HEADER = 53;
 
 const WITH: Record<Companions, string> = { solo: 'on their own', partner: 'as a couple', friends: 'with friends', family: 'with family', work: 'for work' };
 
@@ -55,6 +60,7 @@ function extrasOf(item: FeedItem) {
 export function FeedPost({ item, hint = false }: { item: FeedItem; hint?: boolean }) {
   const [safety, setSafety] = useState(false);
   const { nights, companions, more } = extrasOf(item);
+  const onPhoto = hasPhotoFront(item);
   const country = item.country ?? (item.slug ? sampleCountry(item.slug) : item.region.split(',').pop()?.trim() ?? '');
   // Where they stayed sits in the grey line too (owner, 1 Dec 2026), so the postcard's back doesn't repeat it.
   const stay = item.stayName?.trim();
@@ -93,13 +99,13 @@ export function FeedPost({ item, hint = false }: { item: FeedItem; hint?: boolea
             )}
           </View>
         </Pressable>
-        <ScoreStamp score={item.score} size="sm" label={`${item.who} gave it ${item.score.toFixed(1)} out of 10`} />
+        {!onPhoto && <ScoreStamp score={item.score} px={STAMP_HEADER} label={`${item.who} gave it ${item.score.toFixed(1)} out of 10`} />}
       </View>
 
       {/* The strip: the postcard first, then their other photos (just photos; they don't open anything). */}
       {more.length ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} decelerationRate="fast" contentContainerStyle={{ paddingHorizontal: GUTTER, gap: 10 }}>
-          <FlipCard item={item} width={cardW} height={cardH} hint={hint} stamp={false} onPlace={openPlace} stay={false} />
+          <FlipCard item={item} width={cardW} height={cardH} hint={hint} stamp={onPhoto} stampPx={STAMP_PHOTO} onPlace={openPlace} stay={false} />
           {more.map((p, i) => (
             <View key={`${p.photo ?? p.uri}-${i}`} accessible accessibilityRole="image" accessibilityLabel={`${item.who}'s photo ${i + 2} from ${item.place}`} style={{ width: photoW, height: cardH, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.sand }}>
               <PhotoFill photo={p.photo ?? null} uri={p.uri ?? null} />
@@ -108,7 +114,7 @@ export function FeedPost({ item, hint = false }: { item: FeedItem; hint?: boolea
         </ScrollView>
       ) : (
         <View style={{ paddingHorizontal: GUTTER }}>
-          <FlipCard item={item} width={cardW} height={cardH} hint={hint} stamp={false} onPlace={openPlace} stay={false} />
+          <FlipCard item={item} width={cardW} height={cardH} hint={hint} stamp={onPhoto} stampPx={STAMP_PHOTO} onPlace={openPlace} stay={false} />
         </View>
       )}
 

@@ -184,7 +184,8 @@ src/
                              and a passport page): a small label, then each taste as a perforated stamp like ScoreStamp (sage paper, dotted
                              inner line) with an olive line drawing (components/TasteIcons.tsx, a compass for new tastes) and its name in
                              small capitals underneath, gently tilted, in a row that scrolls sideways (up to 8). Press = a quick "thud",
-                             then taste/[tag].
+                             then taste/[tag]. The stamp is components/TasteStamp.tsx, shared with destination pages; tastes shown are
+                             only the stamp list (lib/destinationTags.ts STAMP_TAGS, via match.ts `topTastes`).
                           5. "Your boards": one row of same-size BoardCards (title up to two lines, just the count under it), with
                              **"Hotels I love" as a board that makes itself** once you've loved a hotel (LovedHotelsBoard → hotels.tsx; the
                              ♥ chips row was removed; also a tile in Saved), then saved friends' trips; See all → Saved.
@@ -269,7 +270,15 @@ src/
                           the phone per account via lib/accountStore.ts; retake from Settings → Your taste). Answers feed taste.tsx: an `interest` signal for the types, and "been"
                           places as trip signals with `told: true` (shape taste, never shown as "yours"; reason "Like X, where you've been");
                           Want to go places are saved to the real board
-    place/[slug].tsx      A sample place: photo, one-tap "Want to go" beside "I've been" (only there: the photo's and the bottom one were removed, overnight audit Nov 2026; the page ends with one "Save to a board"; "Good for" is a line of text), score card (owner, 30 Nov 2026: "tighten it right up"): only the stamp (tap it or its small ⓘ for "How we worked this out": the reasons, minus any friend's score, then where the score starts and what moves it) beside "Your score" and one friends line with their faces ("2 friends would go back" / "1 of 2 friends would go back" / "2 friends have been" / "Jonah would go back"; lib/friendTrips `friendsBack` + `goBackLine`, counted from the same friends as the faces, so it always adds up; tap → every review in a sheet, which shows the same line); no friend has been: "Worked out for you". No friends' average, reasons line, divider or quote in the box,
+    place/[slug].tsx      **Destination stamps** (owner, 3 Dec 2026): the place's 2–4 taste stamps (lib/destinationTags.ts, reviewed in
+                          DESTINATION_TAGS.md; the same list as profile tastes) in a row under the score card, replacing the old "ISLAND · BEACH"
+                          kicker on the photo (detail.kicker still feeds matching). Small TasteStamps (size "sm"); once your taste is known, ones
+                          that match yours are a shade stronger (`stampPaperStrong`) with a small olive tick, and "Matches 2 of your tastes"
+                          sits under the row. Tap → taste/[tag] (whose page always lists places with that stamp). Explore cards stay without
+                          stamps (owner: don't crowd the place cards). The stamps also feed the engine (placeFeatures.ts, 1 → 0.75 by
+                          position; Romance and Adventure at half, as they describe character more than the kind of holiday).
+                          tests/destinationTags.test.mjs.
+                          A sample place: photo, one-tap "Want to go" beside "I've been" (only there: the photo's and the bottom one were removed, overnight audit Nov 2026; the page ends with one "Save to a board"; "Good for" is a line of text), score card (owner, 30 Nov 2026: "tighten it right up"): only the stamp (tap it or its small ⓘ for "How we worked this out": the reasons, minus any friend's score, then where the score starts and what moves it) beside "Your score" and one friends line with their faces ("2 friends would go back" / "1 of 2 friends would go back" / "2 friends have been" / "Jonah would go back"; lib/friendTrips `friendsBack` + `goBackLine`, counted from the same friends as the faces, so it always adds up; tap → every review in a sheet, which shows the same line); no friend has been: "Worked out for you". No friends' average, reasons line, divider or quote in the box,
                           InviteRow once on Want to go ("Going with someone?" + Invite, one line), On the map, Best time to go (components/BestTime.tsx), where to stay,
                           then "More about <place>" (tap to open: where to eat, things to do and top tips; owner Nov 2026: keep the page short; the Culture section was removed, its data stays for matching), "I've been" (opens Add a trip with the place filled in)
     stay/[slug].tsx       One hotel, villa or Airbnb (?name=, from a place page's Where to stay card; owner Nov 2026): a sage band with type, name and
@@ -364,6 +373,9 @@ src/
                           no bounce) and gives a light haptic tap (expo-haptics selectionAsync, not on web). `isFocused` comes from the
                           router, so links, Postcards and back keep it right. Role tab + selected (and aria-selected for web) inside a
                           tablist; the + is a plain button, never active; tabs ≥ 50 points tall
+    TasteStamp.tsx        One taste as a postage stamp (profiles' "Your taste" and destination pages): sizes md 58 / sm 46, tilt by position,
+                          `matched` tick, thud then taste/[tag]. Drawings in TasteIcons.tsx (21 stamps incl. Nature leaf, Romance glasses,
+                          Adventure balloon)
     Icons.tsx             Line icons (home, compass, plus, heart, person, search, send, sliders, image, lock, back)
     CodeEntry.tsx, DateOfBirth.tsx, AuthFrame.tsx   Join / log-in pieces
     trip/TripForm.tsx     Add/edit a trip (owner Nov 2026: tidy rows you tap into): the place; one card of rows (When, How long (required),

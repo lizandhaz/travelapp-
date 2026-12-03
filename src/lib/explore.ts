@@ -1,3 +1,4 @@
+import { stampsFor, type StampTag } from './destinationTags';
 import { priceLevelText } from './currency';
 import { countryOf } from './knownPlaces';
 import { currentMonth } from './months';
@@ -513,7 +514,8 @@ export function tastePage(tag: string): { topic: string | null; places: RowItem[
     const weight = p.tags[tag] ?? 0;
     // Every place has restaurants, so for food only food things beyond them (markets, cooking classes) count towards it.
     const counted = topic === 'food' ? picks.filter((x) => x.kind !== 'eat') : picks;
-    if (weight < 0.5 && (!min || counted.length < min)) continue;
+    // A place's own stamps always count (lib/destinationTags.ts), so a stamp on a place page opens a page that has it.
+    if (weight < 0.5 && !stampsFor(p.slug).includes(tag as StampTag) && (!min || counted.length < min)) continue;
     // For food, the restaurants lead the line and the spots.
     const shown = topic === 'food' ? [...picks.filter((x) => x.kind === 'eat'), ...picks.filter((x) => x.kind !== 'eat')] : picks;
     const why = shown.length ? shown.slice(0, 2).map((x) => x.name).join(' · ') : kicker(p.slug) || place.region;

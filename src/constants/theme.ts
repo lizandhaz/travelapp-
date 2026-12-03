@@ -17,6 +17,7 @@ export const colors = {
   stamp: '#e2bdb7', // the "+" on the Add button, gem tags: blush petal
   stampPaper: '#dfe3d4', // inside score stamps: soft sage paper (owner Nov 2026: not pink)
   stampInk: '#4f5741', // the number on a score stamp: deep olive
+  stampPaperStrong: '#cdd6bd', // a taste stamp that matches your own taste: a shade stronger sage (owner, 3 Dec 2026)
   sage: '#a7b39e', // soft tags (e.g. stay type): sage whisper
   sky: '#bac6d3', // misty sky: the quieter months in the best-time chart
   accent: '#ba7e66', // terracotta clay: swash under italic words, star, slider fill, shapes, large text

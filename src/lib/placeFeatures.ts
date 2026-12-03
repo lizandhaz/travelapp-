@@ -1,4 +1,5 @@
 import { positionOf } from './geo';
+import { STAMP_WEIGHTS, stampsFor } from './destinationTags';
 import { countryOf } from './knownPlaces';
 import { placeKey, type FriendRating, type PlaceFeatures, type Tags } from './match';
 import { placeDetails } from './placeDetails';
@@ -6,6 +7,9 @@ import { friendsFeed, getPlace, places as samplePlaces } from './sample';
 import type { HotelStyle } from './hotels';
 import { staysFor } from './placeStays';
 import type { Place } from './trips';
+
+/** Stamps that describe a place's character rather than its kind of holiday (see featuresForSlug). */
+const LIGHT_STAMPS = new Set(['romance', 'adventure']);
 
 /**
  * Describes places in the matching engine's terms (lib/match.ts): holiday types,
@@ -217,6 +221,11 @@ export function featuresForSlug(slug: string): PlaceFeatures | null {
   const known = TAGS_BY_NAME.get(norm(place.name));
   if (known) add(known, 0.7);
   if (!Object.keys(tags).length) add(tagsForPlace({ name: place.name, country }), 1);
+  // The destination's stamps (owner, 3 Dec 2026: what it's genuinely known for, strongest first) set its main tags, so the
+  // stamps on its page and the scores always agree.
+  // Romance and Adventure describe a place's character more than its kind of holiday, so they count lightly in matching
+  // (a city lover still gets Paris); the stamp still shows in full.
+  stampsFor(slug).forEach((t, i) => (tags[t] = Math.max(tags[t] ?? 0, (STAMP_WEIGHTS[i] ?? 0.7) * (LIGHT_STAMPS.has(t) ? 0.5 : 1))));
 
   const pos = positionOf({ name: place.name, country });
   let warmth: number | null = null;

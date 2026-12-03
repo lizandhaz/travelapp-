@@ -2,8 +2,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { APP_NAME } from '@/constants/brand';
-import { colors, fonts, GUTTER, radius } from '@/constants/theme';
+import { colors, fonts, radius } from '@/constants/theme';
 import { follow } from '@/lib/friends';
 import { exampleSuggestions, rankSuggestions, type RankedSuggestion } from '@/lib/suggest';
 import { fetchSuggestedPeople } from '@/lib/suggestedPeople';
@@ -15,10 +14,10 @@ import { Text } from './Text';
 import { ExampleTag } from './ui';
 
 /**
- * "Popular on COVA" in Home's feed while you follow nobody (owner, 1 Dec 2026): people with taste like yours who are
+ * Popular people in Home's feed while you follow nobody (owner, 1 Dec 2026; no title since 3 Dec): people with taste like yours who are
  * popular here, each with the truest reason ("Also loves beaches and islands", "12 followers", "Follows you") and a
  * Follow button. Real people are public adults only (the database's suggested_people()); until there are any, the
- * example friends, marked EXAMPLE (following them only shows on this screen, like their example profiles).
+ * example friends, each card marked EXAMPLE (following them only shows on this screen, like their example profiles).
  */
 export function PopularPeople() {
   const t = useTaste();
@@ -36,13 +35,9 @@ export function PopularPeople() {
     };
   }, [key]);
   if (!people?.length) return null;
-  const examples = people.some((p) => p.example);
+  // No title (owner, 3 Dec 2026): just the row of people under "Your feed".
   return (
-    <View style={{ gap: 12, marginTop: 6, marginBottom: 10 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: GUTTER }}>
-        <Text variant="subheading">Popular on {APP_NAME}</Text>
-        {examples && <ExampleTag />}
-      </View>
+    <View style={{ marginTop: 10, marginBottom: 10 }}>
       <Row>
         {people.map((p) => (
           <PersonCard key={p.id} person={p} />
@@ -72,8 +67,13 @@ function PersonCard({ person: p }: { person: RankedSuggestion }) {
       onPress={() => router.push(profile as never)}
       accessibilityRole="link"
       accessibilityLabel={`${p.name}${p.handle ? `, @${p.handle}` : ''}. ${p.reason}. Open their profile`}
-      style={({ pressed }) => ({ width: 150, alignItems: 'center', gap: 4, paddingVertical: 16, paddingHorizontal: 12, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card, opacity: pressed ? 0.85 : 1 })}
+      style={({ pressed }) => ({ width: 150, alignItems: 'center', gap: 4, paddingTop: p.example ? 30 : 16, paddingBottom: 16, paddingHorizontal: 12, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card, opacity: pressed ? 0.85 : 1 })}
     >
+      {p.example && (
+        <View style={{ position: 'absolute', top: 8, right: 8 }}>
+          <ExampleTag />
+        </View>
+      )}
       <Avatar name={p.name} uri={uri} size={56} />
       <Text numberOfLines={1} style={{ fontFamily: fonts.sansBold, fontSize: 15, lineHeight: 20, color: colors.ink, marginTop: 6 }}>
         {p.name}

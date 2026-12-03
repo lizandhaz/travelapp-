@@ -39,8 +39,8 @@ function Pill({ text, bg, color = colors.ink, style }: { text: string; bg: strin
   );
 }
 
-/** Best time, typical stay price and who it's good for. */
-export function PlaceFacts({ detail }: { detail: PlaceDetail }) {
+/** Best time, typical stay price and what it's good for (`stamps`: the place's taste stamps). */
+export function PlaceFacts({ detail, stamps }: { detail: PlaceDetail; stamps?: React.ReactNode }) {
   const facts = [
     ['Best time', detail.bestTime],
     ['Stays', detail.staysFrom],
@@ -60,13 +60,11 @@ export function PlaceFacts({ detail }: { detail: PlaceDetail }) {
           ))}
         </View>
       )}
-      {/* Who it suits, as one line of text rather than a row of chips. */}
-      {detail.goodFor.length > 0 && (
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10, borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 10 }}>
+      {/* What it's good for: the place's taste stamps (owner, 3 Dec 2026: in place of the "Good for" line of text). */}
+      {!!stamps && (
+        <View style={{ borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 10, gap: 6 }}>
           <Text variant="label">Good for</Text>
-          <Text variant="small" style={{ color: colors.ink, flex: 1 }}>
-            {detail.goodFor.join(' · ')}
-          </Text>
+          {stamps}
         </View>
       )}
     </View>

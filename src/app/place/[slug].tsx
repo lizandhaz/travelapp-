@@ -109,9 +109,6 @@ export default function PlaceScreen() {
       </View>
 
       {!!result && <YourScore result={result} note={tasteNote(taste.profile, taste.usingFriends)} known={personal} friends={friendsHere} />}
-      {/* What the place is known for, as the same taste stamps as profiles (owner, 3 Dec 2026), in place of the old
-          "ISLAND · BEACH" line on the photo. Yours are a shade stronger, once we know your taste. */}
-      <PlaceStamps stamps={stamps} matched={matched} />
 
       <View style={{ paddingHorizontal: GUTTER, marginTop: 16, flexDirection: 'row', gap: 10 }}>
         <WantToGoButton saved={wish.saved} busy={wish.busy || !wish.ready} onPress={wish.toggle} style={{ flex: 1 }} />
@@ -133,7 +130,9 @@ export default function PlaceScreen() {
 
       {detail && (
         <View style={{ marginTop: 20 }}>
-          <PlaceFacts detail={detail} />
+          {/* What the place is known for, as the same taste stamps as profiles (owner, 3 Dec 2026), under "Good for".
+              Yours are a shade stronger, once we know your taste. */}
+          <PlaceFacts detail={detail} stamps={stamps.length ? <PlaceStamps stamps={stamps} matched={matched} /> : null} />
         </View>
       )}
 
@@ -283,11 +282,10 @@ function TopicSection({ slug, place, label, picks }: { slug: string; place: stri
   );
 }
 
-/** A destination's taste stamps in a row under the score; ones that match your tastes are a shade stronger. */
+/** A destination's taste stamps in a row; ones that match your tastes are a shade stronger. */
 function PlaceStamps({ stamps, matched }: { stamps: string[]; matched: string[] }) {
-  if (!stamps.length) return null;
   return (
-    <View style={{ paddingHorizontal: GUTTER, marginTop: 18, flexDirection: 'row', alignItems: 'flex-start' }}>
+    <View style={{ flexDirection: 'row', alignItems: 'flex-start', paddingTop: 2 }}>
       {stamps.map((t, i) => (
         <TasteStamp key={t} tag={t} i={i} size="sm" matched={matched.includes(t)} />
       ))}

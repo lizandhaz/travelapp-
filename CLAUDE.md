@@ -105,8 +105,9 @@ src/
                           database update, the example friends, each card marked EXAMPLE in its corner (their Follow only shows on screen). Each post (components/FeedPost.tsx) runs edge to edge with a
                           hairline between posts, no card. **Owner, 1 Dec 2026: "everything about a friend's trip should fit on the postcard,
                           with the rest left to their profile"; nothing in a post opens the trip page.** Header: face + name in bold (one
-                          button → their profile: /user/[ownerId] for real people, the sample profile otherwise) and a grey details line ("6
-                          nights · as a couple · stayed at Orloff Boutique Hotel", up to three lines; the stay is not on the feed postcard's back). **The score shows once**
+                          button → their profile: /user/[ownerId] for real people, the sample profile otherwise) and a grey details line on **one
+                          line** (owner, 3 Dec 2026): "6 nights · as a couple", or the short form "6 nights · couple" when that won't fit beside
+                          the face (FeedPost `detailsLine()`; past that it ends in "…"); where they stayed is on the postcard's back, not here. **The score shows once**
                           (owner, 3 Dec 2026): on a photo postcard it's a bigger stamp (66, 1.5× the old 44) stuck on the photo's top right,
                           inset 14, tilted 1.5°, with a soft shadow under its perforated edge (ScoreStamp `px` + `shadow`; PostcardFront
                           `stampPx`), so it flips away with the photo; on a map front (no photo) it stays at the header's right (53, 1.2×).
@@ -119,7 +120,7 @@ src/
                           the month at the top; the place's name big (lib/postcardPlace.ts `postcardPlace()`: the city or place as the title,
                           the country as the small spaced label, a country on its own = title with no label, never the same name twice; used
                           by every postcard: feed, profiles, trips grid) sized by `fitTitle()` to at most two lines. Back (`backOf()`: message,
-                          Stayed at (not in the feed: `stay={false}`, it's in the header), Ate at (two at most), Top tip (all of it: tips are at most 20 words, lib/tipLimit.ts, owner 1 Dec 2026); example posts take restaurants and tip from the sample trip):
+                          Stayed at (up to two lines for a long hotel name), Ate at (two at most), Top tip (all of it: tips are at most 20 words, lib/tipLimit.ts, owner 1 Dec 2026); example posts take restaurants and tip from the sample trip):
                           message + details on a wide card (≥ 340) whose details fit down the side = two columns with a thin line; otherwise = message on top, a line,
                           then the details ("STAYED AT  Le Sirenuse", one line each, the tip in full); message only or details only = centred; the message ends in "…"
                           after as many lines as fit. Nothing on the back: the card doesn't turn over and has no "Tap to turn over" (the hint is

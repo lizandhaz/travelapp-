@@ -296,7 +296,7 @@ function PostcardBack({ info, width, height, hint }: { info: BackInfo; width: nu
   const wide = both && width >= 340 && rightH <= room;
   const stacked = both && !wide;
   const fullW = width - pad * 2;
-  const stackH = details.reduce((t, d) => t + 20 * linesIn(`${d.title}   ${d.text}`, fullW, 13, d.title === 'Top tip' ? d.lines : 1), 0) + 6 * (details.length - 1) + 25;
+  const stackH = details.reduce((t, d) => t + 20 * linesIn(`${d.title}   ${d.text}`, fullW, 13, d.title === 'Top tip' ? d.lines : d.title === 'Stayed at' ? 2 : 1), 0) + 6 * (details.length - 1) + 25;
   const msgSize = both ? (wide ? 16 : 15) : width < 300 ? 17 : 19;
   const msgLine = Math.round(msgSize * 1.38);
   const msgRoom = stacked ? room - stackH : room;
@@ -314,7 +314,7 @@ function PostcardBack({ info, width, height, hint }: { info: BackInfo; width: nu
           <View style={{ height: 1, backgroundColor: colors.line }} />
           <View style={{ gap: 6 }}>
             {details.map((d) => (
-              <Text key={d.title} numberOfLines={d.title === 'Top tip' ? d.lines || undefined : 1} style={{ fontFamily: fonts.sansSemiBold, fontSize: 13, lineHeight: 20, color: colors.ink }}>
+              <Text key={d.title} numberOfLines={d.title === 'Top tip' ? d.lines || undefined : d.title === 'Stayed at' ? 2 : 1} style={{ fontFamily: fonts.sansSemiBold, fontSize: 13, lineHeight: 20, color: colors.ink }}>
                 <Text variant="label" style={{ fontSize: 9, letterSpacing: 1.3 }}>
                   {d.title.toUpperCase()}
                   {'  '}

@@ -272,9 +272,9 @@ src/
                           Want to go places are saved to the real board
     place/[slug].tsx      **Destination stamps** (owner, 3 Dec 2026): the place's 2–4 taste stamps (lib/destinationTags.ts, reviewed in
                           DESTINATION_TAGS.md; the same list as profile tastes) in a row under the score card, replacing the old "ISLAND · BEACH"
-                          kicker on the photo (detail.kicker still feeds matching). Small TasteStamps (size "sm"); once your taste is known, ones
-                          that match yours are a shade stronger (`stampPaperStrong`) with a small olive tick, and "Matches 2 of your tastes"
-                          sits under the row. Tap → taste/[tag] (whose page always lists places with that stamp). Explore cards stay without
+                          kicker on the photo (detail.kicker still feeds matching). TasteStamps size "sm" (52); once your taste is known, ones
+                          that match yours are a shade stronger (`stampPaperStrong`); no tick and no "Matches…" line (owner removed both,
+                          3 Dec 2026). The "Example page…" note under the score was removed too. Tap → taste/[tag] (whose page always lists places with that stamp). Explore cards stay without
                           stamps (owner: don't crowd the place cards). The stamps also feed the engine (placeFeatures.ts, 1 → 0.75 by
                           position; Romance and Adventure at half, as they describe character more than the kind of holiday).
                           tests/destinationTags.test.mjs.
@@ -373,8 +373,8 @@ src/
                           no bounce) and gives a light haptic tap (expo-haptics selectionAsync, not on web). `isFocused` comes from the
                           router, so links, Postcards and back keep it right. Role tab + selected (and aria-selected for web) inside a
                           tablist; the + is a plain button, never active; tabs ≥ 50 points tall
-    TasteStamp.tsx        One taste as a postage stamp (profiles' "Your taste" and destination pages): sizes md 58 / sm 46, tilt by position,
-                          `matched` tick, thud then taste/[tag]. Drawings in TasteIcons.tsx (21 stamps incl. Nature leaf, Romance glasses,
+    TasteStamp.tsx        One taste as a postage stamp (profiles' "Your taste" and destination pages): sizes md 58 / sm 52, tilt by position,
+                          `matched` = stronger sage, thud then taste/[tag]. Drawings in TasteIcons.tsx (21 stamps incl. Nature leaf, Romance glasses,
                           Adventure balloon)
     Icons.tsx             Line icons (home, compass, plus, heart, person, search, send, sliders, image, lock, back)
     CodeEntry.tsx, DateOfBirth.tsx, AuthFrame.tsx   Join / log-in pieces
@@ -656,7 +656,7 @@ From the owner's palette (Nov 2026; toned down slightly later that month: accent
 
 Trips without photos use soft blush (`blushSoft`) with dark text (saved-trip tiles, a friend's trip page; feed posts are a cream mini postcard); never the olive-to-terracotta gradient (owner disliked it). **Use plenty of colour** (owner, Nov 2026: "not enough colour"): selected chips, segmented switches, filled buttons and the tab bar's + and active tab are olive (`action`; owner moved them off terracotta, Nov 2026), and terracotta stays for small accents (swash, star, links, hearts, the Postcards count); friends' feed cards are white with the stay on a sage strip; Trending rank badges (`PhotoBadge accent`) are olive and the line under trend cards terracotta; You's stats are one light line with thin dividers, no boxes (owner Nov 2026: the three coloured tiles looked generic): Trips, Countries, % "Of the world" = countries / 195; no average score; avatars without a photo use olive/terracotta/sky; place score card cream (not pink, owner Nov 2026), place facts sky/blush; Saved's Want to go card cream. The owner tried and didn't want fully tinted feed cards or a band behind Explore's Trending (too much), nor all-plain (too little): keep this middle ground. Collection tiles show no count.
 
-**Example content is labelled** (owner, Nov 2026): sample friends' feed posts and their hotel stays carry an EXAMPLE tag (`ExampleTag` in ui.tsx), sample profiles say "Example profile", place pages say "Example page: friends, scores and prices are made up while COVA is in testing". Home with no friends shows a "Your friends' trips show here" card (Find friends) above "Meanwhile, some example trips". Until we know your taste, place pages say "Traveller score · Popular with travellers" and Home says "Popular picks" instead of "Top picks for you".
+**Example content is labelled** (owner, Nov 2026): sample friends' feed posts and their hotel stays carry an EXAMPLE tag (`ExampleTag` in ui.tsx), sample profiles say "Example profile" (place pages' "Example page…" note was removed, owner 3 Dec 2026). Home with no friends shows a "Your friends' trips show here" card (Find friends) above "Meanwhile, some example trips". Until we know your taste, place pages say "Traveller score · Popular with travellers" and Home says "Popular picks" instead of "Top picks for you".
 
 `accent` is too light for small text on `bg`. Use `accentText` for small text and `accentDeep` behind white text.
 

@@ -576,7 +576,7 @@ docs/plan.md              Step-by-step plan
 - **Choose your handle** (`20261208120000_choose_handle.sql`, owner Nov 2026; tested on local Postgres incl. refusals): handles are made
   at sign-up (name + four digits) and the column still can't be written directly. `set_handle(p_handle)` (security definer, own profile
   only) tidies it (lowercase, no "@" or spaces around it), keeps the table's rule (`^[a-z0-9_]{3,30}$`), refuses a few reserved words
-  (admin, support, cova…), someone else's handle, and more than 5 changes in 30 days (counted in `handle_changes`, which nobody reads
+  (admin, support, cova, covara… ; covara/covaraapp/covara_app added in `20261210120000_reserve_covara_handle.sql`, 3 Dec 2026), someone else's handle, and more than 5 changes in 30 days (counted in `handle_changes`, which nobody reads
   through the app). Errors start HANDLE_INVALID / HANDLE_RESERVED / HANDLE_TAKEN / HANDLE_LIMIT, which the app turns into plain words.
   Names are saved directly (the `name` column was always editable).
 - **Popular on COVA** (`20261209120000_suggested_people.sql`, owner 1 Dec 2026; tested on local Postgres incl. refusals): `suggested_people(p_limit)` (security definer, signed in only) gives public adults (rule 3: under-18s are never suggested), most followed first, never you, anyone you follow or asked to follow, or anyone blocked either way; with name, handle, avatar path, accepted followers, and only if they share trips with everyone, their shared trip count and main places (30 at most; "Just me" trips never). The app ranks them (lib/suggest.ts).

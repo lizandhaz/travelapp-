@@ -43,6 +43,12 @@ export function backOf(item: FeedItem, { stay = true }: { stay?: boolean } = {})
 }
 export const hasBack = (b: BackInfo) => !!(b.message || b.stay || b.eats.length || b.tip);
 /** The trip's photo, else the place's, else none. */
+/** Whether a postcard's front is a photo (the trip's or the place's), not the map. */
+export function hasPhotoFront(item: FeedItem): boolean {
+  const { photo, uri } = photoOf(item);
+  return !!(photo || uri);
+}
+
 function photoOf(item: FeedItem): { photo: PhotoName | null; uri: string | null } {
   if (item.photoUri) return { photo: null, uri: item.photoUri };
   return { photo: item.photo ?? getPlace(item.slug)?.photo ?? photoForPlaceName(item.place), uri: null };
@@ -76,15 +82,17 @@ export function Postmark({ month, onPhoto = false, size = 50 }: { month: string;
  * The photo front: the photo, the month at the top, and at the bottom the place in big serif with its country as a
  * small spaced label (lib/postcardPlace.ts: place first, never the same name twice). No photo of the trip or the place:
  * a travel map with a pin (owner, Nov 2026). `compact` is the small size for a profile's grid of trips. `stamp={false}`
- * (the feed, whose post header shows the score) leaves out the score stamp. `onPlace` makes the place's name open its
- * page.
+ * leaves out the score stamp. `stampPx` is the feed's bigger stamp, stuck on the photo's top right corner, inset a
+ * little, tilted 1.5° with a soft shadow (owner, 3 Dec 2026: "like a real stamp stuck on a postcard"). `onPlace` makes
+ * the place's name open its page.
  */
-export function PostcardFront({ item, width, height, hint, compact = false, stamp = true, onPlace }: { item: FeedItem; width: number; height: number; hint?: string; compact?: boolean; stamp?: boolean; onPlace?: () => void }) {
+export function PostcardFront({ item, width, height, hint, compact = false, stamp = true, stampPx, onPlace }: { item: FeedItem; width: number; height: number; hint?: string; compact?: boolean; stamp?: boolean; stampPx?: number; onPlace?: () => void }) {
   const { photo, uri } = photoOf(item);
   const onMap = !(photo || uri);
   const pad = compact ? 12 : 18;
   const { title, label } = postcardPlace(item);
-  const size = compact ? fitTitle(title, width - pad * 2, 22, 13) : fitTitle(title, width - pad * 2 - (stamp ? 70 : 0), 40, 22);
+  // The stamp sits at the top and the name at the bottom, so the name has the whole width.
+  const size = compact ? fitTitle(title, width - pad * 2, 22, 13) : fitTitle(title, width - pad * 2, 40, 22);
   const ink = onMap ? colors.ink : colors.onDark;
   return (
     <View style={{ height, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: onMap ? colors.skySoft : colors.sand, borderWidth: onMap ? 1 : 0, borderColor: colors.line }}>
@@ -100,11 +108,16 @@ export function PostcardFront({ item, width, height, hint, compact = false, stam
       <View style={{ position: 'absolute', top: pad, left: pad }}>
         <Postmark month={item.month} onPhoto={!onMap} size={compact ? 40 : 52} />
       </View>
-      {stamp && (
-        <View style={{ position: 'absolute', top: compact ? 8 : 12, right: compact ? 8 : 12 }}>
-          <ScoreStamp score={item.score} size={compact ? 'sm' : 'md'} label={`${item.score.toFixed(1)} out of 10`} />
-        </View>
-      )}
+      {stamp &&
+        (stampPx ? (
+          <View style={{ position: 'absolute', top: 14, right: 14, transform: [{ rotate: '1.5deg' }] }}>
+            <ScoreStamp score={item.score} px={stampPx} shadow={!onMap} label={`${item.who} gave it ${item.score.toFixed(1)}`} />
+          </View>
+        ) : (
+          <View style={{ position: 'absolute', top: compact ? 8 : 12, right: compact ? 8 : 12 }}>
+            <ScoreStamp score={item.score} size={compact ? 'sm' : 'md'} label={`${item.score.toFixed(1)} out of 10`} />
+          </View>
+        ))}
       <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: pad, paddingTop: onMap ? 30 : 0, paddingBottom: compact ? 11 : 16 }}>
         {onMap && <LinearGradient colors={['rgba(231,234,235,0)', colors.skySoft]} style={{ position: 'absolute', inset: 0 }} />}
         <Pressable disabled={!onPlace} onPress={onPlace} accessibilityRole={onPlace ? 'link' : 'text'} accessibilityLabel={onPlace ? `${title}. Open its page` : undefined} hitSlop={6} style={{ alignSelf: 'flex-start', maxWidth: '100%' }}>
@@ -196,14 +209,14 @@ export function FlipPostcard({ item, profile, hint = true }: { item: FeedItem; p
  * The postcard that turns over (owner, 1 Dec 2026: tapping it only flips it). Front and back share one fixed box, so it
  * never changes size. With nothing for the back it's just the front: no flip, no "Tap to turn over".
  */
-export function FlipCard({ item, width, height, hint = true, stamp = true, onPlace, stay = true, compact = false }: { item: FeedItem; width: number; height: number; hint?: boolean; stamp?: boolean; onPlace?: () => void; /** False when the stay is shown elsewhere (the feed's header). */ stay?: boolean; /** A small tile in a profile's grid. */ compact?: boolean }) {
+export function FlipCard({ item, width, height, hint = true, stamp = true, stampPx, onPlace, stay = true, compact = false }: { item: FeedItem; width: number; height: number; hint?: boolean; stamp?: boolean; /** The feed's bigger stamp on the photo (PostcardFront). */ stampPx?: number; onPlace?: () => void; /** False when the stay is shown elsewhere (the feed's header). */ stay?: boolean; /** A small tile in a profile's grid. */ compact?: boolean }) {
   const [turn] = useState(() => new Animated.Value(0));
   const [back, setBack] = useState(false);
   const info = backOf(item, { stay });
   if (!hasBack(info)) {
     return (
       <View style={{ height, width }} accessible={!onPlace} accessibilityLabel={label(item)}>
-        <PostcardFront item={item} width={width} height={height} stamp={stamp} onPlace={onPlace} compact={compact} />
+        <PostcardFront item={item} width={width} height={height} stamp={stamp} stampPx={stampPx} onPlace={onPlace} compact={compact} />
       </View>
     );
   }
@@ -225,7 +238,7 @@ export function FlipCard({ item, width, height, hint = true, stamp = true, onPla
       style={{ height, width }}
     >
       <Animated.View style={[face, { transform: [{ perspective: 1200 }, { rotateY: front }] }]} pointerEvents={back ? 'none' : 'box-none'}>
-        <PostcardFront item={item} width={width} height={height} hint={hint ? 'Tap to turn over ↻' : undefined} stamp={stamp} onPlace={onPlace} compact={compact} />
+        <PostcardFront item={item} width={width} height={height} hint={hint ? 'Tap to turn over ↻' : undefined} stamp={stamp} stampPx={stampPx} onPlace={onPlace} compact={compact} />
       </Animated.View>
       <Animated.View style={[face, { transform: [{ perspective: 1200 }, { rotateY: rear }] }]} pointerEvents="none">
         <PostcardBack info={info} width={width} height={height} hint={hint} />

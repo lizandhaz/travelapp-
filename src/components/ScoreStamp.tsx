@@ -32,15 +32,21 @@ export function perforatedPath(w: number, h: number, r: number) {
 export function ScoreStamp({
   score,
   size = 'md',
+  px,
+  shadow = false,
   label,
 }: {
   score: number;
   size?: keyof typeof SIZES;
+  /** An exact size in points, instead of `size` (the feed's stamps, owner 3 Dec 2026). */
+  px?: number;
+  /** A soft shadow under the stamp's own outline, so it reads on any photo. */
+  shadow?: boolean;
   /** Ignored: every stamp is sage now. Kept so stays can still say what they are. */
   tone?: 'stamp' | 'olive';
   label?: string;
 }) {
-  const s = SIZES[size];
+  const s = px ?? SIZES[size];
   const inset = Math.max(4, s * 0.09);
   const shown = formatScore(score);
   const dot = inset + Math.max(2.5, s * 0.05);
@@ -51,7 +57,13 @@ export function ScoreStamp({
       accessibilityLabel={`${label ? label + ': ' : ''}${shown} out of 10`}
       style={{ width: s, height: s }}
     >
-      <Svg width={s} height={s} style={{ position: 'absolute' }}>
+      <Svg width={shadow ? s + 4 : s} height={shadow ? s + 5 : s} style={{ position: 'absolute' }}>
+        {shadow && (
+          <>
+            <Path d={perforatedPath(s - 2, s - 2, Math.max(2, s * 0.045))} transform="translate(2.5,4)" fill="#000" fillOpacity={0.1} />
+            <Path d={perforatedPath(s - 2, s - 2, Math.max(2, s * 0.045))} transform="translate(1.5,2.5)" fill="#000" fillOpacity={0.14} />
+          </>
+        )}
         <Path d={perforatedPath(s - 2, s - 2, Math.max(2, s * 0.045))} transform="translate(1,1)" fill={colors.card} stroke={colors.ink} strokeOpacity={0.12} strokeWidth={0.75} />
         <Rect x={inset} y={inset} width={s - 2 * inset} height={s - 2 * inset} fill={colors.stampPaper} />
         <Rect x={dot} y={dot} width={s - 2 * dot} height={s - 2 * dot} fill="none" stroke={colors.card} strokeWidth={1} strokeDasharray="1.5 2.5" strokeLinecap="round" />

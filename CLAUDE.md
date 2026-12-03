@@ -152,15 +152,15 @@ src/
                           by description (searchTrips) only when the search asks for more than a name ("beach in May"); a plain word that's no
                           name shows "Places that mention it". Nothing at all: "No results for …" + "Did you mean" (suggestNames). Empty box
                           while typing: Recent searches (lib/recentSearches.ts, 8, per account on the phone, Clear). tests/placeSearch.test.mjs, "Find your next trip" collection tiles (24, each opens its collection, no counts),
-                          **"Trending in <month>"** near the top, under the search (owner, 3 Dec 2026; components/TrendingList.tsx): a numbered
-                          list of 10 (big serif number, top 3 terracotta, small photo, place in serif, "Country · reason", a small olive ↑ when
-                          it climbed since last week; tap → the place; reasons wrap, never "…"). Ranked by lib/trending.ts from the daily
-                          counts of trending_counts() (lib/trendingLive.ts, kept for the day): different people per place in the last 30
-                          days, trips × 3 + Want to go × 2 + boards × 2 + views × 0.5, lifted/lowered by growth against the previous 30 days
-                          (only once that period had real activity), "Rising fast" / "9 trips posted" / "14 people saved it". **Seasonal
-                          fallback** below MIN_ACTIVE_PEOPLE (30) active people: places at their best this month (best months, rating,
-                          warmth, variety; "28° and at its best"), with any real trending places first. tests/trending.test.mjs. ("Made
-                          for your taste" was removed for now, owner Nov 2026; TasteCard/rows.taste stay; the old TrendCard row was replaced),
+                          **Trending this month** under the collection tiles: the same sideways row of photo TrendCards as before (rank badge
+                          "#2 ↑" when it climbed since last week, name on the photo, the reason under it), now **10** (owner, 3 Dec 2026: a
+                          numbered list was tried and turned down, "keep the same format, just expand the list"). Ranked by lib/trending.ts
+                          from the daily counts of trending_counts() (lib/trendingLive.ts, kept for the day): different people per place in
+                          the last 30 days, trips × 3 + Want to go × 2 + boards × 2 + views × 0.5, lifted/lowered by growth against the
+                          previous 30 days (only once that period had real activity), "Rising fast" / "9 trips posted" / "14 people saved it";
+                          places without a photo are left out. **Seasonal fallback** below MIN_ACTIVE_PEOPLE (30) active people: places at
+                          their best this month ("28° and at its best"), with any real trending places first. tests/trending.test.mjs. ("Made
+                          for your taste" was removed for now, owner Nov 2026; TasteCard/rows.taste stay),
                           and "Just for you": a long two-column photo feed (60 at a time, more as you scroll)
     add.tsx               Add a trip (components/trip/TripForm), a fullScreenModal stack screen sliding up over the tab you were on (owner Nov 2026),
                           from the tab bar's + or a place page's "I've been" (?place=&country=). × top right goes back (router.back, or Home);

@@ -24,6 +24,7 @@
  *     a lot down for a poor one, so a place that isn't for them reads 5–7, not 8.
  */
 
+import { isStampTag } from './destinationTags';
 import { buildHotelTaste, EMPTY_HOTEL_TASTE, type HotelEvent, type HotelPrefs, type HotelTaste } from './hotels';
 
 export type Tags = Record<string, number>;
@@ -788,10 +789,13 @@ export function eatMatch(profile: Profile, eat: { friendScore: number | null }):
   return matchPercent(0.5 + (fit - 0.5) * Math.max(0.4, profile.confidence));
 }
 
-/** The holiday types they like most (for "Your taste" on You). */
+/**
+ * The holiday types they like most (for "Your taste" on You), from the same stamp list as destinations (lib/
+ * destinationTags.ts), so a place can say "Matches 2 of your tastes".
+ */
 export function topTastes(profile: Profile, n = 4): string[] {
   return Object.entries(profile.tags)
-    .filter(([, v]) => v > 0.15)
+    .filter(([t, v]) => v > 0.15 && isStampTag(t))
     .sort((a, b) => b[1] - a[1])
     .slice(0, n)
     .map(([t]) => t);

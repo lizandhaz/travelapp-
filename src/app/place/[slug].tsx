@@ -11,6 +11,7 @@ import { PhotoFill, PhotoTile, Shade } from '@/components/Photo';
 import { DoRow, EatRow, FriendName, MoreAbout, PlaceFacts, PlaceMapSection, SaidList, StayRow, YourScore, InviteRow } from '@/components/place';
 import { PhotoBadge, Row } from '@/components/cards';
 import { ScoreStamp } from '@/components/ScoreStamp';
+import { TasteStamp } from '@/components/TasteStamp';
 import { Text } from '@/components/Text';
 import { BackButton, Button, Card, Screen, SectionHeader } from '@/components/ui';
 import { APP_NAME } from '@/constants/brand';
@@ -21,6 +22,7 @@ import { friendsBack, goBackLine } from '@/lib/friendTrips';
 import { topicPicks, type TopicPick } from '@/lib/explore';
 import { aboutPlace, getPlace } from '@/lib/sample';
 import { tasteNote, useTaste } from '@/lib/taste';
+import { matchingStamps, stampsFor } from '@/lib/destinationTags';
 import { useWantToGo } from '@/lib/useWantToGo';
 import { hotelPrefsLine } from '@/lib/hotelPrefs';
 import { rankStays } from '@/lib/rankedStays';
@@ -56,6 +58,8 @@ export default function PlaceScreen() {
   const { said, ideas } = aboutPlace(slug);
   const result = taste.forSlug(slug);
   const personal = taste.profile.evidence > 0;
+  const stamps = stampsFor(slug);
+  const matched = personal ? matchingStamps(slug, taste.tastes) : [];
   // Every stay we know here, hotels you love first, then best for you (lib/rankedStays.ts). Stays that fit a topic search lead.
   const stays = rankStays(taste, slug, tailored?.stayNames ?? []);
   // Restaurants scored for you the same way (lib/recommend.ts): ones you loved and their kind of food, friends with your
@@ -98,11 +102,6 @@ export default function PlaceScreen() {
           <BackButton onPhoto />
         </View>
         <View style={{ paddingHorizontal: GUTTER, marginTop: 24 }}>
-          {!!detail?.kicker && (
-            <Text variant="label" style={{ color: colors.onDark, opacity: 0.95 }}>
-              {detail.kicker}
-            </Text>
-          )}
           <Text style={{ fontFamily: fonts.displayBold, fontSize: 46, lineHeight: 50, color: colors.onDark }}>{place.name}</Text>
           <Text variant="body" style={{ color: colors.onDark }}>
             {place.region}
@@ -111,6 +110,9 @@ export default function PlaceScreen() {
       </View>
 
       {!!result && <YourScore result={result} note={tasteNote(taste.profile, taste.usingFriends)} known={personal} friends={friendsHere} />}
+      {/* What the place is known for, as the same taste stamps as profiles (owner, 3 Dec 2026), in place of the old
+          "ISLAND · BEACH" line on the photo. Yours are ticked, once we know your taste. */}
+      <PlaceStamps stamps={stamps} matched={matched} />
       <Text variant="tiny" style={{ paddingHorizontal: GUTTER, marginTop: 8 }}>
         Example page: friends, scores and prices are made up while {APP_NAME} is in testing.
       </Text>
@@ -281,6 +283,26 @@ function TopicSection({ slug, place, label, picks }: { slug: string; place: stri
           </View>
         );
       })}
+    </View>
+  );
+}
+
+/** A destination's taste stamps in a row under the score, with "Matches 2 of your tastes" when some are yours. */
+function PlaceStamps({ stamps, matched }: { stamps: string[]; matched: string[] }) {
+  if (!stamps.length) return null;
+  const n = matched.length;
+  return (
+    <View style={{ paddingHorizontal: GUTTER, marginTop: 18, gap: 6 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
+        {stamps.map((t, i) => (
+          <TasteStamp key={t} tag={t} i={i} size="sm" matched={matched.includes(t)} />
+        ))}
+      </View>
+      {n > 0 && (
+        <Text variant="small" style={{ color: colors.olive, fontFamily: fonts.sansSemiBold }}>
+          {n === 1 ? 'Matches one of your tastes' : `Matches ${n} of your tastes`}
+        </Text>
+      )}
     </View>
   );
 }

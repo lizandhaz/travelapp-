@@ -295,20 +295,23 @@ export const TASTE_LABELS: Record<string, string> = {
   lakes: 'Lakes',
   mountains: 'Mountains',
   ski: 'Skiing',
-  hiking: 'Hiking',
-  outdoors: 'The outdoors',
+  hiking: 'Walking',
+  outdoors: 'Nature',
   slow: 'Slow trips',
   coast: 'The coast',
-  wellness: 'Spas',
+  wellness: 'Wellness',
   nightlife: 'Nightlife',
   countryside: 'Countryside',
   history: 'History',
   themeparks: 'Theme parks',
-  family: 'Family trips',
+  family: 'Family',
   wildlife: 'Wildlife',
   luxury: 'Treats',
   tropical: 'Tropical beaches',
   shortbreak: 'Short breaks',
+  // Owner, 3 Dec 2026: new stamps shared by profiles and destination pages (lib/destinationTags.ts).
+  romance: 'Romance',
+  adventure: 'Adventure',
 };
 
 /** One line on how your scores are worked out, e.g. under Home's top pick. */

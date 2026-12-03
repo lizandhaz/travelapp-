@@ -1,3 +1,4 @@
+import { isStampTag } from './destinationTags';
 import { getTrip, type FriendTrip } from './friendTrips';
 import { countryOf } from './knownPlaces';
 import { placeDetails } from './placeDetails';
@@ -124,8 +125,9 @@ export function tasteOf(p: SamplePerson): string[] {
     const w = (t.score - 6.5) / 3.5;
     for (const [tag, v] of Object.entries(featuresForSlug(t.slug)?.tags ?? {})) sum[tag] = (sum[tag] ?? 0) + w * v;
   }
+  // The same stamp list as destinations (lib/destinationTags.ts).
   return Object.entries(sum)
-    .filter(([, v]) => v > 0.6)
+    .filter(([t, v]) => v > 0.6 && isStampTag(t))
     .sort((a, b) => b[1] - a[1])
     .slice(0, 4)
     .map(([t]) => t);

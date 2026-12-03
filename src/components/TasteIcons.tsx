@@ -26,8 +26,8 @@ const DRAWINGS: Record<string, Drawing> = {
   ski: { d: ['M4 18.5l15-5.5', 'M5 21.5l15-5.5', 'M19 13c1.2-.5 1.8.4 1.4 1', 'M20 16c1.2-.5 1.8.4 1.4 1', 'M9 4l2.5 10', 'M14 3.5l.5 9.5'] },
   // A rucksack.
   hiking: { d: ['M7.5 9a4.5 4.5 0 0 1 9 0v10a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2z', 'M10 4.5h4', 'M9.5 14h5v3h-5z', 'M7.5 12h9'] },
-  // A tent under the stars.
-  outdoors: { d: ['M3 20L12 6l9 14z', 'M12 6v14', 'M9.5 20l2.5-4 2.5 4', 'M2 20h20'], dots: [[5, 5, 0.8], [18.5, 4, 0.8]] },
+  // Nature (owner, 3 Dec 2026): a leaf with its veins.
+  outdoors: { d: ['M4.5 19.5C4.5 10.5 10.5 4.5 19.5 4.5c0 9-6 15-15 15z', 'M4.5 19.5L16 8', 'M8.5 15.5h4', 'M8.5 15.5v-4', 'M12 12h3.6', 'M12 12V8.4'] },
   // A hammock between two posts.
   slow: { d: ['M4 6v15', 'M20 6v15', 'M4 9c4 5 12 5 16 0', 'M3 21h18'] },
   // A lighthouse.
@@ -50,6 +50,10 @@ const DRAWINGS: Record<string, Drawing> = {
   luxury: { d: ['M6.5 4.5h11l3.5 5-9 10.5L3 9.5z', 'M3 9.5h18', 'M9.5 4.5L12 20l2.5-15.5'] },
   // A palm and a low sun.
   tropical: { d: ['M3 20h18', 'M9 20c0-4.5.5-8 2-11', 'M11 9c-1.8-2-4.8-2.2-7-.7', 'M11 9c1.5-2.2 4.5-2.8 6.7-1.3', 'M11 9c-1 1.8-1.4 3.8-1.2 6'], dots: [[18, 15.5, 2.2]] },
+  // Romance (owner, 3 Dec 2026): two glasses clinking, a little sparkle where they meet.
+  romance: { d: ['M4.5 6h5l-.4 3.6a2.1 2.1 0 0 1-4.2 0z', 'M7 11.7v7.3', 'M5 19.5h4', 'M14.5 6h5l-.4 3.6a2.1 2.1 0 0 1-4.2 0z', 'M17 11.7v7.3', 'M15 19.5h4', 'M12 2.5v1.8', 'M10.3 3.2l.8 1.3', 'M13.7 3.2l-.8 1.3'] },
+  // Adventure (owner, 3 Dec 2026): a hot-air balloon.
+  adventure: { d: ['M12 3a6.5 6.5 0 0 0-6.5 6.5c0 3 2.6 5.2 4.6 7h3.8c2-1.8 4.6-4 4.6-7A6.5 6.5 0 0 0 12 3z', 'M12 3c-2.2 2.2-2.7 9.5-1.9 13.5', 'M12 3c2.2 2.2 2.7 9.5 1.9 13.5', 'M10.1 16.5l.3 2.5', 'M13.9 16.5l-.3 2.5', 'M10 19h4v2.5h-4z'] },
   // A suitcase.
   shortbreak: { d: ['M4 8h16v11H4z', 'M9 8V5.5h6V8', 'M4 13h16', 'M8 8v11M16 8v11'] },
 };

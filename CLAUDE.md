@@ -576,7 +576,7 @@ docs/plan.md              Step-by-step plan
 - **Choose your handle** (`20261208120000_choose_handle.sql`, owner Nov 2026; tested on local Postgres incl. refusals): handles are made
   at sign-up (name + four digits) and the column still can't be written directly. `set_handle(p_handle)` (security definer, own profile
   only) tidies it (lowercase, no "@" or spaces around it), keeps the table's rule (`^[a-z0-9_]{3,30}$`), refuses a few reserved words
-  (admin, support, cova…), someone else's handle, and more than 5 changes in 30 days (counted in `handle_changes`, which nobody reads
+  (admin, support, cova, covara… ; covara/covaraapp/covara_app added in `20261210120000_reserve_covara_handle.sql`, 3 Dec 2026), someone else's handle, and more than 5 changes in 30 days (counted in `handle_changes`, which nobody reads
   through the app). Errors start HANDLE_INVALID / HANDLE_RESERVED / HANDLE_TAKEN / HANDLE_LIMIT, which the app turns into plain words.
   Names are saved directly (the `name` column was always editable).
 - **Waitlist** (`20261129120000_waitlist.sql`): `waitlist` (email, unique ignoring case/spaces; source; created_at). RLS on with no grants or policies, so nobody can read or write it directly; signed-out visitors and users add an email only via `join_waitlist(p_email, p_source)` (security definer, checks the email, ignores repeats, at most 30 new sign-ups a minute). The owner reads it in the Supabase dashboard → Table Editor → waitlist.

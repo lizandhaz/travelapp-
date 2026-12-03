@@ -4,18 +4,19 @@ import { ActivityIndicator, Keyboard, Pressable, ScrollView, View } from 'react-
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AccentTitle } from '@/components/AccentTitle';
-import { BoardTile, PlaceCard, Row, TrendCard } from '@/components/cards';
+import { BoardTile, PlaceCard, Row } from '@/components/cards';
 import { CollectionTile } from '@/components/explore';
 import { NoResults, openHit, RecentSearches, SearchResults } from '@/components/SearchResults';
 import { ChevronIcon, PinIcon, SearchIcon } from '@/components/Icons';
 import { Text } from '@/components/Text';
-import { Chip, Input, Screen, SectionHeader } from '@/components/ui';
+import { Chip, Input, Screen } from '@/components/ui';
 import { colors, GUTTER, appWidth } from '@/constants/theme';
 import { collectionTiles, curateExploreFeed, exploreFeed, searchTrips, type FeedItem } from '@/lib/explore';
 import { searchNames, suggestNames, type NameHit } from '@/lib/placeSearch';
 import { clearRecentSearches, loadRecentSearches, rememberSearch } from '@/lib/recentSearches';
-import { trendingThisMonth } from '@/lib/sample';
 import { useTaste } from '@/lib/taste';
+import { useTrending } from '@/lib/trendingLive';
+import { TrendingList } from '@/components/TrendingList';
 import { useExploreDeparture } from '@/lib/useExploreDeparture';
 
 /**
@@ -72,11 +73,10 @@ const FILTERS: { id: string; label: string; match: (b: FeedItem) => boolean }[] 
 
 /** How many tiles to show at first, and how many more load as you near the bottom. */
 const PAGE = 60;
-const TRENDING = trendingThisMonth.filter((tile) => !!tile.photo);
 
 /**
- * Explore: search, filter chips, "Find your next trip" collection tiles (each opens its
- * collection), Trending this month, and a long two-column feed of places and things to
+ * Explore: search, filter chips, "Trending in <month>" (top 10, lib/trending.ts), "Find your next trip" collection
+ * tiles (each opens its collection), and a long two-column feed of places and things to
  * stay, eat, do and see, which keeps loading as you scroll.
  */
 export default function Explore() {
@@ -88,6 +88,7 @@ export default function Explore() {
   const collections = useMemo(() => collectionTiles(), []);
   const collectionLinks = useMemo(() => new Set(collections.map(({ id }) => `/collection/${id}`)), [collections]);
   const { city, groups, weekends, nearLondon } = useExploreDeparture();
+  const trending = useTrending();
 
   // Text search takes priority. Trending and collections belong to the unfiltered browse view.
   const searching = !!query.trim();
@@ -136,7 +137,7 @@ export default function Explore() {
     return feed.filter((b) => b.photo && fits(b) && !(browse && b.href && collectionLinks.has(b.href))
       && (!words.length || words.some((w) => `${b.name} ${b.sub} ${b.kind}`.toLowerCase().includes(w))));
   }, [browse, city, collectionLinks, feed, filter, query, weekends]);
-  const shown = useMemo(() => curateExploreFeed(matching, browse ? TRENDING : best, searching ? [] : groups, nearLondon), [best, browse, groups, matching, nearLondon, searching]);
+  const shown = useMemo(() => curateExploreFeed(matching, browse ? trending.items : best, searching ? [] : groups, nearLondon), [best, browse, groups, matching, nearLondon, searching, trending.items]);
   const visible = shown.slice(0, limit);
   const left = visible.filter((_, i) => i % 2 === 0);
   const right = visible.filter((_, i) => i % 2 === 1);
@@ -226,22 +227,17 @@ export default function Explore() {
         )}
         {browse && (
           <>
-            <View>
-              <View style={{ paddingHorizontal: GUTTER, marginTop: 10, marginBottom: 14 }}>
+            {/* Near the top (owner, 3 Dec 2026): the ten places trending this month. */}
+            <View style={{ marginTop: 10 }}>
+              <TrendingList items={trending.items} month={trending.month} />
+            </View>
+            <View style={{ marginTop: 30 }}>
+              <View style={{ paddingHorizontal: GUTTER, marginBottom: 14 }}>
                 <AccentTitle before="Find your" accent="next" after="trip" />
               </View>
               <Row>
                 {collections.map((c) => (
                   <CollectionTile key={c.id} id={c.id} title={c.title} photo={c.photo} count={c.count} />
-                ))}
-              </Row>
-            </View>
-            <View style={{ marginTop: 28 }}>
-              <SectionHeader>Trending this month</SectionHeader>
-              <Row>
-                {/* Photos are required here, so rank only what’s shown. */}
-                {TRENDING.map((t, i) => (
-                  <TrendCard key={t.slug} item={{ ...t, rank: t.rank ? t.rank.replace(/^#\d+/, `#${i + 1}`) : t.rank }} width={170} height={180} />
                 ))}
               </Row>
             </View>

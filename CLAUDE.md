@@ -78,6 +78,23 @@ The owner has **no computer**, only an iPhone (with Expo Go) and an iPad. Claude
 - After merging a change (Claude merges app-only pull requests itself; see "Working with the owner"), publish an update and tell the owner to fully close and reopen Postcard in Expo Go.
 - Changing `version` in `app.json` changes the runtime version, which breaks the QR link. Update the QR code if you ever do.
 
+**Test accounts and the account switcher** (owner, 4 Dec 2026: "only in development builds, never in the live app"):
+- Three test accounts, **Test Liz** (@test_liz), **Test Haz** (@test_haz) and **Test Susan** (@test_susan), made by
+  `supabase/migrations/20261213120000_test_accounts.sql`: private adults who follow each other, with trips (Liz: Crete with
+  Haz tagged, Lisbon, Kyoto; Haz: Mallorca, Verbier, Paris; Susan: Santorini, Marrakech), Want to go boards, loved hotels, Liz's
+  "Trips with Haz" shared with Haz (editor) and Susan (viewer) with a note and hearts, and Haz's "Ski trips" with an open invite to
+  Liz. Emails `test-liz@example.com` etc. (no mail is ever sent); everything is backdated 100 days so Trending ignores them.
+- They sign in with one password, which is **only** in the Expo project's **preview** environment as
+  `EXPO_PUBLIC_TEST_ACCOUNTS_KEY` (sensitive), with `EXPO_PUBLIC_DEV_TOOLS=1` beside it; the migration has only a bcrypt hash.
+  **Never add either to the production environment, eas.json or this repo.** To change the password: a new migration with a
+  new hash (`crypt(pw, gen_salt('bf', 10))`) and `eas env:update` on preview.
+- The switcher: Settings → "Developer · test accounts" (a blue card at the bottom) and the same card on Log in
+  (components/DevAccounts.tsx, lib/devAccounts.ts). Tap one to become it; switching from your own account keeps your own
+  sign-in on the phone, so "Back to my account" needs no code. Settings and Log in load it with
+  `process.env.EXPO_PUBLIC_DEV_TOOLS === '1' ? require(...) : null` written in the screen itself, so builds without that
+  setting don't contain it at all (`npx expo export` checked; tests/devTools.test.mjs keeps it that way). Publishing must use
+  `--environment preview` (CLAUDE.md's command and the GitHub workflow both do), or the switcher isn't in the update.
+
 GitHub can also publish the merged app to the same preview. In **Actions → Expo Go preview → Run workflow**, select `main`. Leave **Publish to Expo Go** unchecked to verify Expo access. Tick it when you want to publish. The workflow uses the `EXPO_TOKEN` repository secret and publishes to the existing Expo `preview` branch.
 
 ## Folder map
@@ -267,7 +284,7 @@ src/
                           (PICK_BRANDS), a budget a night (Good value / Comfortable / Luxury, sensibly priced £300–600 / Money no object)
                           and styles (All-inclusive, Villas…); kept on the phone per account (lib/hotelPrefs.ts). From Settings → Your
                           taste and the "Tuned to … · Change" pill under a place page's Where to stay
-    settings.tsx          Settings (Privacy: public profile + who sees trips/boards/stats-and-map, and "Show my Want to go to others" (owner 1 Dec
+    settings.tsx          (Preview app only: "Developer · test accounts" at the bottom, see Publishing → Test accounts.) Settings (Privacy: public profile + who sees trips/boards/stats-and-map, and "Show my Want to go to others" (owner 1 Dec
                           2026: the Want to go board's own visibility, friends ↔ private; a new one starts private, so off), public-profile note, Your scores: switches for my trips / saved places / friends' scores / places
                           I look at, clear viewed places, Blocked people, About → Privacy policy, sign out, Delete account), opened from You
     edit-profile.tsx      Edit profile (owner Nov 2026: handles looked auto-generated): your name and your handle ("@" box; checked as you

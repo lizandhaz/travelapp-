@@ -18,6 +18,11 @@ import { hotelPrefsLine } from '@/lib/hotelPrefs';
 import { useTaste } from '@/lib/taste';
 import { ensureWishList, fetchBoards, updateBoard } from '@/lib/boards';
 
+// The test-account switcher, only in the preview app: the check is written out here (not imported) so other
+// builds, where it's false, don't contain the file at all (lib/devFlags.ts).
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const DevAccounts: typeof import('@/components/DevAccounts').DevAccounts | null = process.env.EXPO_PUBLIC_DEV_TOOLS === '1' ? require('@/components/DevAccounts').DevAccounts : null;
+
 /** Settings: what your scores use, blocked people, privacy policy, sign out and deleting your account (plan Step J). */
 export default function Settings() {
   const { profile, session, signOut, refreshProfile } = useAuth();
@@ -292,6 +297,7 @@ export default function Settings() {
             )}
           </View>
         </Section>
+        {!!DevAccounts && <DevAccounts />}
         <Text variant="tiny">Place names and map positions include data from GeoNames (geonames.org), CC BY 4.0.</Text>
         <Text variant="tiny">Hotel names and where places are on maps include data © OpenStreetMap contributors (openstreetmap.org/copyright), available under the Open Database Licence.</Text>
       </View>

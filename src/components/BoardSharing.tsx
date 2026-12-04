@@ -382,7 +382,7 @@ export function BoardInviteSheet({
 
       <View style={{ gap: 10, marginTop: 10 }}>
         <Text variant="subheading">Friends not on {APP_NAME} yet?</Text>
-        <Text variant="small">Send them a code. Once they’ve joined {APP_NAME}, they enter it in Saved → Join a board, and can edit with you.</Text>
+        <Text variant="small">Send them a code. Once they’ve joined {APP_NAME}, they enter it in Saved → “Join a board with a code”, and can edit with you.</Text>
         {!!code && (
           <Card tone="cream" style={{ padding: 14, alignItems: 'center', gap: 4 }}>
             <Text variant="label">Join code</Text>

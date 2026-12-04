@@ -223,7 +223,7 @@ export default function ListScreen() {
     setBusy(true);
     try {
       await leaveBoard(board.id);
-      router.back();
+      goToSaved();
     } catch (e) {
       setError({ message: e instanceof Error ? e.message : 'Something went wrong.' });
       setBusy(false);
@@ -235,7 +235,7 @@ export default function ListScreen() {
     setBusy(true);
     try {
       await deleteBoard(board.id);
-      router.back();
+      goToSaved();
     } catch (e) {
       setError({ message: e instanceof Error ? e.message : 'Something went wrong.' });
       setBusy(false);
@@ -276,7 +276,8 @@ export default function ListScreen() {
   // On a one-place board, anything from another place (saved before, or from an older app) sits under "Elsewhere".
   const elsewhere = dest ? board.items.filter((i) => (i.kind !== 'place' && !dest.spots.includes(i)) || (i.kind === 'place' && i !== dest.item && !isSamePlace(i, dest.place))) : [];
   const screenW = appWidth();
-  const label = isDest && dest ? [dest.place.name, dest.place.country !== dest.place.name ? dest.place.country : null].filter(Boolean).join(', ') : isWish ? 'Your wish board' : 'Your board';
+  const ownerLabel = board.ownerId !== myId && owner ? `${firstName(owner.name)}’s board` : 'Your board';
+  const label = isDest && dest ? [dest.place.name, dest.place.country !== dest.place.name ? dest.place.country : null].filter(Boolean).join(', ') : isWish ? 'Your wish board' : ownerLabel;
   const destPhoto = dest ? photoForItem({ slug: destSlug, name: dest.place.name }) : null;
   const isOwner = board.ownerId === myId;
   const myRole: BoardRole | null = isOwner ? 'owner' : (people.find((p) => p.userId === myId && p.status === 'member')?.role ?? null);
@@ -336,7 +337,8 @@ export default function ListScreen() {
           </Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4, flexWrap: 'wrap' }}>
             <Text variant="small" style={{ color: colors.onDark }}>
-              {boardCounts(board.items, board.layout)} ·
+              {boardCounts(board.items, board.layout)}
+              {shared && shareLine ? '' : ' ·'}
             </Text>
             {shared && shareLine ? (
               // "You + Haz" / "Shared with 3" with their faces; tap to see who's on it.
@@ -572,7 +574,7 @@ export default function ListScreen() {
             onChanged={() => load(true)}
             onLeft={() => {
               setMembersOpen(false);
-              router.back();
+              goToSaved();
             }}
           />
           {isOwner && <BoardInviteSheet visible={inviteOpen} boardId={board.id} boardName={board.name} people={people} onClose={() => setInviteOpen(false)} onDone={() => load(true)} />}
@@ -590,6 +592,9 @@ export default function ListScreen() {
     </Share.Provider>
   );
 }
+
+/** Back where you came from, or to Saved when the board was opened directly (from a Postcard, say). */
+const goToSaved = () => (router.canGoBack() ? router.back() : router.replace('/saved'));
 
 /** The small outline "+ Add…" pill. */
 function AddPill({ label, onPress }: { label: string; onPress: () => void }) {

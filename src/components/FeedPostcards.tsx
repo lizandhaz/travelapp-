@@ -134,7 +134,7 @@ export function PostcardFront({ item, width, height, hint, compact = false, stam
         </Pressable>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: label ? 2 : 0 }}>
           {label ? (
-            <Text variant="label" numberOfLines={1} style={{ color: ink, flexShrink: 1, ...(compact && { fontSize: 9, letterSpacing: 1.2 }) }}>
+            <Text variant="label" numberOfLines={compact ? 2 : 1} style={{ color: ink, flexShrink: 1, ...(compact && { fontSize: 9, letterSpacing: 1.2 }) }}>
               {label}
             </Text>
           ) : (

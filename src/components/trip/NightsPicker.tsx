@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 
 import { Text } from '@/components/Text';
+import { useRevealField } from '@/components/ui';
 import { colors, fonts, radius } from '@/constants/theme';
 
 const MAX = 365;
@@ -16,6 +17,9 @@ const about = (n: number) => (n === 7 ? 'one week' : n === 14 ? 'two weeks' : n 
 export function NightsPicker({ value, onChange, fromDates }: { value: number | null; onChange: (n: number) => void; /** e.g. "10–17 Aug 2026": the nights come from these dates. */ fromDates?: string | null }) {
   const [typing, setTyping] = useState(false);
   const [text, setText] = useState('');
+  // Typing the number keeps the stepper in view above the keyboard (ui.tsx useRevealField).
+  const reveal = useRevealField();
+  const box = useRef<ComponentRef<typeof View>>(null);
   const n = value ?? 7;
   // The latest number, for holding − or + (the timer runs between renders).
   const latest = useRef(n);
@@ -85,6 +89,8 @@ export function NightsPicker({ value, onChange, fromDates }: { value: number | n
   return (
     <View style={{ gap: 14 }}>
       <View
+        ref={box}
+        collapsable={false}
         accessible={!typing}
         accessibilityRole="adjustable"
         accessibilityLabel="Nights"
@@ -112,7 +118,11 @@ export function NightsPicker({ value, onChange, fromDates }: { value: number | n
                 setText(digits);
                 if (digits && Number(digits) >= 1) onChange(Math.min(MAX, Number(digits)));
               }}
-              onBlur={() => setTyping(false)}
+              onFocus={() => reveal?.(box.current)}
+              onBlur={() => {
+                reveal?.(null);
+                setTyping(false);
+              }}
               onSubmitEditing={() => setTyping(false)}
               keyboardType="number-pad"
               returnKeyType="done"

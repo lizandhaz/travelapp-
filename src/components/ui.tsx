@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
-import { createContext, forwardRef, useContext, useState, type ComponentRef } from 'react';
+import { createContext, forwardRef, useCallback, useContext, useEffect, useImperativeHandle, useRef, useState, type ComponentRef, type Ref } from 'react';
 import {
+  Keyboard,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -24,17 +25,71 @@ import { Text } from './Text';
 const ScrollLock = createContext<(locked: boolean) => void>(() => {});
 export const useScrollLock = () => useContext(ScrollLock);
 
+/**
+ * Keeps the text box you're typing in, and the suggestions under it, in view (owner, 4 Dec 2026: "whichever field I'm
+ * typing in always stays fully visible above the keyboard"). A page that scrolls (`useFieldReveal`) provides it; every
+ * `Input` (and any box that calls `useRevealField()`) asks it, when focused, to scroll the box to just below the top of
+ * what's visible. So the box is never under a sheet's heading or the keyboard, and the space under it is free for its
+ * suggestions. Elsewhere it does nothing.
+ */
+type RevealTarget = ComponentRef<typeof View>;
+const RevealField = createContext<((field: RevealTarget | null) => void) | null>(null);
+export const useRevealField = () => useContext(RevealField);
+
+/** For a scrolling page: refs for its ScrollView and the View wrapping its content, and the reveal to provide. */
+export function useFieldReveal(gap = 12) {
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const contentRef = useRef<ComponentRef<typeof View>>(null);
+  const fieldRef = useRef<RevealTarget | null>(null);
+  const go = useCallback(() => {
+    const f = fieldRef.current;
+    const c = contentRef.current;
+    if (!f || !c) return;
+    f.measureLayout(
+      c,
+      (_x, y) => scrollRef.current?.scrollTo({ y: Math.max(0, y - gap), animated: true }),
+      () => {},
+    );
+  }, [gap]);
+  // Again once the keyboard is fully up: only then can the page scroll far enough.
+  useEffect(() => {
+    const sub = Keyboard.addListener('keyboardDidShow', go);
+    return () => sub.remove();
+  }, [go]);
+  const reveal = useCallback(
+    (f: RevealTarget | null) => {
+      fieldRef.current = f;
+      if (f) [60, 320].forEach((ms) => setTimeout(go, ms));
+    },
+    [go],
+  );
+  return { scrollRef, contentRef, reveal };
+}
+
+/** A ScrollView plus the provider and content wrapper `useFieldReveal` needs. */
+export function RevealProvider({ reveal, content, children }: { reveal: (f: RevealTarget | null) => void; content: Ref<ComponentRef<typeof View>>; children: React.ReactNode }) {
+  return (
+    <RevealField.Provider value={reveal}>
+      <View ref={content} collapsable={false}>
+        {children}
+      </View>
+    </RevealField.Provider>
+  );
+}
+
 /** Scrolling screen with safe-area padding at the top and room for the tab bar below. */
-export const Screen = forwardRef<ComponentRef<typeof ScrollView>, ScrollViewProps & { tabBar?: boolean; contentStyle?: ViewStyle; noTopInset?: boolean }>(
-  function Screen({ children, tabBar = false, contentStyle, noTopInset = false, ...props }, ref) {
+export const Screen = forwardRef<ComponentRef<typeof ScrollView>, ScrollViewProps & { tabBar?: boolean; contentStyle?: ViewStyle; noTopInset?: boolean; revealFields?: boolean }>(
+  function Screen({ children, tabBar = false, contentStyle, noTopInset = false, revealFields = false, ...props }, ref) {
     const insets = useSafeAreaInsets();
     const [locked, setLocked] = useState(false);
+    const { scrollRef, contentRef, reveal } = useFieldReveal();
+    useImperativeHandle(ref, () => scrollRef.current as ComponentRef<typeof ScrollView>, [scrollRef]);
     return (
       // The provider sits outside the ScrollView: inside, it would be the ScrollView's only child, and a screen's
       // stickyHeaderIndices={[0]} would pin the whole page (owner, Nov 2026: Explore stopped scrolling).
       <ScrollLock.Provider value={setLocked}>
       <ScrollView
-        ref={ref}
+        ref={scrollRef}
         style={{ flex: 1, backgroundColor: colors.bg }}
         contentContainerStyle={[{ paddingTop: noTopInset ? 0 : insets.top, paddingBottom: (tabBar ? 120 : 48) + insets.bottom }, contentStyle]}
         keyboardShouldPersistTaps="handled"
@@ -43,7 +98,14 @@ export const Screen = forwardRef<ComponentRef<typeof ScrollView>, ScrollViewProp
         {...props}
         scrollEnabled={!locked && (props.scrollEnabled ?? true)}
       >
-        {children}
+        {/* `revealFields`: keep a focused text box near the top (a page of text boxes, like Add a trip). */}
+        {revealFields ? (
+          <RevealProvider reveal={reveal} content={contentRef}>
+            {children}
+          </RevealProvider>
+        ) : (
+          children
+        )}
       </ScrollView>
       </ScrollLock.Provider>
     );
@@ -161,14 +223,29 @@ export function Button({
 }
 
 export const Input = forwardRef<ComponentRef<typeof TextInput>, TextInputProps & { icon?: React.ReactNode }>(function Input(
-  { style, icon, ...props },
+  { style, icon, onFocus, onBlur, ...props },
   ref,
 ) {
+  const reveal = useRevealField();
+  const wrap = useRef<ComponentRef<typeof View>>(null);
   return (
-    <View style={[styles.inputWrap, props.multiline && { alignItems: 'flex-start' }]}>
+    <View ref={wrap} collapsable={false} style={[styles.inputWrap, props.multiline && { alignItems: 'flex-start' }]}>
       {icon}
       {/* Placeholder in the muted text colour: 5.3:1 on the cream boxes (was 3.2:1, too faint to read for many). */}
-      <TextInput ref={ref} placeholderTextColor={colors.muted} style={[styles.input, style]} {...props} />
+      <TextInput
+        ref={ref}
+        placeholderTextColor={colors.muted}
+        style={[styles.input, style]}
+        {...props}
+        onFocus={(e) => {
+          reveal?.(wrap.current);
+          onFocus?.(e);
+        }}
+        onBlur={(e) => {
+          reveal?.(null);
+          onBlur?.(e);
+        }}
+      />
     </View>
   );
 });

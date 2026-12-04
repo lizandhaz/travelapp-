@@ -2,11 +2,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router, type Href } from 'expo-router';
 import { useState } from 'react';
 import { Animated, Easing, Pressable, View } from 'react-native';
-import Svg, { Circle, Path } from 'react-native-svg';
 
 import { colors, fonts, GUTTER, radius, appWidth } from '@/constants/theme';
-import { positionOf, toMap } from '@/lib/geo';
-import { WORLD_LAND_PATH, WORLD_VIEWBOX } from '@/lib/worldMap';
 import { friendTripId, getTrip } from '@/lib/friendTrips';
 import { fitTitle, postcardPlace } from '@/lib/postcardPlace';
 import type { PhotoName } from '@/lib/photos';
@@ -14,6 +11,7 @@ import { getPlace, photoForPlaceName, type FeedItem } from '@/lib/sample';
 import { personHref } from '@/lib/samplePeople';
 import { Avatar } from './Avatar';
 import { PhotoFill, Shade } from './Photo';
+import { PlaceMap } from './PlaceMap';
 import { ScoreStamp } from './ScoreStamp';
 import { Text } from './Text';
 import { TripActions } from './TripActions';
@@ -95,9 +93,9 @@ export function PostcardFront({ item, width, height, hint, compact = false, stam
   const size = compact ? fitTitle(title, width - pad * 2, 22, 13) : fitTitle(title, width - pad * 2, 40, 22);
   const ink = onMap ? colors.ink : colors.onDark;
   return (
-    <View style={{ height, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: onMap ? colors.skySoft : colors.sand, borderWidth: onMap ? 1 : 0, borderColor: colors.line }}>
+    <View style={{ height, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: onMap ? colors.card : colors.sand, borderWidth: onMap ? 1 : 0, borderColor: colors.line }}>
       {onMap ? (
-        <MapBackdrop place={item.place} country={label ?? title} width={width} height={height} />
+        <PlaceMap place={item.place} country={item.country || label} width={width} height={height} />
       ) : (
         <>
           <PhotoFill photo={photo} uri={uri} />
@@ -119,7 +117,7 @@ export function PostcardFront({ item, width, height, hint, compact = false, stam
           </View>
         ))}
       <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: pad, paddingTop: onMap ? 30 : 0, paddingBottom: compact ? 11 : 16 }}>
-        {onMap && <LinearGradient colors={['rgba(231,234,235,0)', colors.skySoft]} style={{ position: 'absolute', inset: 0 }} />}
+        {onMap && <LinearGradient colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.92)']} style={{ position: 'absolute', inset: 0 }} />}
         <Pressable disabled={!onPlace} onPress={onPlace} accessibilityRole={onPlace ? 'link' : 'text'} accessibilityLabel={onPlace ? `${title}. Open its page` : undefined} hitSlop={6} style={{ alignSelf: 'flex-start', maxWidth: '100%' }}>
           <Text numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8} style={{ fontFamily: fonts.displayBold, fontSize: size, lineHeight: Math.round(size * 1.12), color: ink }}>
             {title}
@@ -141,31 +139,6 @@ export function PostcardFront({ item, width, height, hint, compact = false, stam
         </View>
       </View>
     </View>
-  );
-}
-
-/**
- * A muted map of the area around a place with a terracotta pin, filling its parent (absolute). Used by the feed's
- * no-photo postcard front and the trip page's header.
- */
-export function MapBackdrop({ place, country, width, height }: { place: string; country: string; width: number; height: number }) {
-  const pos = positionOf({ name: place, country });
-  const pt = pos ? toMap(pos) : { x: WORLD_VIEWBOX.width / 2, y: WORLD_VIEWBOX.height / 2 };
-  // Zoomed to the region around the place (a fifth of the world across), kept inside the map.
-  const vw = 100;
-  const vh = vw * (height / width);
-  const vx = Math.min(Math.max(pt.x - vw / 2, 0), WORLD_VIEWBOX.width - vw);
-  const vy = Math.min(Math.max(pt.y - vh * 0.42, -10), WORLD_VIEWBOX.height - vh + 10);
-  return (
-    <Svg width={width} height={height} viewBox={`${vx} ${vy} ${vw} ${vh}`} preserveAspectRatio="xMidYMid slice" style={{ position: 'absolute', inset: 0, backgroundColor: colors.skySoft }}>
-      <Path d={WORLD_LAND_PATH} fill={colors.cream} stroke={colors.line} strokeWidth={0.25} />
-      {pos && (
-        <>
-          <Circle cx={pt.x} cy={pt.y} r={2.6} fill={colors.accent} opacity={0.18} />
-          <Circle cx={pt.x} cy={pt.y} r={1.2} fill={colors.accent} stroke={colors.bg} strokeWidth={0.45} />
-        </>
-      )}
-    </Svg>
   );
 }
 

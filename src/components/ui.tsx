@@ -348,8 +348,8 @@ export function Notice({ tone = 'error', children }: { tone?: 'error' | 'info'; 
       style={{
         borderRadius: radius.md,
         borderWidth: 1,
-        borderColor: tone === 'error' ? 'rgba(196,122,92,0.4)' : colors.line,
-        backgroundColor: tone === 'error' ? 'rgba(231,185,178,0.22)' : colors.card,
+        borderColor: tone === 'error' ? colors.stamp : colors.line,
+        backgroundColor: tone === 'error' ? colors.blushSoft : colors.card,
         padding: 14,
         gap: 2,
       }}

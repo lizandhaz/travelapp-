@@ -224,7 +224,7 @@ export default function TripScreen() {
           <Section title="Where you stayed">
             <Card style={{ padding: 16, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
               <View style={{ flex: 1, gap: 4 }}>
-                <View style={{ alignSelf: 'flex-start', backgroundColor: 'rgba(167,182,154,0.35)', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 }}>
+                <View style={{ alignSelf: 'flex-start', backgroundColor: colors.sageSoft, borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 2 }}>
                   <Text variant="label" style={{ fontSize: 9, color: colors.olive }}>
                     {trip.stay.type}
                   </Text>

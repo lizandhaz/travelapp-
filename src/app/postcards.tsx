@@ -5,12 +5,15 @@ import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import { AccentTitle } from '@/components/AccentTitle';
 import { Avatar } from '@/components/Avatar';
-import { HeartIcon, CommentIcon, AddPersonIcon } from '@/components/Icons';
+import { Face } from '@/components/BoardSharing';
+import { HeartIcon, CommentIcon, AddPersonIcon, PlusIcon } from '@/components/Icons';
 import { Star } from '@/components/Wordmark';
 import { Text } from '@/components/Text';
 import { BackButton, Button, Card, PageTitle, Screen, SectionHeader } from '@/components/ui';
 import { colors, GUTTER, radius } from '@/constants/theme';
 import { useAuth } from '@/lib/auth';
+import { boardPostcardLine } from '@/lib/boardPeople';
+import { answerBoardInvite, fetchBoardPostcards, type BoardPostcard } from '@/lib/boardSharing';
 import { acceptFollower, fetchFollows, removeFollower, type FollowRow } from '@/lib/friends';
 import { postedAgo } from '@/lib/friendsFeed';
 import { photos } from '@/lib/photos';
@@ -28,6 +31,8 @@ export default function Postcards() {
   const { session } = useAuth();
   const myId = session?.user.id ?? '';
   const [live, setLive] = useState<LivePostcard[] | null>(null);
+  // Shared boards: invites to answer, joins, "Haz added 3 places…", deleted boards.
+  const [boardCards, setBoardCards] = useState<BoardPostcard[]>([]);
   // A failed load says so, instead of looking like nothing has happened yet (overnight audit).
   const [failed, setFailed] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -39,20 +44,21 @@ export default function Postcards() {
     useCallback(() => {
       let active = true;
       (async () => {
-        let loaded: [LivePostcard[], string | null, Awaited<ReturnType<typeof fetchFollows>> | null];
+        let loaded: [LivePostcard[], string | null, Awaited<ReturnType<typeof fetchFollows>> | null, BoardPostcard[]];
         try {
-          loaded = await Promise.all([fetchMyPostcards(true), fetchSeenAt(), fetchFollows().catch(() => null)]);
+          loaded = await Promise.all([fetchMyPostcards(true), fetchSeenAt(), fetchFollows().catch(() => null), fetchBoardPostcards()]);
         } catch (e) {
           if (active) setFailed(e instanceof Error ? e.message : 'Couldn’t load your Postcards. Please try again.');
           return;
         }
-        const [list, seen, follows] = loaded;
+        const [list, seen, follows, boards] = loaded;
         if (!active) return;
         setFailed(null);
         setLive(list);
+        setBoardCards(boards);
         setSeenAt(seen);
         setRequests(follows?.requests ?? []);
-        markPostcardsSeen(list).catch(() => {});
+        markPostcardsSeen(list, boards).catch(() => {});
       })();
       return () => {
         active = false;
@@ -74,7 +80,26 @@ export default function Postcards() {
     }
   }
 
-  const activity = (live ?? []).filter((p) => p.kind !== 'follow_request');
+  async function answerInvite(p: BoardPostcard, accept: boolean) {
+    if (!p.boardId) return;
+    setBusy(p.boardId);
+    try {
+      await answerBoardInvite(p.boardId, accept);
+      setBoardCards((list) => list.filter((x) => !(x.kind === 'board_invite' && x.boardId === p.boardId)));
+      if (accept) router.push(`/list/${p.boardId}`);
+    } catch {
+      // Leave it to try again.
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  const invites = boardCards.filter((p) => p.kind === 'board_invite');
+  // Trips, followers and boards together, newest first.
+  const activity: ({ board: false; p: LivePostcard } | { board: true; p: BoardPostcard })[] = [
+    ...(live ?? []).filter((p) => p.kind !== 'follow_request').map((p) => ({ board: false as const, p })),
+    ...boardCards.filter((p) => p.kind !== 'board_invite').map((p) => ({ board: true as const, p })),
+  ].sort((a, b) => b.p.createdAt.localeCompare(a.p.createdAt));
 
   return (
     <Screen>
@@ -112,7 +137,32 @@ export default function Postcards() {
         </View>
       )}
 
-      <SectionHeader>Your trips and followers</SectionHeader>
+      {invites.length > 0 && (
+        <View style={{ marginBottom: 24 }}>
+          <SectionHeader>Board invites</SectionHeader>
+          <View style={{ paddingHorizontal: GUTTER, gap: 10 }}>
+            {invites.map((p) => (
+              <Card key={`${p.boardId}`} tone="cream" style={{ padding: 14, gap: 12 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                  <Face person={p} size={42} />
+                  <View style={{ flex: 1 }}>
+                    <Text variant="body" style={{ fontSize: 15 }}>
+                      <Text variant="strong">{p.name}</Text> invited you to <Text variant="strong">{p.boardName}</Text>
+                    </Text>
+                    <Text variant="tiny">{postedAgo(p.createdAt)}</Text>
+                  </View>
+                </View>
+                <View style={{ flexDirection: 'row', gap: 10 }}>
+                  <Button title="Accept" kind="accent" size="sm" style={{ flex: 1 }} disabled={busy === p.boardId} onPress={() => answerInvite(p, true)} accessibilityLabel={`Accept the invite to ${p.boardName}`} />
+                  <Button title="Decline" kind="outline" size="sm" style={{ flex: 1 }} disabled={busy === p.boardId} onPress={() => answerInvite(p, false)} accessibilityLabel={`Decline the invite to ${p.boardName}`} />
+                </View>
+              </Card>
+            ))}
+          </View>
+        </View>
+      )}
+
+      <SectionHeader>Your trips, boards and followers</SectionHeader>
       <View style={{ paddingHorizontal: GUTTER }}>
         {failed ? (
           <Card style={{ padding: 16, gap: 10, alignItems: 'flex-start' }}>
@@ -131,9 +181,15 @@ export default function Postcards() {
           <ActivityIndicator color={colors.accent} />
         ) : activity.length === 0 ? (
           // A quiet line, not a box (overnight audit: fewer boxes).
-          <Text variant="bodySoft">When friends like or comment on your trips, or start following you, it shows up here.</Text>
+          <Text variant="bodySoft">When friends like or comment on your trips, follow you, or add to boards you share, it shows up here.</Text>
         ) : (
-          activity.map((p, i) => <LiveRow key={`${p.kind}-${p.actorId}-${p.createdAt}-${i}`} p={p} isNew={!seenAt || p.createdAt > seenAt} />)
+          activity.map((a, i) =>
+            a.board ? (
+              <BoardRow key={`b-${a.p.kind}-${a.p.boardId}-${a.p.createdAt}-${i}`} p={a.p} isNew={!seenAt || a.p.createdAt > seenAt} />
+            ) : (
+              <LiveRow key={`${a.p.kind}-${a.p.actorId}-${a.p.createdAt}-${i}`} p={a.p} isNew={!seenAt || a.p.createdAt > seenAt} />
+            ),
+          )
         )}
       </View>
 
@@ -192,6 +248,36 @@ function LiveRow({ p, isNew }: { p: LivePostcard; isNew: boolean }) {
       <View style={{ flex: 1 }}>
         <Text variant="body" numberOfLines={3} style={{ fontSize: 15, lineHeight: 21 }}>
           <Text variant="strong">{p.name}</Text> {postcardLine(p)}
+        </Text>
+        <Text variant="tiny" style={{ marginTop: 2 }}>
+          {postedAgo(p.createdAt)}
+        </Text>
+      </View>
+      {isNew && <View accessibilityElementsHidden style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: colors.accent }} />}
+    </Pressable>
+  );
+}
+
+/** A shared board's Postcard: "Haz added 3 places to Trips with Haz" (opens the board), "Liz deleted Trips with Haz". */
+function BoardRow({ p, isNew }: { p: BoardPostcard; isNew: boolean }) {
+  const line = boardPostcardLine(p.kind, p.boardName, p.count);
+  return (
+    <Pressable
+      disabled={!p.boardId}
+      onPress={() => p.boardId && router.push(`/list/${p.boardId}`)}
+      accessibilityRole={p.boardId ? 'link' : 'text'}
+      accessibilityLabel={`${isNew ? 'New. ' : ''}${p.name} ${line}. ${postedAgo(p.createdAt)}`}
+      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colors.line, opacity: pressed ? 0.85 : 1 })}
+    >
+      <View>
+        <Face person={p} size={44} />
+        <View style={{ position: 'absolute', right: -3, bottom: -3, width: 22, height: 22, borderRadius: 11, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' }}>
+          {p.kind === 'board_joined' ? <AddPersonIcon color={colors.skyDeep} size={13} /> : <PlusIcon color={p.kind === 'board_deleted' ? colors.muted : colors.olive} size={13} />}
+        </View>
+      </View>
+      <View style={{ flex: 1 }}>
+        <Text variant="body" numberOfLines={3} style={{ fontSize: 15, lineHeight: 21 }}>
+          <Text variant="strong">{p.name}</Text> {line}
         </Text>
         <Text variant="tiny" style={{ marginTop: 2 }}>
           {postedAgo(p.createdAt)}

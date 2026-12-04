@@ -5,19 +5,31 @@ import { ActivityIndicator, Pressable, View } from 'react-native';
 import { AccentTitle } from '@/components/AccentTitle';
 import { SavedTripCard } from '@/components/cards';
 import { useSavedTrips } from '@/lib/reactions';
+import { Face, JoinBoardSheet } from '@/components/BoardSharing';
 import { ListCover, WishStar } from '@/components/lists';
 import { LovedHotelsCover } from '@/components/profile';
 import { Text } from '@/components/Text';
 import { Button, Card, PageTitle, Screen } from '@/components/ui';
 import { colors, GUTTER, radius, appWidth } from '@/constants/theme';
 import { useTaste } from '@/lib/taste';
-import { boardMeta, ensureWishList, fetchBoards, WISH_LIST_NAME, type Board } from '@/lib/boards';
+import { boardMeta, ensureWishList, fetchBoards, fetchBoardsById, WISH_LIST_NAME, type Board } from '@/lib/boards';
+import { firstName } from '@/lib/boardPeople';
+import { boardCounts } from '@/lib/boardShape';
+import { answerBoardInvite, fetchMemberships, type Membership } from '@/lib/boardSharing';
+import { refreshUnread } from '@/lib/postcardsLive';
 
-/** Saved: your "Want to go" list, the lists you've made, and friends' trips you've saved. */
+/**
+ * Saved: your "Want to go" list, the lists you've made, boards friends have shared with you (and invites to answer;
+ * owner, 4 Dec 2026), and friends' trips you've saved.
+ */
 export default function Saved() {
   const [boards, setBoards] = useState<Board[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [opening, setOpening] = useState(false);
+  const [memberships, setMemberships] = useState<Membership[]>([]);
+  const [sharedBoards, setSharedBoards] = useState<Board[]>([]);
+  const [joining, setJoining] = useState(false);
+  const [answering, setAnswering] = useState<string | null>(null);
 
   const load = useCallback((isActive: () => boolean = () => true) => {
     fetchBoards()
@@ -27,7 +39,28 @@ export default function Saved() {
         setError(null);
       })
       .catch((e: Error) => isActive() && setError(e.message));
+    // Boards shared with you (nothing before the database update).
+    fetchMemberships().then(async (m) => {
+      const shared = await fetchBoardsById(m.filter((x) => x.status === 'member').map((x) => x.boardId));
+      if (!isActive()) return;
+      setMemberships(m);
+      setSharedBoards(shared);
+    });
   }, []);
+
+  async function answer(m: Membership, accept: boolean) {
+    setAnswering(m.boardId);
+    try {
+      await answerBoardInvite(m.boardId, accept);
+      refreshUnread().catch(() => {});
+      if (accept) router.push(`/list/${m.boardId}`);
+      load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Something went wrong.');
+    } finally {
+      setAnswering(null);
+    }
+  }
 
   // Reload each time Saved comes into view, so changes made elsewhere show up.
   useFocusEffect(
@@ -45,6 +78,8 @@ export default function Saved() {
   const half = Math.floor((appWidth() - GUTTER * 2 - 14) / 2);
   const wish = boards?.find((b) => b.kind === 'wish') ?? null;
   const lists = boards?.filter((b) => b.kind !== 'wish') ?? [];
+  const invites = memberships.filter((m) => m.status === 'invited');
+  const membershipOf = (id: string) => memberships.find((m) => m.boardId === id);
 
   async function openWish() {
     if (wish) return router.push(`/list/${wish.id}`);
@@ -136,6 +171,54 @@ export default function Saved() {
             </View>
           </View>
 
+          {/* Boards friends invited you to: invites first (Accept / Decline), then the boards. */}
+          <View style={{ gap: 14 }}>
+            <Text variant="heading" accessibilityRole="header">
+              Shared with you
+            </Text>
+            {invites.map((m) => (
+              <Card key={m.boardId} tone="cream" style={{ padding: 14, gap: 12 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                  <Face person={{ name: m.ownerName, avatarPath: m.ownerAvatar }} size={42} />
+                  <Text variant="body" style={{ flex: 1, fontSize: 15 }}>
+                    <Text variant="strong">{m.ownerName}</Text> invited you to <Text variant="strong">{m.boardName}</Text>
+                    {m.role === 'viewer' ? ' (to look)' : ''}
+                  </Text>
+                </View>
+                <View style={{ flexDirection: 'row', gap: 10 }}>
+                  <Button title="Accept" kind="accent" size="sm" style={{ flex: 1 }} disabled={answering === m.boardId} onPress={() => answer(m, true)} accessibilityLabel={`Accept the invite to ${m.boardName}`} />
+                  <Button title="Decline" kind="outline" size="sm" style={{ flex: 1 }} disabled={answering === m.boardId} onPress={() => answer(m, false)} accessibilityLabel={`Decline the invite to ${m.boardName}`} />
+                </View>
+              </Card>
+            ))}
+            {sharedBoards.length === 0 && invites.length === 0 && <Text variant="small">Boards friends invite you to plan together show here.</Text>}
+            {sharedBoards.length > 0 && (
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14 }}>
+                {sharedBoards.map((b) => {
+                  const m = membershipOf(b.id);
+                  const meta = `${boardCounts(b.items, b.layout)} · ${m ? `${firstName(m.ownerName)}’s` : 'Shared'}`;
+                  return (
+                    <Pressable key={b.id} style={{ width: '47%' }} onPress={() => router.push(`/list/${b.id}`)} accessibilityRole="button" accessibilityLabel={`${b.name}, ${meta}, shared with you`}>
+                      <ListCover board={b} />
+                      {!!m && (
+                        <View style={{ position: 'absolute', top: 8, right: 8 }}>
+                          <Face person={{ name: m.ownerName, avatarPath: m.ownerAvatar }} size={26} ring />
+                        </View>
+                      )}
+                      <Text variant="strong" numberOfLines={1} style={{ marginTop: 8 }}>
+                        {b.name}
+                      </Text>
+                      <Text variant="tiny">{meta}</Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            )}
+            <Pressable onPress={() => setJoining(true)} accessibilityRole="button" hitSlop={8} style={{ alignSelf: 'flex-start' }}>
+              <Text variant="link">Join a board with a code</Text>
+            </Pressable>
+          </View>
+
           {savedTrips.length > 0 && (
             <View style={{ gap: 14 }}>
               <Text variant="heading" accessibilityRole="header">
@@ -150,6 +233,7 @@ export default function Saved() {
           )}
         </View>
       )}
+      <JoinBoardSheet visible={joining} onClose={() => setJoining(false)} />
     </Screen>
   );
 }

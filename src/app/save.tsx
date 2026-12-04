@@ -7,7 +7,9 @@ import { Text } from '@/components/Text';
 import { BackButton, Button, Card, ErrorNotice, PageTitle, Screen } from '@/components/ui';
 import { colors, fonts, GUTTER, radius } from '@/constants/theme';
 import { boardDestination, isSamePlace } from '@/lib/boardShape';
-import { addToBoard, boardMeta, updateBoard, ensureWishList, fetchBoards, findOnBoard, removeFromBoard, WISH_LIST_NAME, type Board, type ItemKind, type SavePlace } from '@/lib/boards';
+import { addToBoard, boardMeta, updateBoard, ensureWishList, fetchBoards, fetchBoardsById, findOnBoard, removeFromBoard, WISH_LIST_NAME, type Board, type ItemKind, type SavePlace } from '@/lib/boards';
+import { firstName } from '@/lib/boardPeople';
+import { fetchMemberships, type Membership } from '@/lib/boardSharing';
 
 /**
  * "Save to a list" from a place page (?place=…&country=…&slug=…):
@@ -33,11 +35,18 @@ export default function SaveToList() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<{ message: string } | null>(null);
 
+  // Boards friends shared with you that you can edit (owner, 4 Dec 2026).
+  const [shared, setShared] = useState<{ boards: Board[]; memberships: Membership[] }>({ boards: [], memberships: [] });
+  const loadShared = useCallback(async () => {
+    const m = (await fetchMemberships()).filter((x) => x.status === 'member' && x.role === 'editor');
+    setShared({ boards: await fetchBoardsById(m.map((x) => x.boardId)), memberships: m });
+  }, []);
   const load = useCallback(() => {
     fetchBoards()
       .then(setBoards)
       .catch((e: Error) => setError({ message: e.message }));
-  }, []);
+    loadShared();
+  }, [loadShared]);
   useFocusEffect(load);
 
   const wish = boards?.find((b) => b.kind === 'wish');
@@ -54,13 +63,15 @@ export default function SaveToList() {
       else {
         await addToBoard(id, target);
         // Something from another place on a one-place board: it becomes a collection, keeping its place as a section.
-        const dest = board?.layout === 'destination' ? boardDestination(board.items) : null;
+        // (Only on your own boards: a board shared with you keeps its type, and the thing sits under "Elsewhere".)
+        const dest = board?.layout === 'destination' && boards?.some((b) => b.id === board.id) ? boardDestination(board.items) : null;
         if (board && dest && !isSamePlace(dest.place, targetPlace)) {
           await updateBoard(board.id, { layout: 'collection' });
           if (!dest.item) await addToBoard(board.id, { name: dest.place.name, country: dest.place.country, slug: dest.place.slug });
         }
       }
       setBoards(await fetchBoards());
+      await loadShared();
     } catch (e) {
       setError({ message: e instanceof Error ? e.message : 'Something went wrong.' });
     } finally {
@@ -142,6 +153,15 @@ export default function SaveToList() {
             const dest = b.layout === 'destination' ? boardDestination(b.items) : null;
             const other = dest && !isSamePlace(dest.place, targetPlace) && !findOnBoard(b, target);
             return row(b, b.name, dest ? `${dest.place.name} · ${other ? 'adding this makes it a collection' : boardMeta(b)}` : boardMeta(b));
+          })}
+          {shared.boards.length > 0 && (
+            <Text variant="label" style={{ marginTop: 10 }}>
+              Shared with you
+            </Text>
+          )}
+          {shared.boards.map((b) => {
+            const m = shared.memberships.find((x) => x.boardId === b.id);
+            return row(b, b.name, `${m ? `${firstName(m.ownerName)}’s board` : 'Shared'} · ${boardMeta(b).split(' · ')[0]}`);
           })}
           <ErrorNotice error={error} />
           <View style={{ flexDirection: 'row', gap: 12, marginTop: 10 }}>

@@ -59,7 +59,9 @@ test('loved Four Seasons Orlando: Four Seasons Maldives is in the Maldives top 3
 test('without that stay, the same Four Seasons is just a good hotel', () => {
   const rows = stays(ctxOf([trip('orlando', 9.4, 'family')]), 'maldives');
   const fs = rows.find((r) => /Four Seasons/.test(r.name));
-  assert.ok(fs.v.score < 8.5, String(fs.v.score));
+  const lover = stays(ctxOf(FS_LOVER), 'maldives').find((r) => /Four Seasons/.test(r.name));
+  // A top-class family resort for a family is good (about 8.5), but it's the stay you loved that makes it a 9.5+.
+  assert.ok(fs.v.score <= 8.6 && fs.v.score < lover.v.score - 0.8, `${fs.v.score} vs ${lover.v.score}`);
   assert.doesNotMatch(fs.v.reason ?? '', /loved/);
 });
 
@@ -112,9 +114,9 @@ test("a friend with your taste lifts a hotel more than a friend without it, but 
   const citied = { city: 1, culture: 0.8 };
   // Ava loves the beach places you love; Ben loves cities and didn't enjoy the beaches.
   const ratings = [
-    ...['crete', 'mallorca', 'corfu', 'maldives'].map((p) => ({ friend: 'Ava', placeKey: p, score: 9.3, tags: beachy })),
-    ...['crete', 'mallorca', 'corfu'].map((p) => ({ friend: 'Ben', placeKey: p, score: 5.5, tags: beachy })),
-    ...['paris', 'rome', 'lisbon'].map((p) => ({ friend: 'Ben', placeKey: p, score: 9.4, tags: citied })),
+    ...['crete', 'mallorca', 'corfu', 'maldives'].map((p) => ({ friend: 'Ava', placeKey: featuresForSlug(p).key, score: 9.3, tags: beachy })),
+    ...['crete', 'mallorca', 'corfu'].map((p) => ({ friend: 'Ben', placeKey: featuresForSlug(p).key, score: 5.5, tags: beachy })),
+    ...['paris', 'rome', 'lisbon'].map((p) => ({ friend: 'Ben', placeKey: featuresForSlug(p).key, score: 9.4, tags: citied })),
   ];
   const hotel = { name: 'Test Guesthouse', type: 'Hotel', priceFrom: 250, typical: 900, slug: 'maldives', styles: [], tier: 3 };
   const pick = (friend) => [{ friend, kind: 'stay', name: hotel.name, slug: 'maldives', score: 9.4, back: true }];
@@ -148,7 +150,8 @@ test('several friends loved a restaurant: it ranks above one only one friend lov
   const ctx = ctxOf([], { picks, ratings: [] });
   const a = scoreEat(ctx, eat('Test Taverna A'));
   const b = scoreEat(ctx, eat('Test Taverna B'));
-  assert.ok(a.raw > b.raw + 0.3, `${a.raw} vs ${b.raw}`);
+  // (Friends you know nothing else about count half, so it's a clear step, not a leap.)
+  assert.ok(a.raw > b.raw + 0.2, `${a.raw} vs ${b.raw}`);
   assert.equal(a.reason, 'Ava and 2 more friends loved it');
 });
 

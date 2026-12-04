@@ -132,13 +132,23 @@ function tidyName(name: string): string {
 }
 
 /**
- * Whether there's anything to judge a stay on. An OpenStreetMap hotel gets a score only when it's a brand we know
- * (Four Seasons, Ikos…): a hundred hotels all showing the same number for their stars would say nothing about any of
- * them, so the rest show their stars instead.
+ * Whether there's anything to judge a stay on by itself (owner, 4 Dec 2026: never fill missing facts with the same
+ * number): a price, a class, a brand, or a style we can tell from its name. An OpenStreetMap hotel needs to be a brand
+ * we know (a hundred hotels all showing the same number for their stars would say nothing), so the rest show their
+ * stars. A stay with none of these still gets a score when you or a friend have something to say about it
+ * (`Verdict.personal`, lib/recommend.ts); otherwise it shows "No score yet".
  */
 export function canScoreStay(s: PlaceStay): boolean {
-  return s.source !== 'osm' || !!hotelInfo({ name: s.name }).brand;
+  const info = hotelInfo({ name: s.name, type: s.type, priceFrom: parsePrice(s.sub), styles: s.styles, tier: s.tier });
+  if (s.source === 'osm') return !!info.brand;
+  return parsePrice(s.sub) != null || info.tier != null || info.styles.length > 0 || !!info.brand;
 }
+
+/** "from £240 a night…" → 240. */
+const parsePrice = (sub: string | null) => {
+  const m = sub?.match(/£\s?(\d+)/);
+  return m ? Number(m[1]) : null;
+};
 
 /** One stay on a place page by name (case and accents don't matter). */
 export function findPlaceStay(slug: string, name: string): PlaceStay | null {

@@ -676,12 +676,12 @@ function Faces({ people }: { people: FriendsAtPlace['people'] }) {
 export function YourScore({ result, note, known = true, friends }: { result: PlaceResult; note: string; /** False until we know anything about your taste. */ known?: boolean; friends?: FriendsAtPlace | null }) {
   const [open, setOpen] = useState(false);
   // Not "You gave it 9.0" (the stamp says it), nor a friend's score ("Sophie gave it 8.7"): friends' scores don't show here.
-  const reasons = result.reasons.filter((r) => !/^[A-Z][\w’'-]* gave it \d/.test(r));
+  const reasons = result.reasons.filter((r) => !/^[A-Z][\w’'-]*( \(example\))? gave it \d/.test(r));
   const b = result.breakdown;
   const from =
-    b.baseFrom === 'nobody yet'
-      ? 'No ratings yet, so we start from 7.0'
-      : `Rated ${b.base.toFixed(1)} by ${b.baseFrom === 'everyone' ? 'everyone' : b.baseFrom === 'friends' ? `${b.friendsCount} ${b.friendsCount === 1 ? 'friend' : 'friends'}` : `everyone and ${b.friendsCount} ${b.friendsCount === 1 ? 'friend' : 'friends'}`}`;
+    b.base == null
+      ? `No ratings yet, so it starts at ${b.start.toFixed(1)}`
+      : `Travellers rate it ${b.base.toFixed(1)}, so it starts at ${b.start.toFixed(1)}`;
   const been = result.yours != null;
   const title = been ? 'Your rating' : known ? 'Your score' : 'Traveller score';
   const people = friends?.people ?? [];
@@ -758,20 +758,26 @@ export function YourScore({ result, note, known = true, friends }: { result: Pla
             </View>
           )}
           <Text variant="small" style={{ color: colors.ink }}>
-            {from}. {!been && b.tasteNudge !== 0 ? `Your taste moves it ${b.tasteNudge > 0 ? 'up' : 'down'} ${Math.abs(b.tasteNudge).toFixed(1)}.` : ''}
-            {!known && !been ? ' Add a trip or save places and it becomes yours.' : ''}
+            {/* (For someone new, the note under it says how these become theirs.) */}
+            {been ? 'This is your own score.' : b.parts.length ? `${from}, and these move it:` : `${from}.`}
           </Text>
-          {b.parts.map((p) => (
-            <View key={p.label} style={{ gap: 4 }}>
-              <Text variant="tiny" style={{ color: colors.ink }}>
-                {p.label}
-              </Text>
-              <View style={{ height: 5, borderRadius: 3, backgroundColor: colors.line, overflow: 'hidden' }}>
-                <View style={{ width: `${Math.round(p.value * 100)}%`, height: 5, backgroundColor: colors.olive }} />
-              </View>
+          {/* Each piece of evidence with its points (lib/match.ts scorePlace; weights in lib/recWeights.ts). */}
+          {!been && (
+            <View style={{ gap: 4 }}>
+              {b.parts.map((p) => (
+                <View key={p.label} style={{ flexDirection: 'row', gap: 10 }}>
+                  <Text variant="small" style={{ width: 40, textAlign: 'right', fontFamily: fonts.sansSemiBold, color: p.value >= 0 ? colors.olive : colors.accentText, fontVariant: ['tabular-nums'] }}>
+                    {p.value >= 0 ? '+' : '−'}
+                    {Math.abs(p.value).toFixed(1)}
+                  </Text>
+                  <Text variant="small" style={{ flex: 1, color: colors.ink }}>
+                    {p.label}
+                  </Text>
+                </View>
+              ))}
             </View>
-          ))}
-          <Text variant="tiny">{note}</Text>
+          )}
+          <Text variant="tiny">{been ? note : `Scores level off above 8.6, so a 9.5 means you’ll love it. ${note}`}</Text>
         </View>
       )}
     </Card>

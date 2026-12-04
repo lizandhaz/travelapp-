@@ -8,6 +8,8 @@ import { recContext, scoreEat, scoreStay, type FriendPick, type RecContext, type
 import { eatText, picksFromTrip, relPriceOf, sampleFriendPicks, stayCandidate } from './recData';
 import { getNotForMe } from './notForMe';
 import { fetchFriendsTrips } from './friendsFeed';
+import { fetchFollows } from './friends';
+import { getDeparturePreference } from './departurePreference';
 import { featuresForPlace, featuresForSlug, sampleFriendRatings, tagsForListName, tasteItemInfo } from './placeFeatures';
 import { getHotelPrefs } from './hotelPrefs';
 import { getLovedHotels, type LovedHotel } from './lovedHotels';
@@ -76,14 +78,17 @@ function resultsFor(profile: Profile) {
 const Ctx = createContext<TasteValue | null>(null);
 
 /** Your trips and saved places as signals for the engine, leaving out anything switched off in Settings. */
-async function loadSignals(): Promise<{ signals: Signal[]; settings: MatchSettings; hotelPrefs: HotelPrefs; lovedHotels: LovedHotel[]; eats: RecContext['eats']; friends: { picks: FriendPick[]; ratings: FriendRating[] } }> {
+async function loadSignals(userId: string): Promise<{ signals: Signal[]; settings: MatchSettings; hotelPrefs: HotelPrefs; lovedHotels: LovedHotel[]; eats: RecContext['eats']; friends: { picks: FriendPick[]; ratings: FriendRating[]; examples: boolean } }> {
   const settings = await getMatchSettings();
-  const [trips, boards, views] = await Promise.all([
+  const [trips, boards, views, departure] = await Promise.all([
     settings.trips ? fetchMyTrips() : [],
     settings.saves ? fetchBoards().catch(() => []) : [],
     fetchPlaceViews().catch(() => []),
+    getDeparturePreference(userId).catch(() => null),
   ]);
   const next: Signal[] = [];
+  // Where you travel from (Settings → Trips near you): a short hop counts for more, a long way less.
+  if (departure) next.push({ kind: 'home', pos: departure.city.point, name: departure.city.name });
   const lovedEats: RecContext['eats']['loved'] = [];
   const savedEats: string[] = [];
   for (const t of trips) {
@@ -99,6 +104,7 @@ async function loadSignals(): Promise<{ signals: Signal[]; settings: MatchSettin
         companions: i === 0 && t.companions !== 'work' ? t.companions : null,
         stay: i === 0 && t.stay && t.stay.score != null ? { type: t.stay.type, score: t.stay.score } : null,
         extraStop: i > 0,
+        back: t.wouldReturn,
       }),
     );
     // The hotel itself (its brand, class and price) for your hotel taste: a 10 → +1, 6.5 → 0, 3.5 → −1. A stay you didn't
@@ -178,11 +184,18 @@ async function loadSignals(): Promise<{ signals: Signal[]; settings: MatchSettin
     const { relPrice, known } = relPriceOf(h.name, h.slug);
     next.push({ kind: 'hotel', name: h.name, type: known?.type ?? 'Hotel', priceFrom: known?.priceFrom ?? null, styles: known?.styles, tier: known?.tier, relPrice, weight: 0, notForMe: true });
   }
-  // Friends: the sample friends' stays and restaurants, and real friends' trips (when friends' scores are on).
-  const picks: FriendPick[] = [...sampleFriendPicks()];
+  // Friends (when friends' scores are on): real friends' trips you're allowed to see. The example friends only count until
+  // you follow someone real (owner, 4 Dec 2026), and any reason naming one says "(example)".
+  const picks: FriendPick[] = [];
   const ratings: FriendRating[] = [];
+  let examples = false;
   if (settings.friends) {
-    const real = await fetchFriendsTrips(60).catch(() => []);
+    const [real, follows] = await Promise.all([fetchFriendsTrips(60).catch(() => []), fetchFollows().catch(() => null)]);
+    examples = !follows || follows.following.length === 0;
+    if (examples) {
+      picks.push(...sampleFriendPicks());
+      ratings.push(...sampleFriendRatings());
+    }
     for (const t of real) {
       picks.push(...picksFromTrip(t));
       const f = t.slug ? featuresForSlug(t.slug) : featuresForPlace({ name: t.place, country: t.country });
@@ -194,22 +207,22 @@ async function loadSignals(): Promise<{ signals: Signal[]; settings: MatchSettin
     const place = featuresForSlug(v.slug) ?? featuresForPlace({ name: v.name, country: v.country });
     next.push({ kind: 'view', place, views: v.views, seconds: v.seconds, lastViewed: v.lastViewed });
   }
-  return { signals: next, settings, hotelPrefs, lovedHotels, eats: { loved: lovedEats, saved: savedEats }, friends: { picks, ratings } };
+  return { signals: next, settings, hotelPrefs, lovedHotels, eats: { loved: lovedEats, saved: savedEats }, friends: { picks, ratings, examples } };
 }
 
 /** A stay on a place page (lib/placeStays.ts). */
-type StayLike = { name: string; type: string; sub: string | null; score: number | null; styles?: HotelStyle[]; tier?: number | null };
+type StayLike = { name: string; type: string; sub: string | null; score: number | null; styles?: HotelStyle[]; tier?: number | null; source?: 'page' | 'catalog' | 'guide' | 'osm'; stars?: number | null };
 
 export function TasteProvider({ children }: { children: React.ReactNode }) {
   const { session } = useAuth();
   const userId = session?.user.id ?? null;
-  const [loaded, setLoaded] = useState<{ user: string; signals: Signal[]; settings: MatchSettings; hotelPrefs: HotelPrefs; lovedHotels: LovedHotel[]; eats: RecContext['eats']; friends: { picks: FriendPick[]; ratings: FriendRating[] } } | null>(null);
+  const [loaded, setLoaded] = useState<{ user: string; signals: Signal[]; settings: MatchSettings; hotelPrefs: HotelPrefs; lovedHotels: LovedHotel[]; eats: RecContext['eats']; friends: { picks: FriendPick[]; ratings: FriendRating[]; examples: boolean } } | null>(null);
 
   useEffect(() => {
     if (!userId) return;
     let active = true;
     const refresh = () =>
-      loadSignals()
+      loadSignals(userId)
         .then((l) => active && setLoaded({ user: userId, ...l }))
         .catch(() => {}); // keep what we had; numbers stay as they were
     refresh();
@@ -225,13 +238,14 @@ export function TasteProvider({ children }: { children: React.ReactNode }) {
   const usingFriends = (loaded && loaded.user === userId ? loaded.settings : DEFAULT_MATCH_SETTINGS).friends;
   const hotelPrefs = loaded && loaded.user === userId ? loaded.hotelPrefs : EMPTY_HOTEL_PREFS;
   const lovedHotels = useMemo(() => (loaded && loaded.user === userId ? loaded.lovedHotels : []), [loaded, userId]);
-  // Friends' ratings only count when "Use my friends' scores" is on.
+  // Friends' ratings only count when "Use my friends' scores" is on (loadSignals leaves them out otherwise). Before
+  // anything has loaded, the example friends.
   const mine = loaded && loaded.user === userId ? loaded : null;
-  const friends: FriendRating[] = useMemo(() => (usingFriends ? [...sampleFriendRatings(), ...(mine?.friends.ratings ?? [])] : []), [usingFriends, mine]);
+  const friends: FriendRating[] = useMemo(() => (!usingFriends ? [] : mine ? mine.friends.ratings : sampleFriendRatings()), [usingFriends, mine]);
   const profile = useMemo(() => (signals ? buildProfile(signals, friends, new Date(), rarity()) : EMPTY), [signals, friends]);
   // Hotels and restaurants (lib/recommend.ts): your loved stays and restaurants, and friends' picks weighted by how alike your tastes are.
   const rec = useMemo(
-    () => recContext(profile, { picks: usingFriends ? (mine?.friends.picks ?? sampleFriendPicks()) : [], friendRatings: friends, eats: mine?.eats ?? { loved: [], saved: [] } }),
+    () => recContext(profile, { picks: !usingFriends ? [] : mine ? mine.friends.picks : sampleFriendPicks(), friendRatings: friends, eats: mine?.eats ?? { loved: [], saved: [] } }),
     [profile, usingFriends, mine, friends],
   );
 
@@ -264,9 +278,12 @@ export function TasteProvider({ children }: { children: React.ReactNode }) {
         // With friends' scores switched off, judge it on your taste alone.
         const info = usingFriends ? raw : { ...raw, friendScore: null, friendRecommended: false, note: 'Judged on your taste' };
         const eat = !info.stay && item.kind === 'Eat' ? placeDetails[item.slug]?.eats.find((e) => e.name === item.name) : null;
-        const v = info.stay ? scoreStay(rec, stayCandidate(info.stay, item.slug)) : eat ? scoreEat(rec, { name: eat.name, text: eat.what ?? '', priceLevel: eat.priceLevel, slug: item.slug }) : null;
-        const score = v ? v.score : itemScore(profile, info);
-        return { score, note: v?.reason ?? info.note };
+        const v = info.stay ? scoreStay(rec, stayCandidate({ ...info.stay, source: 'page' }, item.slug)) : eat ? scoreEat(rec, { name: eat.name, text: eat.what ?? '', priceLevel: eat.priceLevel, slug: item.slug }) : null;
+        // The example friends stop counting once you follow someone real.
+        const exampleOff = info.example && mine != null && !mine.friends.examples;
+        const used = exampleOff ? { ...info, friendScore: null, friendRecommended: false, note: 'Judged on your taste' } : info;
+        const score = v ? v.score : itemScore(profile, { ...used, placeScore: featuresForSlug(item.slug)?.baseScore ?? null });
+        return { score, note: v?.reason ?? used.note };
       },
       tastes: topTastes(profile),
       isSaved: (slug) => {
@@ -274,7 +291,7 @@ export function TasteProvider({ children }: { children: React.ReactNode }) {
         return !!f && profile.saved[f.key] != null;
       },
     };
-  }, [profile, friends, signals, usingFriends, hotelPrefs, lovedHotels, rec]);
+  }, [profile, friends, signals, usingFriends, hotelPrefs, lovedHotels, rec, mine]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

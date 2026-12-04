@@ -115,11 +115,15 @@ test('the same hotel under two spellings is listed once', async () => {
   assert.ok(!(names.includes('Iberostar Creta Marine') && names.includes('Iberostar Selection Creta Marine')), 'Iberostar Creta Marine twice');
 });
 
-test('an OpenStreetMap hotel gets a score only when it is a brand we know', async () => {
+test('a hotel gets a score only when we know something about it (OpenStreetMap: only a brand we know)', async () => {
   const { canScoreStay } = await import('../src/lib/placeStays.ts');
   const base = { type: 'Hotel', match: null, featured: false, sub: 'Price to check', because: null, score: null, photo: null };
   assert.equal(canScoreStay({ ...base, name: 'Kaliviani Traditional Hotel', source: 'osm', stars: null }), false);
   assert.equal(canScoreStay({ ...base, name: 'Avra Imperial Hotel', source: 'osm', stars: 5 }), false);
   assert.equal(canScoreStay({ ...base, name: 'Four Seasons Resort Somewhere', source: 'osm', stars: null }), true);
-  assert.equal(canScoreStay({ ...base, name: 'Any Guide Hotel', source: 'guide' }), true);
+  // A hand-picked hotel we know nothing about (no price, class or style) waits for data or friends ("No score yet")…
+  assert.equal(canScoreStay({ ...base, name: 'Any Guide Hotel', source: 'guide' }), false);
+  // …and gets a score once we know its class or style.
+  assert.equal(canScoreStay({ ...base, name: 'Any Guide Hotel', source: 'guide', tier: 4 }), true);
+  assert.equal(canScoreStay({ ...base, name: 'Any Guide Hotel', source: 'guide', styles: ['boutique'] }), true);
 });

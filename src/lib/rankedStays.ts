@@ -32,7 +32,8 @@ export function rankStays(taste: ReturnType<typeof useTaste>, slug: string, firs
     .map((h) => ({ name: h.name, type: 'Hotel', match: null, featured: false, sub: 'Added by you', because: null, score: null, photo: null, source: 'guide' as const }));
   const scored: RankedStay[] = [...yours, ...known].map((s) => {
     const loved = isLoved(lovedHere, s.name);
-    const v = canScoreStay(s) ? taste.stayVerdict(s, slug) : null;
+    const v0 = taste.stayVerdict(s, slug);
+    const v = canScoreStay(s) || v0.personal ? v0 : null;
     return { ...s, loved, custom: yours.includes(s), score: v?.score ?? null, raw: v?.raw ?? null, match: null, because: loved ? null : (v?.reason ?? null), against: !loved && !!v?.against, featured: false };
   });
   const byValue = (s: RankedStay) => (s.raw ?? -1) + (s.loved ? 100 : 0) + (first.includes(s.name) ? 1000 : 0);

@@ -3,10 +3,10 @@ import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, View } from 'react-native';
 
 import { APP_NAME } from '@/constants/brand';
-import { colors, fonts, GUTTER, radius } from '@/constants/theme';
+import { colors, fonts, GUTTER } from '@/constants/theme';
 import { useAuth } from '@/lib/auth';
-import { faceStack, firstName, inviteMessage, isHiddenName, looksLikeCode, ROLE_LABEL, showCode, type BoardPerson } from '@/lib/boardPeople';
-import { boardInviteCode, inviteToBoard, joinBoardWithCode, leaveBoard, removeBoardMember, setBoardMemberRole, setItemNote } from '@/lib/boardSharing';
+import { faceStack, firstName, inviteLink, inviteMessage, isHiddenName, ROLE_LABEL, type BoardPerson } from '@/lib/boardPeople';
+import { boardInviteCode, inviteToBoard, leaveBoard, removeBoardMember, setBoardMemberRole, setItemNote } from '@/lib/boardSharing';
 import { fetchFollows, type FollowRow } from '@/lib/friends';
 import { useKeyboardOverlap } from '@/lib/keyboard';
 import { shareText } from '@/lib/share';
@@ -281,26 +281,27 @@ export function BoardInviteSheet({
     }
   }
 
-  async function shareCode(action: 'get' | 'new' = 'get') {
+  // Behind the scenes a link carries the board's join code (lib/boardInviteLink.ts); nobody sees or types the code.
+  async function shareLink(action: 'get' | 'new' = 'get') {
     setCodeNote(null);
     try {
       const c = await boardInviteCode(boardId, action);
       if (!c) return;
       setCode(c);
-      if (action === 'new') return setCodeNote('New code made. The old one no longer works.');
-      const done = await shareText(boardName, inviteMessage(boardName, c, APP_NAME, profile?.name));
-      if (done === 'copied') setCodeNote('Invite copied. Paste it into a message.');
-      else if (done === false) setCodeNote('Sharing isn’t available here. Send them the code above.');
+      if (action === 'new') return setCodeNote('New link made. The old one no longer works.');
+      const done = await shareText(boardName, inviteMessage(boardName, inviteLink(c), APP_NAME, profile?.name));
+      if (done === 'copied') setCodeNote('Invite link copied. Paste it into a message.');
+      else if (done === false) setCodeNote('Sharing isn’t available here.');
     } catch (e) {
       setCodeNote(e instanceof Error ? e.message : 'Something went wrong.');
     }
   }
 
-  async function codeOff() {
+  async function linkOff() {
     try {
       await boardInviteCode(boardId, 'off');
       setCode(null);
-      setCodeNote('The code is off. Nobody new can join with it.');
+      setCodeNote('The link is off. Nobody new can join with it.');
     } catch (e) {
       setCodeNote(e instanceof Error ? e.message : 'Something went wrong.');
     }
@@ -339,7 +340,7 @@ export function BoardInviteSheet({
       {!known && !error ? (
         <ActivityIndicator color={colors.accent} />
       ) : known && known.length === 0 ? (
-        <Text variant="small">You can invite people you follow or who follow you. Or send a code below.</Text>
+        <Text variant="small">You can invite people you follow or who follow you. Or send a link below.</Text>
       ) : (
         <View>
           {shown.length === 0 && <Text variant="small">No one you follow matches “{query.trim()}”.</Text>}
@@ -382,23 +383,15 @@ export function BoardInviteSheet({
 
       <View style={{ gap: 10, marginTop: 10 }}>
         <Text variant="subheading">Friends not on {APP_NAME} yet?</Text>
-        <Text variant="small">Send them a code. Once they’ve joined {APP_NAME}, they enter it in Saved → “Join a board with a code”, and can edit with you.</Text>
-        {!!code && (
-          <Card tone="cream" style={{ padding: 14, alignItems: 'center', gap: 4 }}>
-            <Text variant="label">Join code</Text>
-            <Text selectable style={{ fontFamily: fonts.displayBold, fontSize: 28, letterSpacing: 2, color: colors.ink }} accessibilityLabel={`Join code ${code.split('').join(' ')}`}>
-              {showCode(code)}
-            </Text>
-          </Card>
-        )}
-        <Button title="Share a join code" kind="outline" onPress={() => shareCode('get')} />
+        <Text variant="small">Send them a link. It opens the board, or asks them to join {APP_NAME} first, and they can edit with you.</Text>
+        <Button title="Share an invite link" kind="outline" onPress={() => shareLink('get')} />
         {!!code && (
           <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 24 }}>
-            <Pressable onPress={() => shareCode('new')} accessibilityRole="button" hitSlop={8}>
-              <Text variant="link">New code</Text>
+            <Pressable onPress={() => shareLink('new')} accessibilityRole="button" accessibilityLabel="Make a new link (the old one stops working)" hitSlop={8}>
+              <Text variant="link">New link</Text>
             </Pressable>
-            <Pressable onPress={codeOff} accessibilityRole="button" hitSlop={8}>
-              <Text variant="link">Turn the code off</Text>
+            <Pressable onPress={linkOff} accessibilityRole="button" hitSlop={8}>
+              <Text variant="link">Turn the link off</Text>
             </Pressable>
           </View>
         )}
@@ -451,52 +444,6 @@ export function NoteSheet({ item, onClose, onSaved }: { item: { id: string; name
           <Text variant="link">Delete the note</Text>
         </Pressable>
       )}
-    </Sheet>
-  );
-}
-
-/** Saved → "Join a board": type the code a friend sent. */
-export function JoinBoardSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
-  const [code, setCode] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  async function join() {
-    setBusy(true);
-    setError(null);
-    try {
-      const id = await joinBoardWithCode(code);
-      setCode('');
-      onClose();
-      router.push(`/list/${id}`);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Something went wrong.');
-    } finally {
-      setBusy(false);
-    }
-  }
-  return (
-    <Sheet visible={visible} title="Join a board" onClose={onClose} closeLabel="Cancel">
-      <Text variant="small">Enter the code a friend sent you.</Text>
-      <Input
-        value={code}
-        onChangeText={(t) => setCode(t.toUpperCase().slice(0, 12))}
-        placeholder="K7QF-M2PX"
-        accessibilityLabel="Join code"
-        autoCapitalize="characters"
-        autoCorrect={false}
-        autoFocus
-        onSubmitEditing={() => looksLikeCode(code) && join()}
-        style={{ fontFamily: fonts.sansSemiBold, fontSize: 20, letterSpacing: 2 }}
-      />
-      {!!error && (
-        <Text variant="small" style={{ color: colors.accentText }} accessibilityRole="alert">
-          {error}
-        </Text>
-      )}
-      <Button title={busy ? 'Joining…' : 'Join'} disabled={busy || !looksLikeCode(code)} onPress={join} />
-      <Text variant="tiny" style={{ borderRadius: radius.md }}>
-        Codes are 8 letters and numbers. Capitals, spaces and dashes don’t matter.
-      </Text>
     </Sheet>
   );
 }

@@ -60,11 +60,12 @@ export async function boardInviteCode(boardId: string, action: 'get' | 'new' | '
   return (data as string | null) ?? null;
 }
 
-/** Joins a board with a code someone sent you. Returns the board's id. */
-export async function joinBoardWithCode(typed: string): Promise<string> {
-  const { data, error } = await supabase.rpc('join_board_with_code', { p_code: cleanCode(typed) });
-  if (error) fail(error);
-  if (!data) throw new Error('That code didn’t work. Check it and try again.');
+/** Joins the board an invite link is for (the link carries its join code; lib/boardInviteLink.ts). Returns the board's id. */
+export async function joinBoardWithCode(code: string): Promise<string> {
+  const { data, error } = await supabase.rpc('join_board_with_code', { p_code: cleanCode(code) });
+  // The database talks about the code; people only ever see a link.
+  if (error) fail({ ...error, message: (error.message ?? '').replace('sent you the code', 'sent you the link') });
+  if (!data) throw new Error('This invite link doesn’t work any more. Ask whoever sent it for a new one.');
   return data as string;
 }
 

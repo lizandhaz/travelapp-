@@ -187,7 +187,7 @@ src/
     (tabs)/saved.tsx      Saved ("Your boards"; lists are called **boards** in the UI, owner Nov 2026, though the code and database still
                           say boards/lists): your Want to go board and your own boards ("Made by you"; new boards only from "+ New board" at the top, with a line when there are none;
                           a board you share says "Shared with N"), **Shared with you** (invites with Accept / Decline, then boards friends shared
-                          with you, the owner's face on the tile, "From Haz" as "Haz’s"; "Join a board with a code" → JoinBoardSheet), and
+                          with you, the owner's face on the tile, "From Haz" as "Haz’s"; no "join with a code" box any more, owner 4 Dec 2026: invite links do it), and
                           Friends' trips you've saved (SavedTripCard grid)
     (tabs)/profile.tsx    You (built from components/profile.tsx). **Every profile is laid out like a clean travel journal** (owner, Nov 2026: "too
                           many boxes, chips and buttons competing"): white space and hairlines instead of bordered cards, at most one clear action
@@ -232,7 +232,7 @@ src/
                           viewers get no + or ×; editors can't change the board's type, name, cover or people; members "Leave this board"
                           (what they added stays), the owner's Delete says the others will be told. Changes by others show every 15 s while
                           it's open, and on pull to refresh. Everything for sharing is in components/BoardSharing.tsx (Face, FaceStack,
-                          MembersSheet, BoardInviteSheet, NoteSheet, JoinBoardSheet)
+                          MembersSheet, BoardInviteSheet with "Share an invite link", NoteSheet)
     list/new.tsx          New board: "What's this board for?" cards (A trip to one place / A collection of places); one place → pick it (the
                           name, cover and label come from it); name, cover photo (the place's photos first; the default tile is the place's
                           photo or "Collage"), who can see. Edit (?id=) can change the type (one place only with at most one place on it;
@@ -290,6 +290,9 @@ src/
     edit-profile.tsx      Edit profile (owner Nov 2026: handles looked auto-generated): your name and your handle ("@" box; checked as you
                           type: 3–30 letters, numbers or underscores; the database says if it's taken). lib/profiles.ts updateProfile
     privacy.tsx           The privacy policy (plain-English draft; readable signed in or out)
+    join/[code].tsx       Where a board invite link lands (readable signed in or out): signed in → joins with the code and opens the board;
+                          signed out → "You’re invited to a board", Join / Log in, and the board opens by itself once you're in
+                          (lib/boardInviteLink.ts keeps the code on the phone for 24 h; Home waits with first-time setup meanwhile)
     user/[id].tsx         A real person's profile (owner, Nov 2026), laid out like You: picture, name, @handle · Public/Private profile, follower
                           counts, Follow / Follow back / Requested / Following, ••• Report or block; then only what they share with you
                           (profile_card: stats + travel map, boards, trips as the grid of postcards that turn over); "This profile is private" when nothing.
@@ -584,9 +587,10 @@ src/
 supabase/migrations/      Database setup, as SQL files run in order (applied automatically on merge)
 supabase/config.toml      Settings for the Supabase command-line tool (used by the GitHub job)
 .github/workflows/supabase-database.yml   On merge to main: applies new database files to Supabase
-.github/workflows/website.yml             On merge to main (website/** or brand.json): builds and publishes the landing page to GitHub Pages
+.github/workflows/website.yml             On merge to main (website/**, brand.json or app.json): builds and publishes the landing page to GitHub Pages
 website/                  The landing page (owner, Nov 2026): index.html (writes {{app}} for the capitals wordmark and {{appWord}} ("Cova") for the name in sentences, both filled from brand.json by build.mjs,
                           plus the public Supabase URL/key from src/lib/config.ts), img/ (the owner's own holiday photos, own-*.jpg, resized and re-saved so EXIF/GPS is stripped), favicon.png.
+                          join.html → /join/: where board invite links land; it opens the board in Expo Go (see Shared boards).
                           Light only, the app's oat milk + the owner's coastal palette (sage, dusty blue, champagne) + blush score badges.
                           The waitlist form calls join_waitlist(). The Boards section's chips (Want to go, Beach resorts, Winter sun, City breaks)
                           switch the moodboard's photos (a tidy 3 × 3 grid, 2 × 4 on phones). Examples on the page use made-up hotels/restaurants (never invented
@@ -680,7 +684,11 @@ docs/plan.md              Step-by-step plan
     followers who can see a board can't see its code). `board_invite_code(board, 'get'|'new'|'off')` (owner); `join_board_with_code(code)`
     joins as an editor and returns the board id, or **null for a wrong code** (not an error, so the try is kept: 10 wrong a hour, in
     `board_code_tries`). Rule 3: if either the joiner or the owner is under 18, they must already follow each other one way or the other.
-    Expo Go can't open app links, so the share text has the code to type in (Saved → Join a board with a code), not a link.
+    **Invite links** (owner, 4 Dec 2026: the "Join a board with a code" box on Saved was removed): the code is never shown or typed. The
+    invite sheet shares `https://lizandhaz.github.io/travelapp-/join/?c=CODE` (lib/boardPeople.ts `inviteLink`); that page
+    (website/join.html) sends the phone on to Expo Go at `exp://u.expo.dev/<projectId>/--/join/CODE?runtime-version=…&channel-name=preview`
+    (build.mjs fills these in from app.json), which opens app/join/[code].tsx. **Once there's a store build, join.html must point at
+    the app's own link instead.** Changing app.json's version changes the link too (the website rebuilds when app.json changes).
   - `board_items.added_by` (set by a trigger to whoever added it; `owner_id` is now always the **board's owner**, so taste, the map,
     trending and account deletion work as before, and an editor deleting their account leaves their places), `note` / `note_by` (≤ 280,
     only via `set_board_item_note`, editors and the owner). `board_item_votes` (hearts; members and the owner; the trigger fills board_id).
@@ -693,7 +701,7 @@ docs/plan.md              Step-by-step plan
     grouped adds, deleted boards; alongside my_postcards). `can_see_photo` adds the faces of people you share a board with.
   - Deleting a board writes a `board_notices` row for each member (a Postcard); blocking someone takes them off your boards and you off
     theirs. Rule 6: shared boards are lists of places, hotels and restaurants with hearts and notes; no dates, itineraries or bookings.
-  - App: lib/boardSharing.ts (calls; reads quietly return nothing before the database update), lib/boardPeople.ts (pure:
+  - App: lib/boardSharing.ts (calls; reads quietly return nothing before the database update), lib/boardInviteLink.ts (an invite opened while signed out), lib/boardPeople.ts (pure:
     labels, faces, "Added by", most loved, codes, invite text; tests/boardPeople.test.mjs). boards.ts asks for the new columns and falls
     back to the old ones if they're missing; `addToBoard` returns 'already' for a duplicate (the board page says "already on this board").
 - **Place views** (`20261124120000_place_views.sql`): `place_views` (owner_id + place_slug, views, seconds, first/last viewed). Owner-only: select and delete directly; recording only via `record_place_view(slug, name, country, seconds)` (security definer, own row only, at most 600 s a visit). The place page records a visit when you leave it (3 s minimum, `lib/views.ts`). Settings → Your matches: "Use the places I look at" (stored on the phone; off = nothing recorded or used) and "Clear the places I've looked at". Mention viewing history in the privacy policy (plan Step J).

@@ -61,19 +61,17 @@ export function byLoved<T extends { id: string }>(items: T[], hearts: Hearts): T
     .map((r) => r.x);
 }
 
-/** Join codes are 8 letters and numbers; people may type them with spaces, dashes or small letters. */
+/** Join codes (inside invite links) are 8 letters and numbers; tidy whatever arrives. */
 export const cleanCode = (typed: string) => typed.toUpperCase().replace(/[^A-Z0-9]/g, '');
 export const looksLikeCode = (typed: string) => /^[A-HJ-NP-Z2-9]{8}$/.test(cleanCode(typed));
-/** "K7QF-M2PX": easier to read out. */
-export const showCode = (code: string) => (code.length === 8 ? `${code.slice(0, 4)}-${code.slice(4)}` : code);
+/** The website's join page (website/join.html), which opens the app at /join/<code>: a link every messaging app can tap. */
+export const INVITE_PAGE = 'https://lizandhaz.github.io/travelapp-/join/';
+/** The link a board's owner shares (lib/boardInviteLink.ts has the rest). */
+export const inviteLink = (code: string) => `${INVITE_PAGE}?c=${encodeURIComponent(cleanCode(code))}`;
 
-/** What the share sheet sends with a join code (Expo Go can't open app links, so it's a code to type in). */
-export function inviteMessage(boardName: string, code: string, appName: string, from?: string | null): string {
-  return [
-    `${from ? `${firstName(from)} invited you` : 'Join me'} to plan “${boardName}” together on ${appName}.`,
-    `Open ${appName}, go to Saved, tap “Join a board with a code” and enter: ${showCode(code)}`,
-    `New to ${appName}? Join first, then enter the code.`,
-  ].join('\n\n');
+/** What the share sheet sends: a link that opens the board (lib/boardInviteLink.ts), or asks newcomers to join first. */
+export function inviteMessage(boardName: string, link: string, appName: string, from?: string | null): string {
+  return [`${from ? `${firstName(from)} invited you` : 'Join me'} to plan “${boardName}” together on ${appName}.`, `Tap to open it: ${link}`, `New to ${appName}? You’ll join first, then it opens.`].join('\n\n');
 }
 
 export type BoardPostcardKind = 'board_invite' | 'board_joined' | 'board_added' | 'board_deleted';

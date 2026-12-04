@@ -23,5 +23,19 @@ mkdirSync('_site');
 writeFileSync('_site/index.html', html);
 cpSync('website/img', '_site/img', { recursive: true });
 cpSync('website/favicon.png', '_site/favicon.png');
+
+// The board invite page (src/lib/boardInviteLink.ts): opens the preview app in Expo Go at /join/<code>. The project,
+// runtime version (the app's version, runtimeVersion policy appVersion) and channel are the ones in docs/expo-go-qr.png.
+const expo = JSON.parse(readFileSync('app.json', 'utf8')).expo;
+const projectId = expo.extra?.eas?.projectId;
+if (!projectId || !expo.version) throw new Error('app.json is missing the Expo project id or version');
+const join = readFileSync('website/join.html', 'utf8')
+  .replaceAll('{{appWord}}', appWord)
+  .replaceAll('{{app}}', brand.appName)
+  .replaceAll('{{expoProject}}', `exp://u.expo.dev/${projectId}`)
+  .replaceAll('{{expoQuery}}', `runtime-version=${encodeURIComponent(expo.version)}&channel-name=preview`);
+if (join.includes('{{')) throw new Error('A {{placeholder}} was left in the join page');
+mkdirSync('_site/join');
+writeFileSync('_site/join/index.html', join);
 writeFileSync('_site/.nojekyll', '');
 console.log(`Built _site for ${brand.appName}`);

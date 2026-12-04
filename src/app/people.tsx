@@ -90,7 +90,7 @@ export default function People() {
     );
 
   return (
-    <Screen>
+    <Screen keyboard>
       <View style={{ paddingHorizontal: GUTTER, paddingTop: 12 }}>
         <BackButton />
       </View>

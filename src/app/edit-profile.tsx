@@ -44,7 +44,7 @@ export default function EditProfile() {
   }
 
   return (
-    <Screen>
+    <Screen keyboard>
       <View style={{ paddingHorizontal: GUTTER, paddingTop: 14, gap: 22 }}>
         <BackButton />
         <AccentTitle before="Edit" accent="profile" />

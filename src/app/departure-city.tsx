@@ -81,7 +81,7 @@ export default function DepartureCityScreen() {
   }
 
   return (
-    <Screen keyboardShouldPersistTaps="handled">
+    <Screen keyboard keyboardShouldPersistTaps="handled">
       <View style={{ paddingHorizontal: GUTTER, paddingTop: 12 }}><BackButton /></View>
       <PageTitle label="Trips near you">
         {explaining ? <AccentTitle before="Use your" accent="location" /> : <AccentTitle before="Your departure" accent="city" />}

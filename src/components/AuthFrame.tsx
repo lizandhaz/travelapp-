@@ -8,7 +8,7 @@ import { Wordmark } from './Wordmark';
 export function AuthFrame({ children }: { children: React.ReactNode }) {
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <Screen>
+      <Screen keyboard>
         <View style={{ paddingHorizontal: GUTTER, paddingTop: 28 }}>
           <Wordmark size={38} center />
           {children}

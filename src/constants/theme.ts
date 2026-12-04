@@ -52,6 +52,8 @@ export const radius = { sm: 8, md: 16, lg: 20, xl: 24, pill: 999 } as const;
 
 /** Side padding for every screen. */
 export const GUTTER = 20;
+/** The tab bar's height above the phone's bottom safe area (TabBar.tsx: 1 border + 8 padding + 50 tab). Pages leave this much room. */
+export const TAB_BAR_HEIGHT = 59;
 
 /**
  * The app is one centred column at most this wide, on iPad and computers too (owner Nov 2026: iPad

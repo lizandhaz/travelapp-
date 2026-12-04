@@ -1,12 +1,13 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, View, Modal } from 'react-native';
+import { ActivityIndicator, Pressable, RefreshControl, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BoardInviteSheet, Face, FaceStack, MembersSheet, NoteSheet } from '@/components/BoardSharing';
 import { AddPersonIcon, HeartIcon, LockIcon, PencilIcon, PlusIcon, SearchIcon, ShareIcon } from '@/components/Icons';
 import { photoForItem, placeSlugForItem, WishStar } from '@/components/lists';
+import { PageSheet } from '@/components/PageSheet';
 import { PhotoFill, Shade } from '@/components/Photo';
 import { ScoreStamp } from '@/components/ScoreStamp';
 import { Text } from '@/components/Text';
@@ -517,46 +518,42 @@ export default function ListScreen() {
       )}
 
       {/* The add sheet: the search box at the top, so the keyboard never covers the suggestions. */}
-      <Modal visible={!!sheet} animationType="slide" presentationStyle="pageSheet" onRequestClose={closeSheet}>
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: colors.bg }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: GUTTER, paddingTop: 18, paddingBottom: 10 }}>
-            <Text variant="heading">{sheet === 'spot' && dest ? `Add to ${dest.place.name}` : isDest && dest ? 'Add another place' : 'Add a place'}</Text>
-            {/* "Cancel"/"Done", never adding anything by closing (owner, Nov 2026). */}
-            <Pressable onPress={closeSheet} accessibilityRole="button" accessibilityLabel={sheet === 'spot' ? 'Done' : 'Cancel without adding'} hitSlop={10}>
-              <Text variant="link">{sheet === 'spot' ? 'Done' : 'Cancel'}</Text>
+      <PageSheet
+        visible={!!sheet}
+        title={sheet === 'spot' && dest ? `Add to ${dest.place.name}` : isDest && dest ? 'Add another place' : 'Add a place'}
+        onClose={closeSheet}
+        closeLabel={sheet === 'spot' ? 'Done' : 'Cancel'}
+        closeAccessibilityLabel={sheet === 'spot' ? undefined : 'Cancel without adding'}
+        gap={12}
+      >
+        {sheet === 'spot' && dest ? (
+          <>
+            <Input value={spotQuery} onChangeText={setSpotQuery} placeholder="Hotels, food, things to do" accessibilityLabel={`Search ${dest.place.name}'s hotels, restaurants and things to do`} autoCorrect={false} autoFocus icon={<SearchIcon color={colors.muted} />} />
+            <SpotChoices options={spotOptions(destSlug, spotQuery)} saved={savedNames} busy={busy} onAdd={addSpot} />
+            <CustomSpot query={spotQuery} place={dest.place.name} saved={savedNames} busy={busy} onAdd={addSpot} />
+            <Pressable onPress={() => setSheet('place')} accessibilityRole="button" style={{ paddingVertical: 8 }}>
+              <Text variant="link">Add a different place instead</Text>
             </Pressable>
-          </View>
-          <ScrollView contentContainerStyle={{ paddingHorizontal: GUTTER, gap: 12, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
-            {sheet === 'spot' && dest ? (
-              <>
-                <Input value={spotQuery} onChangeText={setSpotQuery} placeholder="Hotels, food, things to do" accessibilityLabel={`Search ${dest.place.name}'s hotels, restaurants and things to do`} autoCorrect={false} autoFocus icon={<SearchIcon color={colors.muted} />} />
-                <SpotChoices options={spotOptions(destSlug, spotQuery)} saved={savedNames} busy={busy} onAdd={addSpot} />
-                <CustomSpot query={spotQuery} place={dest.place.name} saved={savedNames} busy={busy} onAdd={addSpot} />
-                <Pressable onPress={() => setSheet('place')} accessibilityRole="button" style={{ paddingVertical: 8 }}>
-                  <Text variant="link">Add a different place instead</Text>
-                </Pressable>
-              </>
-            ) : convert && dest ? (
-              <Card tone="sage" style={{ padding: 16, gap: 10 }}>
-                <Text variant="subheading">Make “{board.name}” a collection?</Text>
-                <Text variant="small" style={{ color: colors.ink }}>
-                  It’s a board for {dest.place.name}. As a collection it can hold {dest.place.name} and {convert.name}, each with its own section and saved spots.
-                </Text>
-                <View style={{ flexDirection: 'row', gap: 10 }}>
-                  <Button title="Make it a collection" kind="dark" size="sm" disabled={busy} onPress={makeCollection} style={{ flex: 1 }} />
-                  <Button title="Not now" kind="outline" size="sm" onPress={() => setConvert(null)} style={{ flex: 1 }} />
-                </View>
-              </Card>
-            ) : (
-              <>
-                <PlacePicker key={pickerKey} value={adding} onChange={(p) => { setAdding(p); setNote(null); }} places={places} accessibilityLabel="Search for a place to add" autoFocus />
-                {!!note && <Text variant="small">{note}</Text>}
-                <Button title="Add to board" kind="dark" disabled={busy || !adding?.name.trim()} onPress={addPlace} />
-              </>
-            )}
-          </ScrollView>
-        </KeyboardAvoidingView>
-      </Modal>
+          </>
+        ) : convert && dest ? (
+          <Card tone="sage" style={{ padding: 16, gap: 10 }}>
+            <Text variant="subheading">Make “{board.name}” a collection?</Text>
+            <Text variant="small" style={{ color: colors.ink }}>
+              It’s a board for {dest.place.name}. As a collection it can hold {dest.place.name} and {convert.name}, each with its own section and saved spots.
+            </Text>
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              <Button title="Make it a collection" kind="dark" size="sm" disabled={busy} onPress={makeCollection} style={{ flex: 1 }} />
+              <Button title="Not now" kind="outline" size="sm" onPress={() => setConvert(null)} style={{ flex: 1 }} />
+            </View>
+          </Card>
+        ) : (
+          <>
+            <PlacePicker key={pickerKey} value={adding} onChange={(p) => { setAdding(p); setNote(null); }} places={places} accessibilityLabel="Search for a place to add" autoFocus />
+            {!!note && <Text variant="small">{note}</Text>}
+            <Button title="Add to board" kind="dark" disabled={busy || !adding?.name.trim()} onPress={addPlace} />
+          </>
+        )}
+      </PageSheet>
 
       {!isWish && (
         <>

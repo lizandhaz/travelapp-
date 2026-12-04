@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useRef, useState } from 'react';
+import { useRef, useState, type ComponentRef } from 'react';
 import { Dimensions, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, View, type GestureResponderEvent } from 'react-native';
 
 import { appWidth, colors, fonts, GUTTER, radius, MAX_WIDTH } from '@/constants/theme';
@@ -14,6 +14,7 @@ import { photoForActivity } from '@/lib/sample';
 import { goBackShort } from '@/lib/friendTrips';
 import { parseStaySub } from '@/lib/placeFeatures';
 import { PRICE_WORDS, priceLevelText } from '@/lib/currency';
+import { useKeyboardOverlap } from '@/lib/keyboard';
 import { PhotoFill, PhotoTile } from './Photo';
 import { Avatar } from './Avatar';
 import { Row } from './cards';
@@ -816,6 +817,10 @@ export function PlaceMapSection({ slug, name }: { slug: string; name: string }) 
   const width = Math.min(screen.width, MAX_WIDTH);
   const bigHeight = Math.round(Math.max(width * 0.8, screen.height * 0.5));
   const [open, setOpen] = useState(false);
+  // Full screen: typing "Where are you staying?" brings up the keyboard, which would cover the box under the big map, so
+  // the sheet makes room for it and the map shrinks while it's up (overnight audit 2, Dec 2026).
+  const sheetRoot = useRef<ComponentRef<typeof View>>(null);
+  const overlap = useKeyboardOverlap(sheetRoot);
   const [picked, setPicked] = useState<number | null>(null);
   const [filter, setFilter] = useState<MapFilter>('Stay');
   const [shownAll, setShownAll] = useState<Set<string>>(() => new Set());
@@ -1073,7 +1078,7 @@ export function PlaceMapSection({ slug, name }: { slug: string; name: string }) 
       </Card>
 
       <Modal visible={open} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setOpen(false)}>
-        <View style={{ flex: 1, backgroundColor: colors.bg }}>
+        <View ref={sheetRoot} style={{ flex: 1, backgroundColor: colors.bg, paddingBottom: overlap }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: GUTTER, paddingTop: 18, paddingBottom: 10 }}>
             <Text variant="heading" numberOfLines={1} style={{ flexShrink: 1 }}>
               {name}
@@ -1083,7 +1088,7 @@ export function PlaceMapSection({ slug, name }: { slug: string; name: string }) 
             </Pressable>
           </View>
           <View style={{ paddingBottom: 10 }}>{chips}</View>
-          {open && mapBox(width, bigHeight)}
+          {open && mapBox(width, overlap ? Math.max(140, bigHeight - overlap) : bigHeight)}
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: 14, paddingBottom: 40, gap: 12 }}>
             {stays.length > 0 && (
               <View style={{ gap: 8 }}>

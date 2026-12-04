@@ -1,19 +1,19 @@
 import { router } from 'expo-router';
-import { useRef, useState, type ComponentRef } from 'react';
-import { Modal, Pressable, ScrollView, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, View } from 'react-native';
 
 import { APP_NAME } from '@/constants/brand';
-import { colors, fonts, GUTTER } from '@/constants/theme';
+import { colors, fonts } from '@/constants/theme';
 import { useAuth } from '@/lib/auth';
 import { faceStack, firstName, inviteLink, inviteMessage, ROLE_LABEL, type BoardPerson } from '@/lib/boardPeople';
 import { boardInviteCode, inviteToBoard, leaveBoard, removeBoardMember, setBoardMemberRole, setItemNote } from '@/lib/boardSharing';
 import type { Invitee } from '@/lib/inviteSearch';
-import { useKeyboardOverlap } from '@/lib/keyboard';
 import { shareText } from '@/lib/share';
 import { PersonFace } from './Avatar';
+import { PageSheet } from './PageSheet';
 import { PeopleSearch } from './PeopleSearch';
 import { Text } from './Text';
-import { Button, Card, Chip, Input, RevealProvider, useFieldReveal } from './ui';
+import { Button, Card, Chip, Input } from './ui';
 
 /**
  * Shared boards (owner, 4 Dec 2026): the faces in a board's header, "Who's on this board", inviting people (typing
@@ -41,33 +41,6 @@ export function FaceStack({ people, size = 28 }: { people: BoardPerson[]; size?:
         </View>
       )}
     </View>
-  );
-}
-
-/** A page sheet with a heading and a Done/Cancel link. */
-function Sheet({ visible, title, onClose, closeLabel = 'Done', children }: { visible: boolean; title: string; onClose: () => void; closeLabel?: string; children: React.ReactNode }) {
-  const root = useRef<ComponentRef<typeof View>>(null);
-  const overlap = useKeyboardOverlap(root);
-  // A focused box (the invite search, a note) scrolls up under the heading, with room under it for its matches.
-  const { scrollRef, contentRef, reveal } = useFieldReveal();
-  return (
-    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      <View ref={root} style={{ flex: 1, backgroundColor: colors.bg, paddingBottom: overlap }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingHorizontal: GUTTER, paddingTop: 18, paddingBottom: 10 }}>
-          <Text variant="heading" accessibilityRole="header" style={{ flex: 1 }}>
-            {title}
-          </Text>
-          <Pressable onPress={onClose} accessibilityRole="button" hitSlop={10}>
-            <Text variant="link">{closeLabel}</Text>
-          </Pressable>
-        </View>
-        <ScrollView ref={scrollRef} contentContainerStyle={{ paddingHorizontal: GUTTER, paddingBottom: 32 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive">
-          <RevealProvider reveal={reveal} content={contentRef}>
-            <View style={{ gap: 14 }}>{children}</View>
-          </RevealProvider>
-        </ScrollView>
-      </View>
-    </Modal>
   );
 }
 
@@ -123,7 +96,7 @@ export function MembersSheet({
   }
 
   return (
-    <Sheet visible={visible} title="Who’s on this board" onClose={onClose}>
+    <PageSheet visible={visible} title="Who’s on this board" onClose={onClose}>
       <View>
         {list.map((p) => {
           const me = p.userId === myId;
@@ -208,7 +181,7 @@ export function MembersSheet({
           <Text variant="link">Leave this board</Text>
         </Pressable>
       )}
-    </Sheet>
+    </PageSheet>
   );
 }
 
@@ -286,7 +259,7 @@ export function BoardInviteSheet({
   }
 
   return (
-    <Sheet
+    <PageSheet
       visible={visible}
       title={`Invite to ${boardName}`}
       onClose={() => {
@@ -336,7 +309,7 @@ export function BoardInviteSheet({
           </Text>
         )}
       </View>
-    </Sheet>
+    </PageSheet>
   );
 }
 
@@ -365,7 +338,7 @@ export function NoteSheet({ item, onClose, onSaved }: { item: { id: string; name
     }
   }
   return (
-    <Sheet visible={!!item} title={item ? `Note on ${item.name}` : 'Note'} onClose={onClose} closeLabel="Cancel">
+    <PageSheet visible={!!item} title={item ? `Note on ${item.name}` : 'Note'} onClose={onClose} closeLabel="Cancel">
       <Input value={text} onChangeText={(t) => setText(t.slice(0, 280))} placeholder="Why it’s on here, when to go, who wants it…" accessibilityLabel="Note" multiline autoFocus style={{ minHeight: 90, textAlignVertical: 'top' }} />
       <Text variant="tiny">{text.length} of 280</Text>
       {!!error && (
@@ -379,6 +352,6 @@ export function NoteSheet({ item, onClose, onSaved }: { item: { id: string; name
           <Text variant="link">Delete the note</Text>
         </Pressable>
       )}
-    </Sheet>
+    </PageSheet>
   );
 }

@@ -9,6 +9,10 @@ import { Button, Field, Input, ErrorNotice } from '@/components/ui';
 import { requestLogInCode } from '@/lib/authActions';
 import { APP_NAME } from '@/constants/brand';
 
+// The test-account switcher, only in the preview app (see settings.tsx).
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const DevAccounts: typeof import('@/components/DevAccounts').DevAccounts | null = process.env.EXPO_PUBLIC_DEV_TOOLS === '1' ? require('@/components/DevAccounts').DevAccounts : null;
+
 export default function LogIn() {
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
@@ -78,6 +82,11 @@ export default function LogIn() {
           </Pressable>
         </Link>
       </View>
+      {!!DevAccounts && (
+        <View style={{ marginTop: 36 }}>
+          <DevAccounts />
+        </View>
+      )}
     </AuthFrame>
   );
 }

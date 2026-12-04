@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Dimensions, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, View, type GestureResponderEvent } from 'react-native';
 
-import { colors, fonts, GUTTER, radius, MAX_WIDTH } from '@/constants/theme';
+import { appWidth, colors, fonts, GUTTER, radius, MAX_WIDTH } from '@/constants/theme';
 import type { PlaceResult } from '@/lib/match';
 import { placeDetails, type PlaceDetail } from '@/lib/placeDetails';
 import { placeMaps, pinPosition } from '@/lib/placeMaps';
@@ -11,6 +11,7 @@ import { useTaste } from '@/lib/taste';
 import { formatScore } from '@/lib/score';
 import { personHref } from '@/lib/samplePeople';
 import { photoForActivity } from '@/lib/sample';
+import { goBackShort } from '@/lib/friendTrips';
 import { parseStaySub } from '@/lib/placeFeatures';
 import { PRICE_WORDS, priceLevelText } from '@/lib/currency';
 import { PhotoFill, PhotoTile } from './Photo';
@@ -21,7 +22,7 @@ import { Text } from './Text';
 import { Card, Input, SectionHeader, useScrollLock } from './ui';
 import { AreaMap } from './AreaMap';
 import { KindBadge, KindIcon, kindOf, type MapSpot } from './MapPins';
-import { BedIcon, BookmarkIcon, CloseIcon, ForkIcon } from './Icons';
+import { BedIcon, BookmarkIcon, ChevronIcon, CloseIcon, ForkIcon } from './Icons';
 
 
 /** Soft tint of a theme colour (e.g. sage at 35%). */
@@ -629,30 +630,48 @@ export function InviteRow({ place, onInvite }: { place: string; onInvite: () => 
  * A reason, short enough to share one line with another ("Like Positano on your Want to go list" → "Like Positano").
  * The full wording is in "How we worked this out" (tap the score).
  */
-/** Up to three overlapping faces, then "+5" for the rest. */
+/**
+ * How the score card's top row fits (rough text widths: Fraunces SemiBold 18 ≈ 10.5 a letter, DM Sans Medium 12 ≈ 6.4):
+ * 'inline' = faces and "2 of 3 would go back ›" on one line; 'stacked' = the count on two lines under the faces;
+ * 'small' = stacked with the small stamp (the smallest phones).
+ */
+function scoreCardFit(title: string, short: string | null, faces: number): 'inline' | 'stacked' | 'small' {
+  if (!short) return 'inline';
+  const room = (stamp: number, gaps: number) => appWidth() - GUTTER * 2 - 28 - stamp - gaps * 2 - title.length * 10.5;
+  const facesW = 18 + (faces - 1) * 12 + 3;
+  const inline = facesW + 6 + short.length * 6.4 + 13;
+  const stacked = Math.max(facesW + 14, ...twoLines(short).split('\n').map((l) => l.length * 6.4));
+  if (inline <= room(58, 12)) return 'inline';
+  if (stacked <= room(58, 12)) return 'stacked';
+  return 'small';
+}
+
+/** The short count on two tidy lines for small phones: "2 of 3" / "would go back", "1 would" / "go back". */
+function twoLines(short: string) {
+  const of = short.match(/^(\d+ of \d+) (would go back)$/);
+  if (of) return `${of[1]}\n${of[2]}`;
+  return short.replace(/^(\d+ would) (go back)$/, '$1\n$2');
+}
+
+/** At most three small overlapping faces (owner, 4 Dec 2026: no "+5"; the words give the count). */
 function Faces({ people }: { people: FriendsAtPlace['people'] }) {
-  const more = people.length - 3;
   return (
     <View style={{ flexDirection: 'row' }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       {people.slice(0, 3).map((p, i) => (
-        <View key={p.who} style={{ marginLeft: i ? -8 : 0, borderRadius: 13, borderWidth: 2, borderColor: colors.cream }}>
-          <Avatar face={p.face} name={p.who} size={22} />
+        <View key={p.who} style={{ marginLeft: i ? -6 : 0, borderRadius: 11, borderWidth: 1.5, borderColor: colors.cream }}>
+          <Avatar face={p.face} name={p.who} size={18} />
         </View>
       ))}
-      {more > 0 && (
-        <View style={{ marginLeft: -8, height: 26, minWidth: 26, paddingHorizontal: 5, borderRadius: 13, borderWidth: 2, borderColor: colors.cream, backgroundColor: colors.sageSoft, alignItems: 'center', justifyContent: 'center' }}>
-          <Text style={{ fontFamily: fonts.sansSemiBold, fontSize: 10, lineHeight: 12, color: colors.olive }}>+{more}</Text>
-        </View>
-      )}
     </View>
   );
 }
 
 /**
- * Your score card on a place page (owner, 30 Nov 2026: "tighten it right up"). Just the score stamp beside "Your score"
- * and one friends line ("2 friends would go back", with their faces; tap for every review). No friend has been: a short
- * subtitle instead. Tap the stamp (its small ⓘ) for "How we worked this out": why (the reasons) and the score's parts.
- * Friends' own scores don't show here.
+ * Your score card on a place page (owner, 30 Nov 2026: "tighten it right up"; 4 Dec 2026: about one line high). The
+ * score stamp, "Your score" beside it with a small terracotta "Why 9.5?" under it, and, top right, the friends who've
+ * been as small faces and a short count ("1 would go back", lib/friendTrips `goBackShort`; tap for every review; hidden
+ * when no friend has been). The stamp or "Why 9.5?" opens "How we worked this out": why (the reasons) and the score's
+ * parts. Friends' own scores don't show here.
  */
 export function YourScore({ result, note, known = true, friends }: { result: PlaceResult; note: string; /** False until we know anything about your taste. */ known?: boolean; friends?: FriendsAtPlace | null }) {
   const [open, setOpen] = useState(false);
@@ -665,50 +684,69 @@ export function YourScore({ result, note, known = true, friends }: { result: Pla
       : `Rated ${b.base.toFixed(1)} by ${b.baseFrom === 'everyone' ? 'everyone' : b.baseFrom === 'friends' ? `${b.friendsCount} ${b.friendsCount === 1 ? 'friend' : 'friends'}` : `everyone and ${b.friendsCount} ${b.friendsCount === 1 ? 'friend' : 'friends'}`}`;
   const been = result.yours != null;
   const title = been ? 'Your rating' : known ? 'Your score' : 'Traveller score';
-  const sub = been ? 'The score you gave it' : known ? 'Worked out for you' : 'Popular with travellers';
   const people = friends?.people ?? [];
+  const short = goBackShort(people);
+  const score = formatScore(result.score);
+  const toggle = () => setOpen((o) => !o);
+  // Laid out to fit (owner, 4 Dec 2026: the friends must never run into "Your score"): faces and count on one line
+  // when that fits beside the title; else the count on two lines under the faces; else that with a smaller stamp.
+  const fit = scoreCardFit(title, short, Math.min(people.length, 3));
+  const narrow = fit !== 'inline';
 
   return (
-    <Card tone="cream" style={{ marginHorizontal: GUTTER, marginTop: -30, paddingHorizontal: 16, paddingVertical: 14, gap: 12 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+    <Card tone="cream" style={{ marginHorizontal: GUTTER, marginTop: -30, paddingHorizontal: 14, paddingVertical: 12, gap: 12 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: fit === 'small' ? 10 : 12 }}>
         <Pressable
-          onPress={() => setOpen((o) => !o)}
+          onPress={toggle}
           accessibilityRole="button"
-          accessibilityLabel={`${title} ${formatScore(result.score)} out of 10. How we worked this out`}
+          accessibilityLabel={`${title} ${score} out of 10. How we worked this out`}
           accessibilityState={{ expanded: open }}
           hitSlop={6}
           style={({ pressed }) => ({ opacity: pressed ? 0.75 : 1 })}
         >
-          <ScoreStamp score={result.score} size="md" label={title} />
-          <View
-            style={{ position: 'absolute', right: -5, bottom: -5, width: 20, height: 20, borderRadius: 10, backgroundColor: open ? colors.olive : colors.card, borderWidth: 1, borderColor: open ? colors.olive : colors.line, alignItems: 'center', justifyContent: 'center' }}
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-          >
-            <Text style={{ fontFamily: fonts.displayItalic, fontSize: 12, lineHeight: 14, color: open ? colors.onDark : colors.olive }}>i</Text>
-          </View>
+          <ScoreStamp score={result.score} size={fit === 'small' ? 'sm' : 'md'} label={title} />
         </Pressable>
-        <View style={{ flex: 1, gap: 6 }}>
+        <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
           <Text variant="subheading" style={{ lineHeight: 22 }}>
             {title}
           </Text>
-          {friends && people.length ? (
-            <Pressable
-              onPress={friends.onOpen}
-              accessibilityRole="button"
-              accessibilityLabel={`${friends.line}. See what friends said`}
-              hitSlop={6}
-              style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 8, opacity: pressed ? 0.7 : 1 })}
-            >
-              <Faces people={people} />
-              <Text variant="small" style={{ flex: 1, color: colors.ink, fontFamily: fonts.sansMedium, lineHeight: 18 }}>
-                {friends.line} ›
-              </Text>
-            </Pressable>
-          ) : (
-            <Text variant="small">{sub}</Text>
-          )}
+          <Pressable onPress={toggle} accessibilityRole="button" accessibilityLabel={`Why ${score}? How we worked this out`} accessibilityState={{ expanded: open }} hitSlop={8} style={({ pressed }) => ({ alignSelf: 'flex-start', opacity: pressed ? 0.6 : 1 })}>
+            <Text variant="link" style={{ fontSize: 13, lineHeight: 18 }}>
+              {open ? 'Hide' : `Why ${score}?`}
+            </Text>
+          </Pressable>
         </View>
+        {friends && short && (
+          <Pressable
+            onPress={friends.onOpen}
+            accessibilityRole="button"
+            accessibilityLabel={`${friends.line}. See what friends said`}
+            hitSlop={8}
+            style={({ pressed }) => ({ alignSelf: 'flex-start', flexShrink: 0, flexDirection: narrow ? 'column' : 'row', alignItems: narrow ? 'flex-end' : 'center', gap: narrow ? 3 : 6, opacity: pressed ? 0.6 : 1 })}
+          >
+            {narrow ? (
+              <>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
+                  <Faces people={people} />
+                  <ChevronIcon color={colors.muted} size={11} strokeWidth={2.2} />
+                </View>
+                <Text variant="tiny" style={{ textAlign: 'right', color: colors.ink, fontFamily: fonts.sansMedium }}>
+                  {twoLines(short)}
+                </Text>
+              </>
+            ) : (
+              <>
+                <Faces people={people} />
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+                  <Text variant="tiny" style={{ color: colors.ink, fontFamily: fonts.sansMedium }}>
+                    {short}
+                  </Text>
+                  <ChevronIcon color={colors.muted} size={11} strokeWidth={2.2} />
+                </View>
+              </>
+            )}
+          </Pressable>
+        )}
       </View>
 
       {/* How we worked this out: why, then where the score starts and what moves it. */}

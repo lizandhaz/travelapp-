@@ -14,7 +14,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, fonts, GUTTER, radius } from '@/constants/theme';
+import { colors, fonts, GUTTER, radius, TAB_BAR_HEIGHT } from '@/constants/theme';
 import { BackIcon } from './Icons';
 import { Text } from './Text';
 
@@ -77,9 +77,18 @@ export function RevealProvider({ reveal, content, children }: { reveal: (f: Reve
   );
 }
 
-/** Scrolling screen with safe-area padding at the top and room for the tab bar below. */
-export const Screen = forwardRef<ComponentRef<typeof ScrollView>, ScrollViewProps & { tabBar?: boolean; contentStyle?: ViewStyle; noTopInset?: boolean; revealFields?: boolean }>(
-  function Screen({ children, tabBar = false, contentStyle, noTopInset = false, revealFields = false, ...props }, ref) {
+/** Room left under a page's last thing, above the tab bar or the bottom of the screen (owner, 4 Dec 2026: 24–40). */
+const PAGE_END = 32;
+
+/**
+ * Scrolling screen with safe-area padding at the top and room for the tab bar below.
+ *
+ * `keyboard`: the page has text boxes, so on iPhone it makes room for the keyboard. Only pages with text boxes ask for
+ * it (owner, 4 Dec 2026: a huge empty space at the bottom of You). iOS tells every open page when the keyboard comes
+ * and goes, and a page left open behind another (You behind Add a trip) could keep the keyboard's room after it went.
+ */
+export const Screen = forwardRef<ComponentRef<typeof ScrollView>, ScrollViewProps & { tabBar?: boolean; contentStyle?: ViewStyle; noTopInset?: boolean; revealFields?: boolean; keyboard?: boolean }>(
+  function Screen({ children, tabBar = false, contentStyle, noTopInset = false, revealFields = false, keyboard = false, ...props }, ref) {
     const insets = useSafeAreaInsets();
     const [locked, setLocked] = useState(false);
     const { scrollRef, contentRef, reveal } = useFieldReveal();
@@ -91,10 +100,10 @@ export const Screen = forwardRef<ComponentRef<typeof ScrollView>, ScrollViewProp
       <ScrollView
         ref={scrollRef}
         style={{ flex: 1, backgroundColor: colors.bg }}
-        contentContainerStyle={[{ paddingTop: noTopInset ? 0 : insets.top, paddingBottom: (tabBar ? 120 : 48) + insets.bottom }, contentStyle]}
+        contentContainerStyle={[{ paddingTop: noTopInset ? 0 : insets.top, paddingBottom: tabBar ? TAB_BAR_HEIGHT + Math.max(insets.bottom, 8) + PAGE_END : insets.bottom + PAGE_END }, contentStyle]}
         keyboardShouldPersistTaps="handled"
-        // iPhone: scroll so a focused text box isn't hidden behind the keyboard.
-        automaticallyAdjustKeyboardInsets
+        // iPhone: scroll so a focused text box isn't hidden behind the keyboard (pages with text boxes only).
+        automaticallyAdjustKeyboardInsets={keyboard || revealFields}
         {...props}
         scrollEnabled={!locked && (props.scrollEnabled ?? true)}
       >

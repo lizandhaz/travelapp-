@@ -158,6 +158,7 @@ export default function Explore() {
     <View style={{ flex: 1, backgroundColor: colors.bg, paddingTop: insets.top }}>
       <Screen
         ref={scroller}
+        keyboard
         tabBar
         noTopInset
         stickyHeaderIndices={[0]}

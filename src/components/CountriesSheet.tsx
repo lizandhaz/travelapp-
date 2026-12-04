@@ -75,7 +75,7 @@ export function CountriesSheet({ visible, onClose, countries, trips }: { visible
           </Pressable>
         </View>
 
-        <ScrollView ref={scroller} contentContainerStyle={{ paddingHorizontal: GUTTER, paddingBottom: 56 }}>
+        <ScrollView ref={scroller} contentContainerStyle={{ paddingHorizontal: GUTTER, paddingBottom: 40 }}>
           {n === 0 ? (
             <View style={{ paddingTop: 36 }}>
               <Text style={{ fontFamily: fonts.displayItalic, fontSize: headSize, lineHeight: Math.round(headSize * 1.12), color: colors.ink }}>No stamps yet.</Text>

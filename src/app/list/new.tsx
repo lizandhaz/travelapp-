@@ -140,7 +140,7 @@ export default function ListForm() {
   const title = editing ? (isWish ? 'Want to go' : 'Edit your board') : place ? `Save ${place} to a new board` : 'Start a new board';
 
   return (
-    <Screen keyboardShouldPersistTaps="handled">
+    <Screen keyboard keyboardShouldPersistTaps="handled">
       <View style={{ paddingHorizontal: GUTTER, paddingTop: 14 }}>
         <BackButton />
       </View>

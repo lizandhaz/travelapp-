@@ -57,7 +57,7 @@ export default function AllStays() {
   });
 
   return (
-    <Screen keyboardShouldPersistTaps="handled">
+    <Screen keyboard keyboardShouldPersistTaps="handled">
       <View style={{ paddingHorizontal: GUTTER, paddingTop: 12 }}>
         <BackButton />
       </View>

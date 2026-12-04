@@ -6,7 +6,7 @@ import { supabase } from './supabase';
 /**
  * The developer account switcher's sign-ins (owner, 4 Dec 2026). Only ever loaded when DEV_TOOLS is on (lib/devFlags.ts).
  *
- * The two test accounts are made by supabase/migrations/20261213120000_test_accounts.sql. They sign in with one shared
+ * The three test accounts are made by supabase/migrations/20261213120000_test_accounts.sql. They sign in with one shared
  * password, EXPO_PUBLIC_TEST_ACCOUNTS_KEY, which exists only in the Expo project's "preview" environment (the repo is
  * public, so it is never written here). Switching from your own account keeps your own sign-in on the phone, so "Back to
  * my account" needs no code either.
@@ -17,6 +17,7 @@ export type TestAccount = { email: string; name: string; handle: string };
 export const TEST_ACCOUNTS: TestAccount[] = [
   { email: 'test-liz@example.com', name: 'Test Liz', handle: 'test_liz' },
   { email: 'test-haz@example.com', name: 'Test Haz', handle: 'test_haz' },
+  { email: 'test-susan@example.com', name: 'Test Susan', handle: 'test_susan' },
 ];
 
 const TEST_KEY = process.env.EXPO_PUBLIC_TEST_ACCOUNTS_KEY ?? '';

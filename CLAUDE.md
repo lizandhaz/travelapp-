@@ -79,11 +79,11 @@ The owner has **no computer**, only an iPhone (with Expo Go) and an iPad. Claude
 - Changing `version` in `app.json` changes the runtime version, which breaks the QR link. Update the QR code if you ever do.
 
 **Test accounts and the account switcher** (owner, 4 Dec 2026: "only in development builds, never in the live app"):
-- Two test accounts (owner: "2 seeded accounts"), **Test Liz** (@test_liz) and **Test Haz** (@test_haz), made by
+- Three test accounts, **Test Liz** (@test_liz), **Test Haz** (@test_haz) and **Test Susan** (@test_susan), made by
   `supabase/migrations/20261213120000_test_accounts.sql`: private adults who follow each other, with trips (Liz: Crete with
-  Haz tagged, Lisbon, Kyoto; Haz: Mallorca, Verbier, Paris), Want to go boards, loved hotels, Liz's "Trips with Haz" shared
-  with Haz (editor) with a note and hearts, and Haz's "Ski trips" with an open invite to Liz. Emails `test-liz@example.com` /
-  `test-haz@example.com` (no mail is ever sent); everything is backdated 100 days so Trending ignores them.
+  Haz tagged, Lisbon, Kyoto; Haz: Mallorca, Verbier, Paris; Susan: Santorini, Marrakech), Want to go boards, loved hotels, Liz's
+  "Trips with Haz" shared with Haz (editor) and Susan (viewer) with a note and hearts, and Haz's "Ski trips" with an open invite to
+  Liz. Emails `test-liz@example.com` etc. (no mail is ever sent); everything is backdated 100 days so Trending ignores them.
 - They sign in with one password, which is **only** in the Expo project's **preview** environment as
   `EXPO_PUBLIC_TEST_ACCOUNTS_KEY` (sensitive), with `EXPO_PUBLIC_DEV_TOOLS=1` beside it; the migration has only a bcrypt hash.
   **Never add either to the production environment, eas.json or this repo.** To change the password: a new migration with a

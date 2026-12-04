@@ -1,17 +1,16 @@
--- Two test accounts for the developer account switcher (owner, 4 Dec 2026: seeded test accounts "that follow each other,
--- with some trips, boards and loved hotels … switch between them instantly without typing passwords"; then "2 seeded
--- accounts").
+-- Three test accounts for the developer account switcher (owner, 4 Dec 2026: "3 seeded test accounts that follow
+-- each other, with some trips, boards and loved hotels … switch between them instantly without typing passwords").
 --
--- * Test Liz (@test_liz) and Test Haz (@test_haz), both adults with PRIVATE profiles, so they
+-- * Test Liz (@test_liz), Test Haz (@test_haz) and Test Susan (@test_susan), all adults with PRIVATE profiles, so they
 --   never appear in "Popular on …" suggestions (public adults only) and only people they follow see their trips.
 -- * They sign in with a password instead of an emailed code, so no email is ever sent to them. Only a one-way
 --   bcrypt hash of that password is here (the repo is public); the password itself lives only in the Expo project's
 --   "preview" environment (EXPO_PUBLIC_TEST_ACCOUNTS_KEY), so only the preview app can use it. See CLAUDE.md,
 --   "Test accounts".
 -- * Everything is backdated 100 days, so the test accounts never count towards Trending (last 60 days).
--- * Safe to run twice: if either already exists, nothing is changed.
+-- * Safe to run twice: if any of the three already exists, nothing is changed.
 -- * To remove them later: sign in as each one and use Settings → Delete account, or a new migration that deletes
---   the two ids below from auth.users (everything else goes with them).
+--   the three ids below from auth.users (everything else goes with them).
 
 create or replace function pg_temp.seed_as(p_user uuid)
 returns void
@@ -26,6 +25,7 @@ declare
   v_hash constant text := '$2a$10$0STMuS3BqySVxTLVbEzk7OOtNENqqgwqjwC.Lp.uRI9UIARfHmTg.';
   v_liz constant uuid := '7e570000-0000-4000-8000-00000000011a';
   v_haz constant uuid := '7e570000-0000-4000-8000-00000000022b';
+  v_susan constant uuid := '7e570000-0000-4000-8000-00000000033c';
   v_then constant timestamptz := now() - interval '100 days';
   v_col text;
   v_trip uuid;
@@ -37,8 +37,8 @@ declare
 begin
   if exists (
     select 1 from auth.users
-    where id in (v_liz, v_haz)
-       or lower(email) in ('test-liz@example.com', 'test-haz@example.com')
+    where id in (v_liz, v_haz, v_susan)
+       or lower(email) in ('test-liz@example.com', 'test-haz@example.com', 'test-susan@example.com')
   ) then
     raise notice 'Test accounts are already there; nothing changed.';
     return;
@@ -48,7 +48,8 @@ begin
   for r in
     select * from (values
       (v_liz, 'test-liz@example.com', 'Test Liz', '1990-05-14', 'test_liz'),
-      (v_haz, 'test-haz@example.com', 'Test Haz', '1988-09-02', 'test_haz')
+      (v_haz, 'test-haz@example.com', 'Test Haz', '1988-09-02', 'test_haz'),
+      (v_susan, 'test-susan@example.com', 'Test Susan', '1995-03-21', 'test_susan')
     ) as t(id, email, name, dob, handle)
   loop
     insert into auth.users (
@@ -72,14 +73,14 @@ begin
   -- The sign-in service can't read empty (null) text in these columns, whichever of them this version has.
   foreach v_col in array array['email_change_token_current', 'phone_change', 'phone_change_token', 'reauthentication_token'] loop
     if exists (select 1 from information_schema.columns where table_schema = 'auth' and table_name = 'users' and column_name = v_col) then
-      execute format('update auth.users set %I = coalesce(%I, %L) where id in (%L, %L)', v_col, v_col, '', v_liz, v_haz);
+      execute format('update auth.users set %I = coalesce(%I, %L) where id in (%L, %L, %L)', v_col, v_col, '', v_liz, v_haz, v_susan);
     end if;
   end loop;
 
-  -- 2. They follow each other.
+  -- 2. They all follow each other.
   insert into public.follows (follower_id, followee_id, status, created_at, responded_at)
   select a, b, 'accepted', v_then, v_then
-  from unnest(array[v_liz, v_haz]) a, unnest(array[v_liz, v_haz]) b
+  from unnest(array[v_liz, v_haz, v_susan]) a, unnest(array[v_liz, v_haz, v_susan]) b
   where a <> b;
 
   -- 3. Trips, saved the same way the app saves them (as each person), shared with followers.
@@ -119,6 +120,18 @@ begin
     "restaurants": ["Clamato", "Bouillon Pigalle"]}'::jsonb);
   update public.trips set created_at = v_then - interval '2 days' where id = v_trip;
 
+  perform pg_temp.seed_as(v_susan);
+  v_trip := public.save_trip('{"month": "2025-09", "score": 8.9, "visibility": "friends", "companions": "friends", "would_return": true,
+    "note": "Sunsets in Oia are as good as everyone says.", "stops": [{"name": "Santorini", "country": "Greece", "nights": 5}],
+    "stay": {"name": "Canaves Oia", "type": "Hotel", "score": 9.2, "would_return": true},
+    "restaurants": ["Metaxi Mas", "Lucky''s Souvlakis"], "tip": "Walk Fira to Oia in the morning, not the afternoon."}'::jsonb);
+  update public.trips set created_at = v_then + interval '3 days' where id = v_trip;
+  v_trip := public.save_trip('{"month": "2025-03", "score": 8.1, "visibility": "friends", "companions": "solo",
+    "stops": [{"name": "Marrakech", "country": "Morocco", "nights": 4}],
+    "stay": {"name": "El Fenn", "type": "Hotel", "score": 8.9},
+    "restaurants": ["Café des Épices"], "tip": "Book a hammam for your first afternoon."}'::jsonb);
+  update public.trips set created_at = v_then where id = v_trip;
+
   -- 4. Boards. Want to go for each (followers can see it), then one or two boards of their own.
   perform pg_temp.seed_as(v_liz);
   insert into public.boards (owner_id, name, kind, visibility, layout, created_at, updated_at)
@@ -127,11 +140,12 @@ begin
     (v_board, 'maldives', 'Maldives', 'Maldives', v_then),
     (v_board, 'zanzibar', 'Zanzibar', 'Tanzania', v_then);
 
-  -- Liz's board shared with Haz (can edit), with things added by both, a note and hearts.
+  -- Liz's board shared with Haz (can edit) and Susan (can view), with things added by both, a note and hearts.
   insert into public.boards (owner_id, name, kind, visibility, layout, created_at, updated_at)
   values (v_liz, 'Trips with Haz', 'list', 'private', 'collection', v_then, v_then) returning id into v_board;
   insert into public.board_members (board_id, user_id, role, status, invited_by, created_at, joined_at) values
-    (v_board, v_haz, 'editor', 'member', v_liz, v_then, v_then);
+    (v_board, v_haz, 'editor', 'member', v_liz, v_then, v_then),
+    (v_board, v_susan, 'viewer', 'member', v_liz, v_then, v_then);
   insert into public.board_items (board_id, place_slug, name, country, created_at)
   values (v_board, 'santorini', 'Santorini', 'Greece', v_then) returning id into v_santorini;
   insert into public.board_items (board_id, kind, name, country, parent_name, parent_slug, created_at)
@@ -142,6 +156,8 @@ begin
   update public.board_items set note = 'Go in June, before the crowds', note_by = v_haz where id = v_croatia;
   insert into public.board_item_votes (item_id) values (v_croatia), (v_santorini);
   perform pg_temp.seed_as(v_liz);
+  insert into public.board_item_votes (item_id) values (v_croatia);
+  perform pg_temp.seed_as(v_susan);
   insert into public.board_item_votes (item_id) values (v_croatia);
 
   perform pg_temp.seed_as(v_haz);
@@ -159,6 +175,18 @@ begin
   insert into public.board_members (board_id, user_id, role, status, invited_by, created_at)
   values (v_board, v_liz, 'editor', 'invited', v_haz, now());
 
+  perform pg_temp.seed_as(v_susan);
+  insert into public.boards (owner_id, name, kind, visibility, layout, created_at, updated_at)
+  values (v_susan, 'Want to go', 'wish', 'friends', 'collection', v_then, v_then) returning id into v_board;
+  insert into public.board_items (board_id, place_slug, name, country, created_at) values
+    (v_board, 'copenhagen', 'Copenhagen', 'Denmark', v_then),
+    (v_board, 'madeira', 'Madeira', 'Portugal', v_then);
+  insert into public.boards (owner_id, name, kind, visibility, layout, created_at, updated_at)
+  values (v_susan, 'Lisbon eats', 'list', 'friends', 'destination', v_then, v_then) returning id into v_board;
+  insert into public.board_items (board_id, kind, name, country, parent_name, parent_slug, created_at) values
+    (v_board, 'eat', 'Cervejaria Ramiro', 'Portugal', 'Lisbon', 'lisbon', v_then),
+    (v_board, 'eat', 'Taberna da Rua das Flores', 'Portugal', 'Lisbon', 'lisbon', v_then);
+
   perform pg_temp.seed_as(null);
 
   -- 5. Loved hotels (the trigger stamps today's date, so set it back afterwards).
@@ -166,8 +194,10 @@ begin
     (v_liz, 'Daios Cove', 'Crete', 'Greece', 'crete'),
     (v_liz, 'Four Seasons Hotel Kyoto', 'Kyoto', 'Japan', 'kyoto'),
     (v_haz, 'Cap Rocat', 'Mallorca', 'Spain', 'mallorca'),
-    (v_haz, 'W Verbier', 'Verbier', 'Switzerland', 'verbier');
-  update public.loved_hotels set created_at = v_then where owner_id in (v_liz, v_haz);
+    (v_haz, 'W Verbier', 'Verbier', 'Switzerland', 'verbier'),
+    (v_susan, 'Canaves Oia', 'Santorini', 'Greece', 'santorini'),
+    (v_susan, 'El Fenn', 'Marrakech', 'Morocco', 'marrakech');
+  update public.loved_hotels set created_at = v_then where owner_id in (v_liz, v_haz, v_susan);
 exception
   -- If this database won't let a migration add logins, skip the whole thing rather than stop later updates.
   when insufficient_privilege then

@@ -55,6 +55,10 @@ const Share = createContext<ShareCtx>({ shared: false, canEdit: true, people: []
  * Adding the destination again to a destination board just says so; adding a different place offers to make it a
  * collection.
  */
+/** Which board load is the newest (only the board page on screen loads, so one counter is enough; kept outside the
+ * component for the React Compiler). */
+let loadTicket = 0;
+
 export default function ListScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
@@ -84,21 +88,28 @@ export default function ListScreen() {
   const [loved, setLoved] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
-  /** `quiet`: a background refresh (every 15 s on a shared board) that doesn't show errors. */
+  /**
+   * `quiet`: a background refresh (every 15 s on a shared board) that doesn't show errors, and doesn't clear one either.
+   * Only the newest load's answer is used: a slow background refresh that started before you added or removed something
+   * used to land after it and briefly put the old board back (overnight audit 2).
+   */
   const load = useCallback(
-    (quiet = false) =>
-      fetchBoard(id)
+    (quiet = false) => {
+      const ticket = ++loadTicket;
+      return fetchBoard(id)
         .then(async (b) => {
-          if (b?.kind === 'list' && myId) {
-            const [p, h] = await Promise.all([fetchBoardPeople(b.id), fetchHearts(b.id, myId)]);
+          const [p, h] = b?.kind === 'list' && myId ? await Promise.all([fetchBoardPeople(b.id), fetchHearts(b.id, myId)]) : [null, null];
+          if (ticket !== loadTicket) return;
+          if (p && h) {
             setPeople(p);
             setHearts(h);
           }
           setBoard(b);
-          setError(null);
+          if (!quiet) setError(null);
           if (b?.kind === 'wish') fetchSharedWishes().then(setWishShares);
         })
-        .catch((e: Error) => !quiet && setError({ message: e.message })),
+        .catch((e: Error) => !quiet && ticket === loadTicket && setError({ message: e.message }));
+    },
     [id, myId],
   );
 

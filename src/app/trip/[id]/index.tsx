@@ -13,7 +13,7 @@ import { TripLikesAndComments } from '@/components/TripActions';
 import { PhotoFill, PhotoTile, Shade } from '@/components/Photo';
 import { ScoreStamp } from '@/components/ScoreStamp';
 import { Text } from '@/components/Text';
-import { BackButton, Button, Card, ErrorNotice, Notice, Screen } from '@/components/ui';
+import { BackButton, Button, Card, ErrorNotice, LoadFailed, Notice, Screen } from '@/components/ui';
 import { colors, fonts, GUTTER, radius, appWidth } from '@/constants/theme';
 import { dayOf, MONTH_NAMES_SHORT, monthIndexOf, monthYear, yearOf } from '@/lib/months';
 import { fitLines, fitWordSize } from '@/lib/fit';
@@ -41,17 +41,20 @@ export default function TripScreen() {
   const photoUrl = useTripPhoto(cover);
 
   // Reload whenever the screen comes back into view (e.g. after editing).
-  useFocusEffect(
-    useCallback(() => {
-      let active = true;
-      fetchTrip(id)
-        .then((t) => active && setTrip(t))
-        .catch((e: Error) => active && setError(e.message));
-      return () => {
-        active = false;
-      };
-    }, [id]),
-  );
+  const load = useCallback(() => {
+    let active = true;
+    fetchTrip(id)
+      .then((t) => {
+        if (!active) return;
+        setTrip(t);
+        setError(null);
+      })
+      .catch((e: Error) => active && setError(e.message));
+    return () => {
+      active = false;
+    };
+  }, [id]);
+  useFocusEffect(load);
 
   async function share() {
     if (!trip) return;
@@ -72,14 +75,25 @@ export default function TripScreen() {
     }
   }
 
+  if (!trip && error) {
+    // No internet, or the database didn't answer: say so and offer another go (overnight audit 2).
+    return (
+      <LoadFailed
+        message={error}
+        onRetry={() => {
+          setError(null);
+          load();
+        }}
+      />
+    );
+  }
+
   if (!trip) {
     return (
       <Screen>
         <View style={{ padding: GUTTER, gap: 16 }}>
           <BackButton />
-          {error ? (
-            <Text variant="body">{error}</Text>
-          ) : trip === null ? (
+          {trip === null ? (
             <Text variant="body">That trip couldn’t be found. It may have been deleted.</Text>
           ) : (
             <ActivityIndicator color={colors.accent} />

@@ -183,7 +183,7 @@ export function TripLikesAndComments({ id }: { id: string }) {
         </View>
       )}
       {r.comments.map((c, i) => (
-        <View key={i} style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
+        <View key={c.id ?? `${i}-${c.who}-${c.when}`} style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
           <Avatar name={c.who} size={30} />
           <View style={{ flex: 1 }}>
             <Text variant="small" style={{ color: colors.ink }}>
@@ -248,7 +248,7 @@ function CommentSheet({
       >
         {comments.length === 0 && <Text variant="bodySoft">No comments yet. Say something nice to {who}.</Text>}
         {comments.map((c, i) => (
-          <View key={i} style={{ flexDirection: 'row', gap: 10 }}>
+          <View key={c.id ?? `${i}-${c.who}-${c.when}`} style={{ flexDirection: 'row', gap: 10 }}>
             <Avatar name={c.who} size={34} />
             <View style={{ flex: 1 }}>
               <Text variant="small">

@@ -1,19 +1,26 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, ScrollView, View } from 'react-native';
 
 import { PinIcon } from '@/components/Icons';
+import { PeopleSearch } from '@/components/PeopleSearch';
 import { photoForItem, placeSlugForItem } from '@/components/lists';
 import { PhotoFill } from '@/components/Photo';
 import { Text } from '@/components/Text';
 import { PlacePicker } from '@/components/trip/PlacePicker';
 import { BackButton, Button, ErrorNotice, Field, Input, PageTitle, Screen, Segmented } from '@/components/ui';
+import { APP_NAME } from '@/constants/brand';
 import { colors, fonts, GUTTER, radius } from '@/constants/theme';
+import { useAuth } from '@/lib/auth';
 import { addToBoard, createBoard, fetchBoard, updateBoard, type Board, type ItemKind } from '@/lib/boards';
+import { inviteLink, inviteMessage } from '@/lib/boardPeople';
+import { boardInviteCode, inviteToBoard } from '@/lib/boardSharing';
 import { boardDestination, canBeDestination, destinationGroups, type BoardLayout } from '@/lib/boardShape';
 import { countryOf } from '@/lib/knownPlaces';
 import type { PhotoName } from '@/lib/photos';
 import { getPlace } from '@/lib/sample';
+import { invitedLine, type Invitee } from '@/lib/inviteSearch';
+import { shareText } from '@/lib/share';
 import { fetchPlaces, type Place, type Visibility } from '@/lib/trips';
 
 const WHO = [
@@ -65,6 +72,10 @@ export default function ListForm() {
   const [loading, setLoading] = useState(editing);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<{ message: string } | null>(null);
+  // "Plan it with" (owner, 4 Dec 2026): people to invite as the board is made, and an invite link to share once it is.
+  const { profile } = useAuth();
+  const [invitees, setInvitees] = useState<Invitee[]>([]);
+  const [shareLinkAfter, setShareLinkAfter] = useState(false);
 
   useEffect(() => {
     fetchPlaces().then(setPlaces);
@@ -124,6 +135,24 @@ export default function ListForm() {
       const newId = await createBoard(name, visibility, layout);
       if (cover) await updateBoard(newId, { cover });
       if (layout === 'destination' && dest) await addToBoard(newId, dest);
+      // Invites go out once the board is made, as from a board's Invite sheet (editors). The board is there either way.
+      let inviteProblem: string | null = null;
+      if (invitees.length) {
+        try {
+          await inviteToBoard(newId, invitees.map((p) => p.id), 'editor');
+        } catch (e) {
+          inviteProblem = e instanceof Error ? e.message : 'Something went wrong.';
+        }
+      }
+      if (shareLinkAfter) {
+        try {
+          const code = await boardInviteCode(newId, 'get');
+          if (code) await shareText(name.trim(), inviteMessage(name.trim(), inviteLink(code), APP_NAME, profile?.name));
+        } catch {
+          inviteProblem = inviteProblem ?? 'The invite link couldn’t be made.';
+        }
+      }
+      if (inviteProblem) Alert.alert('Your board is made', `${inviteProblem} You can invite people from the board.`);
       if (place) {
         if (savingSpot) await addToBoard(newId, { name: place, country: country ?? '', slug: null, kind: itemKind, parentName: parent || null, parentSlug: parentSlug || null });
         else if (layout === 'collection') await addToBoard(newId, { name: place, country: country ?? '', slug: slug || null });
@@ -140,7 +169,7 @@ export default function ListForm() {
   const title = editing ? (isWish ? 'Want to go' : 'Edit your board') : place ? `Save ${place} to a new board` : 'Start a new board';
 
   return (
-    <Screen keyboard keyboardShouldPersistTaps="handled">
+    <Screen revealFields keyboardShouldPersistTaps="handled">
       <View style={{ paddingHorizontal: GUTTER, paddingTop: 14 }}>
         <BackButton />
       </View>
@@ -211,6 +240,18 @@ export default function ListForm() {
               <Field label="Who can see this" hint={visibility === 'friends' ? 'People who follow you will see this board. You can share it any time with the Share button.' : undefined}>
                 <Segmented options={WHO} value={visibility} onChange={setVisibility} label="Who can see this" />
               </Field>
+              {!editing && !isWish && (
+                <Field label="Plan it with" hint={invitees.length ? invitedLine(invitees.map((p) => p.name)) : undefined}>
+                  <PeopleSearch picked={invitees} onChange={setInvitees} onShareLink={() => setShareLinkAfter(true)} />
+                  {shareLinkAfter && (
+                    <Pressable onPress={() => setShareLinkAfter(false)} accessibilityRole="button" accessibilityLabel="You’ll get an invite link to share when the board’s made. Undo" hitSlop={6}>
+                      <Text variant="small">
+                        You’ll get an invite link to share when the board’s made. <Text variant="link">Undo</Text>
+                      </Text>
+                    </Pressable>
+                  )}
+                </Field>
+              )}
             </>
           )}
           <ErrorNotice error={error} />

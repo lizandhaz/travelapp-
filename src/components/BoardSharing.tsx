@@ -1,24 +1,24 @@
 import { router } from 'expo-router';
-import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, View } from 'react-native';
+import { useRef, useState, type ComponentRef } from 'react';
+import { Modal, Pressable, ScrollView, View } from 'react-native';
 
 import { APP_NAME } from '@/constants/brand';
 import { colors, fonts, GUTTER } from '@/constants/theme';
 import { useAuth } from '@/lib/auth';
 import { faceStack, firstName, inviteLink, inviteMessage, isHiddenName, ROLE_LABEL, type BoardPerson } from '@/lib/boardPeople';
 import { boardInviteCode, inviteToBoard, leaveBoard, removeBoardMember, setBoardMemberRole, setItemNote } from '@/lib/boardSharing';
-import { fetchFollows, type FollowRow } from '@/lib/friends';
+import type { Invitee } from '@/lib/inviteSearch';
 import { useKeyboardOverlap } from '@/lib/keyboard';
 import { shareText } from '@/lib/share';
 import { useTripPhoto } from '@/lib/useTripPhoto';
 import { Avatar } from './Avatar';
-import { SearchIcon } from './Icons';
+import { PeopleSearch } from './PeopleSearch';
 import { Text } from './Text';
-import { Button, Card, Chip, Input } from './ui';
+import { Button, Card, Chip, Input, RevealProvider, useFieldReveal } from './ui';
 
 /**
- * Shared boards (owner, 4 Dec 2026): the faces in a board's header, "Who's on this board", inviting people (people
- * you follow or who follow you, or a join code for friends not on the app yet), notes, and joining with a code.
+ * Shared boards (owner, 4 Dec 2026): the faces in a board's header, "Who's on this board", inviting people (typing
+ * their name, PeopleSearch, or an invite link for friends not on the app yet) and notes.
  */
 
 /** One face: their picture, or initials. */
@@ -54,6 +54,8 @@ export function FaceStack({ people, size = 28 }: { people: BoardPerson[]; size?:
 function Sheet({ visible, title, onClose, closeLabel = 'Done', children }: { visible: boolean; title: string; onClose: () => void; closeLabel?: string; children: React.ReactNode }) {
   const root = useRef<ComponentRef<typeof View>>(null);
   const overlap = useKeyboardOverlap(root);
+  // A focused box (the invite search, a note) scrolls up under the heading, with room under it for its matches.
+  const { scrollRef, contentRef, reveal } = useFieldReveal();
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
       <View ref={root} style={{ flex: 1, backgroundColor: colors.bg, paddingBottom: overlap }}>
@@ -65,8 +67,10 @@ function Sheet({ visible, title, onClose, closeLabel = 'Done', children }: { vis
             <Text variant="link">{closeLabel}</Text>
           </Pressable>
         </View>
-        <ScrollView contentContainerStyle={{ paddingHorizontal: GUTTER, paddingBottom: 32, gap: 14 }} keyboardShouldPersistTaps="handled">
-          {children}
+        <ScrollView ref={scrollRef} contentContainerStyle={{ paddingHorizontal: GUTTER, paddingBottom: 32 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive">
+          <RevealProvider reveal={reveal} content={contentRef}>
+            <View style={{ gap: 14 }}>{children}</View>
+          </RevealProvider>
         </ScrollView>
       </View>
     </Modal>
@@ -234,9 +238,7 @@ export function BoardInviteSheet({
   onDone: () => void;
 }) {
   const { profile } = useAuth();
-  const [known, setKnown] = useState<FollowRow[] | null>(null);
-  const [query, setQuery] = useState('');
-  const [picked, setPicked] = useState<string[]>([]);
+  const [picked, setPicked] = useState<Invitee[]>([]);
   const [role, setRole] = useState<'editor' | 'viewer'>('editor');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -244,35 +246,17 @@ export function BoardInviteSheet({
   const [code, setCode] = useState<string | null>(null);
   const [codeNote, setCodeNote] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!visible) return;
-    let live = true;
-    fetchFollows()
-      .then((f) => {
-        if (!live) return;
-        // People you know: you follow them or they follow you (accepted), each once.
-        const seen = new Set<string>();
-        setKnown([...f.following, ...f.followers].filter((p) => !seen.has(p.userId) && seen.add(p.userId)).sort((a, b) => a.name.localeCompare(b.name)));
-      })
-      .catch((e: Error) => live && setError(e.message));
-    return () => {
-      live = false;
-    };
-  }, [visible]);
-
-  const on = new Map(people.filter((p) => p.status !== 'former').map((p) => [p.userId, p.status]));
-  const q = query.trim().toLowerCase().replace(/^@/, '');
-  const shown = (known ?? []).filter((p) => !q || p.name.toLowerCase().includes(q) || p.handle.toLowerCase().startsWith(q));
+  // Already on the board or invited: shown in the matches, but not addable. A board has room for 20 besides its owner.
+  const already = new Map(people.filter((p) => p.role !== 'owner' && (p.status === 'member' || p.status === 'invited')).map((p) => [p.userId, p.status as 'member' | 'invited']));
+  const room = Math.max(0, 20 - already.size);
 
   async function send() {
     setBusy(true);
     setError(null);
     try {
-      const n = await inviteToBoard(boardId, picked, role);
-      const names = (known ?? []).filter((p) => picked.includes(p.userId)).map((p) => firstName(p.name));
-      setSent(n ? `Invited ${names.join(', ')}. They’ll get a Postcard to accept.` : 'They’re already invited.');
+      const n = await inviteToBoard(boardId, picked.map((p) => p.id), role);
+      setSent(n ? `Invited ${picked.map((p) => firstName(p.name)).join(', ')}. They’ll get a Postcard to accept.` : 'They’re already invited.');
       setPicked([]);
-      setQuery('');
       onDone();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Something went wrong. Please try again.');
@@ -325,7 +309,7 @@ export function BoardInviteSheet({
         <Chip label="Can view" selected={role === 'viewer'} onPress={() => setRole('viewer')} accessibilityLabel="Can view: look and heart places" />
       </View>
       <Text variant="tiny">{role === 'editor' ? 'They can add and remove places, hotels and restaurants, and write notes.' : 'They can look and heart places, but not change anything.'}</Text>
-      <Input value={query} onChangeText={setQuery} placeholder="Search people you follow" accessibilityLabel="Search people you follow" autoCorrect={false} autoCapitalize="none" icon={<SearchIcon color={colors.muted} />} />
+      <PeopleSearch picked={picked} onChange={(xs) => (setPicked(xs), setSent(null))} already={already} max={room} onShareLink={() => shareLink('get')} />
       {picked.length > 0 && <Button title={busy ? 'Inviting…' : `Invite ${picked.length}`} disabled={busy} onPress={send} />}
       {!!sent && (
         <Text variant="small" style={{ color: colors.olive }} accessibilityRole="alert">
@@ -336,49 +320,6 @@ export function BoardInviteSheet({
         <Text variant="small" style={{ color: colors.accentText }} accessibilityRole="alert">
           {error}
         </Text>
-      )}
-      {!known && !error ? (
-        <ActivityIndicator color={colors.accent} />
-      ) : known && known.length === 0 ? (
-        <Text variant="small">You can invite people you follow or who follow you. Or send a link below.</Text>
-      ) : (
-        <View>
-          {shown.length === 0 && <Text variant="small">No one you follow matches “{query.trim()}”.</Text>}
-          {shown.map((p) => {
-            const status = on.get(p.userId);
-            const ticked = picked.includes(p.userId);
-            return (
-              <Pressable
-                key={p.userId}
-                disabled={!!status}
-                onPress={() => setPicked((xs) => (ticked ? xs.filter((x) => x !== p.userId) : [...xs, p.userId]))}
-                accessibilityRole="checkbox"
-                accessibilityState={{ checked: ticked || !!status, disabled: !!status }}
-                accessibilityLabel={`${p.name}, @${p.handle}${status === 'member' ? ', on the board' : status === 'invited' ? ', invited' : ''}`}
-                style={rowStyle}
-              >
-                <Avatar name={p.name} size={38} />
-                <View style={{ flex: 1 }}>
-                  <Text variant="strong" numberOfLines={1}>
-                    {p.name}
-                  </Text>
-                  <Text variant="tiny" numberOfLines={1}>
-                    @{p.handle}
-                  </Text>
-                </View>
-                {status ? (
-                  <Text variant="tiny" style={{ color: colors.olive }}>
-                    {status === 'member' ? 'On the board' : 'Invited'}
-                  </Text>
-                ) : (
-                  <View style={{ width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, borderColor: ticked ? colors.action : colors.line, backgroundColor: ticked ? colors.action : colors.card, alignItems: 'center', justifyContent: 'center' }}>
-                    {ticked && <Text style={{ fontFamily: fonts.sansSemiBold, fontSize: 13, lineHeight: 15, color: colors.onDark }}>✓</Text>}
-                  </View>
-                )}
-              </Pressable>
-            );
-          })}
-        </View>
       )}
 
       <View style={{ gap: 10, marginTop: 10 }}>

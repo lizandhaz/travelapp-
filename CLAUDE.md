@@ -353,7 +353,10 @@ src/
     ScoreStamp.tsx        Score in a perforated stamp: olive on sage, the same for every score (stays too)
     Photo.tsx             PhotoFill, Shade, PhotoTile (rounded photo), PhotoStamp (photo in a perforated frame)
     MonthPill.tsx         Tilted outline pill with a trip month ("JUN 2026")
-    Avatar.tsx            Face photo or initials
+    Avatar.tsx            Face photo or initials. `PersonFace` (overnight audit 2): a real person's face from storage (avatarPath), "?" for
+                          a name the database hides ("Someone" / "A member"); used by boards, invites, Postcards, Popular on COVA, Went with
+    PageSheet.tsx         The one page sheet (heading + one close link + scrolling content) for board sheets, "Add a place" and Report or
+                          block: measures the keyboard itself (useKeyboardOverlap) and scrolls a focused box under the heading (useFieldReveal)
     cards.tsx             Row, TrendCard, PlaceCard, TasteCard (kept for when "Made for your taste" returns), BoardTile, PhotoBadge, SavedTripCard
                           (the old FeedCard/TripPostcard were removed in the overnight audit, Nov 2026: the feed uses FeedPost + FlipCard)
     explore.tsx           CollectionTile, ItemCard (things without their own photo are soft sage/blush/sky/champagne cards led by the name, the
@@ -455,7 +458,7 @@ src/
                           you left (› into the next month; no days after today), "10–17 Aug 2026 · 7 nights", Remove
     trip/ScorePicker.tsx  "Slide to rate out of 10": 1.0–10.0 in 0.1 steps; accessibilityRole "adjustable"
     trip/TripCard.tsx     One of your trips in You's grid (TripTile: cover photo, else the place's photo, else the travel map; month, place, score)
-  constants/theme.ts      Colours, fonts, radius, GUTTER (the only place for raw hex values)
+  constants/theme.ts      Colours, fonts, radius, GUTTER, PHOTO_TEXT_SHADOW (white text on photos) (the only place for raw hex values)
   constants/brand.json    The app name ("COVARA"); brand.ts exports APP_NAME. Sample text writes {app} for it (postcards.ts fills it in)
   lib/
     sample.ts             Sample content from the prototype: hero, rows, places, feed, board, boards, postcards
@@ -527,7 +530,8 @@ src/
     boardSpots.ts         spotOptions(slug, query): a place's hotels, restaurants and things to do for "Add to Crete"
     rankedStays.ts        rankStays(taste, slug): a place's stays as shown: loved first, then by your score (recommend.ts) with variety,
                           stays that can't be scored last; "We think you'd like it" at 8+
-    score.ts              formatScore, clampScore, scoreWord
+    score.ts              formatScore (every score on screen goes through it, never toFixed), clampScore, scoreWord
+    names.ts              firstName / isHiddenName ("Haz Smith" → "Haz"; the only copy, tests/names.test.mjs)
     fit.ts                fitWordSize(): a font size that keeps a place name's longest word on one line (Fraunces is wide,
                           wider on iPhone: 0.74 × size per letter), and fitLines(): one line per word and shrink-to-fit on iPhone, so a
                           word never breaks. Use both wherever a place name is in big type (owner Nov 2026: "Singapore" looked funny)

@@ -1,6 +1,9 @@
 import { supabase } from './supabase';
 import type { BoardPerson, BoardPostcardKind, BoardRole, Hearts } from './boardPeople';
 import { cleanCode } from './boardPeople';
+import { fetchFollows } from './friends';
+import { fetchMyPeople } from './friendsFeed';
+import type { Invitee } from './inviteSearch';
 import { friendlyError } from './trips';
 
 /**
@@ -11,7 +14,7 @@ import { friendlyError } from './trips';
 
 /** Messages from the database that are already plain English. */
 const PLAIN =
-  /Only the board.s owner|Want to go can.t be shared|up to 20 people|board is full|You can invite people you follow|isn.t on the app|invite isn.t there|not on that board|not on this board|Too many tries|follow the person who sent you the code|Notes can be up to|can.t change notes|Choose editor/i;
+  /Only the board.s owner|Want to go can.t be shared|up to 20 people|board is full|You can invite people you follow|isn.t on the app|invite isn.t there|not on that board|not on this board|Too many tries|follow the person who sent you the code|Notes can be up to|can.t change notes|Choose editor|invited a lot of new people/i;
 
 function fail(error: { message?: string }): never {
   const m = error.message ?? '';
@@ -19,6 +22,40 @@ function fail(error: { message?: string }): never {
 }
 
 type PersonRow = { user_id: string; name: string; handle: string | null; avatar_path: string | null; role: BoardRole | null; status: BoardPerson['status']; joined_at: string | null };
+
+/** People you know (you follow them or they follow you), with their faces: matched as you type from the first letter. */
+export async function fetchKnownInvitees(): Promise<Invitee[]> {
+  const [f, faces] = await Promise.all([fetchFollows(), fetchMyPeople().catch(() => [])]);
+  const face = new Map(faces.map((p) => [p.userId, p.avatarPath]));
+  const people = new Map<string, Invitee>();
+  for (const r of [...f.following, ...f.followers]) {
+    const had = people.get(r.userId);
+    people.set(r.userId, {
+      id: r.userId,
+      name: r.name,
+      handle: r.handle,
+      avatarPath: face.get(r.userId) ?? null,
+      iFollow: (had?.iFollow ?? false) || r.relation === 'following',
+      followsYou: (had?.followsYou ?? false) || r.relation === 'follower',
+    });
+  }
+  return [...people.values()];
+}
+
+/** Anyone on the app whose name or @username matches (2+ letters; adults only for people you don't know). Before the
+ * database update that adds it, nothing (people you know are still matched on the phone). */
+export async function searchInvitees(query: string): Promise<Invitee[]> {
+  const { data, error } = await supabase.rpc('search_people_to_invite', { p_query: query });
+  if (error) return [];
+  return ((data ?? []) as { id: string; handle: string; name: string; avatar_path: string | null; i_follow: boolean; follows_you: boolean }[]).map((r) => ({
+    id: r.id,
+    name: r.name,
+    handle: r.handle,
+    avatarPath: r.avatar_path,
+    iFollow: r.i_follow,
+    followsYou: r.follows_you,
+  }));
+}
 
 /** Everyone on a board you're on (owner, members, invites if it's yours, and people who have left). */
 export async function fetchBoardPeople(boardId: string): Promise<BoardPerson[]> {

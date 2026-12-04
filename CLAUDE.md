@@ -232,10 +232,12 @@ src/
                           viewers get no + or ×; editors can't change the board's type, name, cover or people; members "Leave this board"
                           (what they added stays), the owner's Delete says the others will be told. Changes by others show every 15 s while
                           it's open, and on pull to refresh. Everything for sharing is in components/BoardSharing.tsx (Face, FaceStack,
-                          MembersSheet, BoardInviteSheet with "Share an invite link", NoteSheet)
+                          MembersSheet, BoardInviteSheet (type names with PeopleSearch, + "Share an invite link"), NoteSheet)
     list/new.tsx          New board: "What's this board for?" cards (A trip to one place / A collection of places); one place → pick it (the
                           name, cover and label come from it); name, cover photo (the place's photos first; the default tile is the place's
-                          photo or "Collage"), who can see. Edit (?id=) can change the type (one place only with at most one place on it;
+                          photo or "Collage"), who can see, then **"Plan it with"** (new boards only, optional; owner 4 Dec 2026): type names
+                          (components/PeopleSearch.tsx) and everyone added gets an editor invite once the board's made; "Share an invite link"
+                          (offered when nobody's found) shares the board's link after creating it. Edit (?id=) can change the type (one place only with at most one place on it;
                           choosing one place for an empty board asks which place). From "Save to a board" (?place=, or a spot's kind/parent)
                           the place (or the spot's place) starts as the destination and the thing is added
     collection/[id].tsx   One Explore collection (places or things) as a 2-column grid, best for you first
@@ -394,6 +396,12 @@ src/
     MapPins.tsx           Shared by both maps: SPOT_KINDS (one olive colour for all; the icon per kind), KindIcon / KindBadge (also the list and chips), Pin, ClusterBubble,
                           names, ShowAllButton and useMapCamera (start framed, re-frame on filter, glide to a picked spot above the card)
     FeedPost.tsx          One post in Home's "Your feed" (see (tabs)/index.tsx)
+    PeopleSearch.tsx      Invite people by typing (owner, 4 Dec 2026; the new board page and a board's Invite sheet): "Type a name or
+                          @username", matches under the box with face, name and @username (people you follow each other with first, then
+                          people you follow, then followers, then anyone else on the app; lib/inviteSearch.ts, tests/inviteSearch.test.mjs:
+                          first and last names, usernames, capitals, accents, one slip), people you know from 1 letter, others from 2
+                          (search_people_to_invite); tap → a chip with ×, the box clears; never you or anyone twice, 20 at most; nobody →
+                          "No one found" + "Share an invite link". The page keeps the box above the keyboard (Screen revealFields / Sheet)
     PopularPeople.tsx     "Popular on COVA" in Home's feed while you follow nobody (see (tabs)/index.tsx); lib/suggest.ts ranks,
                           lib/suggestedPeople.ts loads
     TripActions.tsx       Like (heart + count), Comment (sheet: comments, then the box to write in along the bottom (owner's preference, Nov 2026),
@@ -680,6 +688,12 @@ docs/plan.md              Step-by-step plan
     your boards' rows; changes only via functions: `invite_to_board(board, users[], role)` (owner only; people you know, follow either way
     accepted; never Want to go; 20 people a board), `respond_board_invite(board, accept)` (decline deletes), `leave_board`,
     `remove_board_member`, `set_board_member_role` (owner only).
+  - **Invite by name** (`20261214120000_invite_by_name.sql`, owner 4 Dec 2026; tested on local Postgres incl. refusals):
+    `search_people_to_invite(q)` (signed in): people you know from 1 letter (start of a name, a word in it or a handle), anyone
+    else from 2 letters (inside the name or handle too), accents and capitals ignored, never you or anyone blocked either way;
+    people you don't know only if **both** of you are adults (rule 3); their picture only if you know them or they're public.
+    `invite_to_board` now also lets an adult invite another adult they don't know yet, at most 50 such invites a day; an
+    under-18 still only invites people they know.
   - Join codes: `board_invites` (one 8-character code a board, letters and numbers without 0/O/1/I/L; nobody reads the table directly, so
     followers who can see a board can't see its code). `board_invite_code(board, 'get'|'new'|'off')` (owner); `join_board_with_code(code)`
     joins as an editor and returns the board id, or **null for a wrong code** (not an error, so the try is kept: 10 wrong a hour, in

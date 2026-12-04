@@ -26,6 +26,8 @@
 
 import { isStampTag } from './destinationTags';
 import { buildHotelTaste, EMPTY_HOTEL_TASTE, type HotelEvent, type HotelPrefs, type HotelTaste } from './hotels';
+import { friendModel, friendsPart, type FriendModel } from './recFriends';
+import { curve, orderValue, REC } from './recWeights';
 
 export type Tags = Record<string, number>;
 
@@ -45,6 +47,8 @@ export type PlaceFeatures = {
   priceFrom: number | null;
   /** A base rating out of 10 from everyone (sample data until real ratings exist). */
   baseScore: number | null;
+  /** The months it's at its best (0 = January), when we know them. */
+  bestMonths?: number[] | null;
 };
 
 export type Companions = 'solo' | 'partner' | 'friends' | 'family';
@@ -63,6 +67,8 @@ export type Signal =
       extraStop?: boolean;
       /** A place ticked as "been" in first-time setup: shapes taste, but has no score of yours to show. */
       told?: boolean;
+      /** "Would you go back?" (null = not answered). */
+      back?: boolean | null;
     }
   /** A place on a list: Want to go (wish) or one of your own lists. savedAt is an ISO date. */
   | { kind: 'save'; place: PlaceFeatures; wish: boolean; savedAt?: string | null }
@@ -73,10 +79,20 @@ export type Signal =
   /** A hotel you rated on a trip (weight from your score) or saved to a board (lib/hotels.ts). */
   | ({ kind: 'hotel' } & HotelEvent)
   /** What you told us on the "Hotels you love" page. */
-  | { kind: 'hotelPrefs'; prefs: HotelPrefs };
+  | { kind: 'hotelPrefs'; prefs: HotelPrefs }
+  /** Where you travel from (Settings → Trips near you): a town's position, never where you are right now. */
+  | { kind: 'home'; pos: [number, number]; name: string };
 
 /** A friend's rating of a place (or of a stay at a place). */
-export type FriendRating = { friend: string; placeKey: string; score: number; /** The place's holiday types (to learn the friend's taste). */ tags?: Tags };
+export type FriendRating = {
+  friend: string;
+  placeKey: string;
+  score: number;
+  /** The place's holiday types (to learn the friend's taste). */
+  tags?: Tags;
+  /** One of the example friends (only used until you follow someone real; reasons say "(example)"). */
+  example?: boolean;
+};
 
 export type Anchor = {
   name: string;
@@ -129,18 +145,27 @@ export type Profile = {
   saved: Record<string, 'wish' | 'list'>;
   /** Place pages they've looked at, by key. */
   viewed: Record<string, { views: number; seconds: number; weight: number }>;
-  /** How much each friend's ratings count (friends whose taste is like yours count more). */
+  /** How far each friend is trusted (friends whose taste is like yours count more): lib/recFriends.ts. */
   friendWeights: Record<string, number>;
-  /** How far each friend rates above everyone's average (a friend who gives everything 9.5 is evened out). */
-  friendOffsets: Record<string, number>;
+  /** Each friend's rating habits and trust (lib/recFriends.ts). */
+  friends: FriendModel;
+  /** Where you travel from, if you told us. */
+  home: { pos: [number, number]; name: string } | null;
+  /** Share of your trips in each month (0 = January). */
+  months: Record<number, number>;
   counts: { trips: number; wish: number; lists: number; views: number };
 };
+
+/** One piece of evidence and its points ("Like Algarve, which you gave 9.5", +0.6). */
+export type ScorePart = { label: string; value: number };
 
 export type PlaceResult = {
   /** Out of 10, one decimal. */
   score: number;
-  /** The score before rounding, for putting places in order (so the order always follows the numbers shown). */
+  /** The score before rounding, for putting places in order. */
   raw: number;
+  /** 0–1: how much this score has to go on (shown as an early guess when low). */
+  confidence: number;
   /** 40–99. */
   match: number;
   /** 0–1 before turning into a percentage. */
@@ -149,11 +174,16 @@ export type PlaceResult = {
   yours: number | null;
   reasons: string[];
   breakdown: {
-    base: number;
-    baseFrom: 'friends' | 'everyone' | 'friends and everyone' | 'nobody yet';
+    /** What everyone rates it (or null when nobody has yet). */
+    base: number | null;
+    baseFrom: 'everyone' | 'nobody yet';
+    /** Where the score starts before anything about you (REC.place.quality). */
+    start: number;
     friendsCount: number;
+    /** How far everything about you and your friends moves it, in all. */
     tasteNudge: number;
-    parts: { label: string; value: number }[];
+    /** Each piece of evidence and its points, biggest first. */
+    parts: ScorePart[];
   };
 };
 
@@ -213,9 +243,9 @@ function yearsAgo(month: string, now: Date): number {
 // 1. Signals → profile
 // ---------------------------------------------------------------------------
 
-/** How strongly one trip pulls: a 10 is +1, a 6.5 is neutral, a 3.5 is −1. */
-export function tripWeight(score: number, month: string, nights: number | null, now = new Date()): number {
-  const liking = clamp((score - 6.5) / 3, -1, 1);
+/** How strongly one trip pulls: a 10 is +1, a 6.5 is neutral, a 3.5 is −1 ("would go back" adds a little). */
+export function tripWeight(score: number, month: string, nights: number | null, now = new Date(), back: boolean | null = null): number {
+  const liking = clamp((score - 6.5) / 3 + (back === true ? 0.1 : back === false ? -0.15 : 0), -1, 1);
   const recency = Math.max(0.35, 0.5 ** (yearsAgo(month, now) / 3)); // halves every 3 years
   const length = 0.8 + 0.2 * Math.min(1, (nights ?? 3) / 7); // a long stay is a little more telling
   return liking * recency * length;
@@ -270,7 +300,14 @@ export function buildProfile(signals: Signal[], friendRatings: FriendRating[] = 
 
   const hotelEvents: HotelEvent[] = [];
   let hotelPrefs: HotelPrefs | null = null;
+  let home: Profile['home'] = null;
+  const monthCount: Record<number, number> = {};
+  let monthN = 0;
   for (const s of signals) {
+    if (s.kind === 'home') {
+      home = { pos: s.pos, name: s.name };
+      continue;
+    }
     if (s.kind === 'hotel') {
       hotelEvents.push(s);
       continue;
@@ -289,8 +326,13 @@ export function buildProfile(signals: Signal[], friendRatings: FriendRating[] = 
     let half: 'enjoyed' | 'next';
     if (s.kind === 'trip') {
       half = 'enjoyed';
-      w = tripWeight(s.score, s.month, s.nights, now);
+      w = tripWeight(s.score, s.month, s.nights, now, s.back ?? null);
       if (!s.extraStop) counts.trips++;
+      const m = Number(s.month.slice(5, 7)) - 1;
+      if (!s.extraStop && !s.told && m >= 0 && m < 12) {
+        monthCount[m] = (monthCount[m] ?? 0) + 1;
+        monthN++;
+      }
       if (!s.extraStop && s.nights != null && w > 0) {
         nightsN++;
         if (s.nights <= 3) shortN++;
@@ -350,7 +392,10 @@ export function buildProfile(signals: Signal[], friendRatings: FriendRating[] = 
   const companions: Partial<Record<Companions, number>> = {};
   for (const [c, n] of Object.entries(companionCount)) companions[c as Companions] = (n ?? 0) / totalCompany;
 
-  const { friendWeights, friendOffsets } = friendTrust(friendRatings, been, tags, 1 - Math.exp(-(enjoyed.evidence + next.evidence) / 1.5));
+  const friends = friendModel(friendRatings, { tags, been, confidence: 1 - Math.exp(-(enjoyed.evidence + next.evidence) / 1.5) });
+  const friendWeights = Object.fromEntries(Object.entries(friends).map(([f, i]) => [f, i.trust]));
+  const months: Record<number, number> = {};
+  for (const [m, n] of Object.entries(monthCount)) months[Number(m)] = n / monthN;
 
   const nextGoodFor: Record<string, number> = {};
   for (const [g, v] of Object.entries(goodForSum)) nextGoodFor[g] = v / goodForW;
@@ -379,55 +424,11 @@ export function buildProfile(signals: Signal[], friendRatings: FriendRating[] = 
     saved,
     viewed,
     friendWeights,
-    friendOffsets,
+    friends,
+    home,
+    months,
     counts,
   };
-}
-
-/**
- * How much to trust each friend, and how to even out how generously they rate (owner, Nov 2026: friends barely moved
- * scores). A friend counts more (up to 2.5×) when their taste is like yours: the kinds of places they rate above their
- * own average are the kinds you love. Rating the places you've both been to like you do counts too. A friend whose taste
- * is the opposite of yours counts less (down to 0.4×). Each friend's ratings are also evened out against everyone's:
- * someone who gives everything 9.5 doesn't count as a rave every time.
- */
-export function friendTrust(friendRatings: FriendRating[], been: Record<string, number>, yourTags: Tags, confidence: number) {
-  const friendWeights: Record<string, number> = {};
-  const friendOffsets: Record<string, number> = {};
-  if (!friendRatings.length) return { friendWeights, friendOffsets };
-  const everyone = friendRatings.reduce((a, r) => a + r.score, 0) / friendRatings.length;
-  const byFriend = new Map<string, FriendRating[]>();
-  for (const r of friendRatings) byFriend.set(r.friend, [...(byFriend.get(r.friend) ?? []), r]);
-  for (const [friend, list] of byFriend) {
-    const mean = list.reduce((a, r) => a + r.score, 0) / list.length;
-    friendOffsets[friend] = (mean - everyone) * (list.length / (list.length + 3)); // only trusted once they've rated a few
-    // Their taste: the kinds of places they rate above their own average.
-    const theirs: Tags = {};
-    for (const r of list) for (const [t, v] of Object.entries(r.tags ?? {})) theirs[t] = (theirs[t] ?? 0) + (r.score - mean) * v;
-    const alike = signedSimilarity(yourTags, theirs) * confidence; // −1…1, gentle while we know little about you
-    // Places you've both been: how close their scores are to yours.
-    const shared = list.filter((r) => been[r.placeKey] != null);
-    let agree = 0;
-    if (shared.length) {
-      const meanGap = shared.reduce((a, r) => a + Math.abs(r.score - been[r.placeKey]), 0) / shared.length;
-      agree = Math.min(1, shared.length / 3) * (1 - meanGap / 1.5);
-    }
-    friendWeights[friend] = clamp(1 + 1.2 * alike + agree, 0.4, 2.5);
-  }
-  return { friendWeights, friendOffsets };
-}
-
-/** Cosine similarity that keeps signs: −1 (opposite tastes) to 1 (the same). */
-function signedSimilarity(a: Tags, b: Tags): number {
-  let dot = 0;
-  let na = 0;
-  let nb = 0;
-  for (const v of Object.values(a)) na += v * v;
-  for (const [k, v] of Object.entries(b)) {
-    nb += v * v;
-    dot += (a[k] ?? 0) * v;
-  }
-  return na && nb ? dot / Math.sqrt(na * nb) : 0;
 }
 
 // ---------------------------------------------------------------------------
@@ -589,89 +590,149 @@ export function matchPercent(fit: number): number {
 // 3. Score and reasons
 // ---------------------------------------------------------------------------
 
-/**
- * The base rating: the place's own rating blended with friends' ratings (a Bayesian
- * average, so one friend's 10 doesn't swamp everything).
- */
-export function baseRating(profile: Profile, place: PlaceFeatures, friendRatings: FriendRating[]) {
-  const mine = friendRatings.filter((r) => r.placeKey === place.key);
-  const PRIOR = 1.5; // the place's own rating counts like one and a half friends (friends are the point of the app)
-  let sum = 0;
-  let w = 0;
-  if (place.baseScore != null) {
-    sum += PRIOR * place.baseScore;
-    w += PRIOR;
-  }
-  for (const r of mine) {
-    const fw = profile.friendWeights[r.friend] ?? 1;
-    sum += fw * (r.score - (profile.friendOffsets[r.friend] ?? 0));
-    w += fw;
-  }
-  const base = w ? sum / w : 7;
-  const baseFrom: PlaceResult['breakdown']['baseFrom'] =
-    mine.length && place.baseScore != null ? 'friends and everyone' : mine.length ? 'friends' : place.baseScore != null ? 'everyone' : 'nobody yet';
-  return { base, baseFrom, friends: mine };
+/** Scores level off above 8.6 and soften at the bottom (lib/recWeights.ts `curve`). Kept under its old name. */
+export const softTop = curve;
+
+/** Where a place's score starts before anything about you: everyone's rating, 6.5–8.5 (REC.place.quality). */
+export function placeStart(baseScore: number | null): number {
+  const Q = REC.place.quality;
+  return baseScore == null ? Q.unrated : clamp(Q.mid + Q.slope * (baseScore - Q.centre), Q.min, Q.max);
 }
 
-/**
- * Scores level off above 9 (10 → 9.6), so the very best matches stay in order instead of all
- * reading 10.0. A 10 is kept for places you rated 10 yourself.
- */
-export function softTop(s: number): number {
-  return s <= 9 ? s : 9 + 0.9 * (1 - Math.exp(-(s - 9) / 0.9));
-}
+type Piece = ScorePart & { reason?: string | null; strength?: number };
 
 /**
- * How far fit moves the score. Lopsided on purpose (owner, Nov 2026: everything scored 7.5–9.6, so a poor fit still
- * looked good): the places here are already well loved, so a great fit adds a little (up to +1.5) but a poor one takes
- * a lot away (down to −3.5). With little to go on, fit stays near neutral, so new people see each place's own rating.
+ * Your score for a place (owner, 4 Dec 2026: "the heart of the app"). It starts from everyone's rating, then each piece
+ * of evidence adds or takes away points: your kind of holiday (fit), places like ones you loved or didn't, pages you keep
+ * looking at, your lists, friends (their scores read against how they usually rate, trusted by how alike your tastes
+ * are), how easy it is from home, and whether it's at its best when you usually travel. A fixed curve turns the total
+ * into the score (lib/recWeights.ts). Places you've been show your own score.
  */
-const UP_SWING = 3;
-const DOWN_SWING = 7;
-const tasteShift = (fit: number) => (fit >= 0.5 ? UP_SWING : DOWN_SWING) * (fit - 0.5);
-
-/**
- * Other people's rating says less when a place isn't your kind of thing: a beach resort's 8.6 comes from people who
- * chose a beach holiday, not from skiers. So below a neutral fit the base slides towards an ordinary 7 (up to 60% of
- * the way for the poorest fit).
- */
-const ORDINARY = 7;
-export function relevantBase(base: number, fit: number): number {
-  const relevance = fit >= 0.5 ? 1 : 0.4 + 1.2 * fit;
-  return ORDINARY + (base - ORDINARY) * relevance;
-}
-
 export function scorePlace(profile: Profile, place: PlaceFeatures, friendRatings: FriendRating[]): PlaceResult {
-  const fit = fitFor(profile, place);
-  const { base: rated, baseFrom, friends } = baseRating(profile, place, friendRatings);
-  const base = relevantBase(rated, fit);
-  const tasteNudge = tasteShift(fit);
+  const P = REC.place;
   const yours = profile.been[place.key] ?? null;
+  const lift = interestLift(profile, place);
+  const fit = clamp(fitFor(profile, place) - lift, 0, 1);
+  const pieces: Piece[] = [];
+  const start = placeStart(place.baseScore);
+
+  // Your kind of holiday: a great fit adds a little, a poor one takes a lot away (these places are already well loved).
+  const you = fit >= 0.5 ? P.you.up * 2 * (fit - 0.5) : P.you.down * 2 * (fit - 0.5);
+  pieces.push({ label: you >= 0 ? 'Your kind of holiday' : 'Not much like the holidays you love', value: you });
+  // …and everyone else's rating says less when it isn't your kind of place.
+  if (fit < 0.5 && place.baseScore != null) {
+    const relevance = P.relevance.floor + (1 - P.relevance.floor) * 2 * fit;
+    const shift = (P.relevance.ordinary + (start - P.relevance.ordinary) * relevance) - start;
+    pieces.push({ label: 'Others’ rating counts for less: not your usual kind of place', value: shift });
+  }
+
+  // Like a place you loved (or one you didn't): only a realistic comparison (see likeness).
+  let best: { a: Anchor; sim: number } | null = null;
+  let worst: { a: Anchor; sim: number } | null = null;
+  for (const a of profile.anchors) {
+    if (a.place.key === place.key) continue;
+    const l = likeness(a.place, place);
+    if (!l) continue;
+    const sim = l * a.weight;
+    if (sim > 0 && (!best || sim > best.sim)) best = { a, sim };
+    if (sim < 0 && a.kind === 'trip' && (!worst || sim < worst.sim)) worst = { a, sim };
+  }
+  if (best && best.sim >= P.like.min) {
+    const { a } = best;
+    const text =
+      a.kind === 'trip'
+        ? a.told
+          ? `Like ${a.name}, where you’ve been`
+          : `Like ${a.name}, which you gave ${a.score!.toFixed(1)}`
+        : a.kind === 'wish'
+          ? `Like ${a.name} on your Want to go list`
+          : a.kind === 'list'
+            ? `Like ${a.name}, which you saved`
+            : `Like ${a.name}, which you’ve been looking at`;
+    pieces.push({ label: text, value: P.like.up * Math.min(1, best.sim / 0.6), reason: best.sim > 0.18 ? text : null, strength: 1 + best.sim });
+  }
+  if (worst && -worst.sim >= P.like.min && worst.a.score != null) {
+    const text = `Like ${worst.a.name}, which you gave ${worst.a.score.toFixed(1)}`;
+    pieces.push({ label: text, value: -P.like.down * Math.min(1, -worst.sim / 0.6), reason: text });
+  }
+
+  // Somewhere you keep coming back to look at.
+  const seen = profile.viewed[place.key];
+  if (lift > 0 && seen) {
+    const text = seen.views >= 2 ? `You’ve looked at it ${seen.views} times` : 'You’ve been looking at it';
+    pieces.push({ label: text, value: P.views * Math.min(1, lift / 0.15), reason: seen.views >= 2 ? text : null, strength: 0.9 + Math.min(0.5, seen.views / 20) });
+  }
+  // On your lists.
+  const saved = profile.saved[place.key];
+  if (saved && yours == null) pieces.push({ label: saved === 'wish' ? 'On your Want to go list' : 'On one of your boards', value: saved === 'wish' ? P.saved.wish : P.saved.list });
+
+  // Friends.
+  const votes = friendRatings.filter((r) => r.placeKey === place.key).map((r) => ({ friend: r.friend, score: r.score, example: r.example }));
+  const fp = friendsPart(votes, profile.friends);
+  // A friend's rave says less when it isn't your kind of place (a skier and a friend's beach week), like everyone's rating.
+  const friendValue = fp.value > 0 && fit < 0.5 ? fp.value * Math.max(P.relevance.friendsFloor, (fit / 0.5) ** 2) : fp.value;
+  if (friendValue) pieces.push({ label: fp.reason ?? 'Friends', value: friendValue, reason: fp.reason, strength: 0.8 + Math.max(0, friendValue) / 2 });
+
+  // Easy from home, or a long way (much more for people whose trips are mostly short).
+  if (profile.home && place.pos) {
+    const km = distanceKm(profile.home.pos, place.pos);
+    const near = Math.exp(-km / P.home.km);
+    const value = (near - P.home.neutral) * (P.home.base + P.home.weekender * profile.shortTrips);
+    const label = km < 900 ? `Easy from ${profile.home.name}` : km > 4000 ? `A long way from ${profile.home.name}` : `From ${profile.home.name}`;
+    if (Math.abs(value) >= 0.05) pieces.push({ label, value, reason: Math.abs(value) >= 0.3 && km < 900 ? label : null, strength: 0.7 });
+  }
+
+  // At its best when you usually travel.
+  const monthsKnown = Object.keys(profile.months).length > 0 && profile.counts.trips >= P.season.minTrips;
+  if (monthsKnown && place.bestMonths?.length) {
+    const overlap = place.bestMonths.reduce((a, m) => a + (profile.months[m] ?? 0), 0);
+    const value = clamp(2 * P.season.size * (overlap - place.bestMonths.length / 12), -P.season.size, P.season.size);
+    if (Math.abs(value) >= 0.05) {
+      const text = value > 0 ? 'At its best when you usually travel' : 'Not at its best when you usually travel';
+      pieces.push({ label: text, value, reason: value >= 0.2 ? text : null, strength: 0.65 });
+    }
+  }
+
+  // Who you travel with (part of fit, so no points of its own; a true line for the reasons).
+  const reasonOnly: Piece[] = [];
   const parts = fitParts(profile, place);
-  const labels: Record<string, string> = {
-    kind: 'The kind of holiday you love',
-    near: 'Near places you loved',
-    warmth: 'The warmth you go for',
-    company: 'Suits who you travel with',
-    price: 'A price like you usually pay',
-  };
-  const raw = yours ?? clamp(softTop(base + tasteNudge), 1, 9.9);
+  if (parts.company != null && parts.company > 0.8) {
+    const main = Object.entries(profile.companions).sort((x, y) => (y[1] ?? 0) - (x[1] ?? 0))[0]?.[0] as Companions | undefined;
+    const phrase = { solo: 'Good on your own, like most of your trips', partner: 'Good for couples, like most of your trips', friends: 'Good with friends, like most of your trips', family: 'Good for families, like most of your trips' };
+    if (main) reasonOnly.push({ label: phrase[main], value: 0, reason: phrase[main], strength: 0.6 });
+  }
+
+  const sum = pieces.reduce((a, p) => a + p.value, 0);
+  const raw = yours ?? curve(start + sum);
+  const C = P.confidence;
+  const confidence = yours != null ? 1 : clamp(C.base + C.you * profile.confidence + C.friends * fp.sureness + (place.baseScore == null ? C.unrated : 0), 0.05, 1);
+
+  const reasons = [
+    ...(yours != null ? [{ text: `You gave it ${yours.toFixed(1)}`, strength: 10 }] : []),
+    ...[...pieces, ...reasonOnly].filter((p) => p.reason && p.value >= 0).map((p) => ({ text: p.reason!, strength: p.strength ?? 0.5 })),
+  ]
+    .sort((x, y) => y.strength - x.strength)
+    .slice(0, 3)
+    .map((r) => r.text);
+
   return {
     score: yours ?? round1(raw),
     raw,
-    match: matchPercent(fit),
+    confidence,
+    match: matchPercent(fit + lift),
     fit,
     yours,
-    reasons: reasonsFor(profile, place, friends),
+    reasons,
     breakdown: {
-      // What the place is rated (by everyone and friends), and how far your taste moves it in all (shown on place pages).
-      base: round1(rated),
-      baseFrom,
-      friendsCount: new Set(friends.map((f) => f.friend)).size,
-      tasteNudge: yours != null ? 0 : round1(raw - rated),
-      parts: Object.entries(parts)
-        .filter(([, v]) => v != null)
-        .map(([k, v]) => ({ label: labels[k], value: v as number })),
+      base: place.baseScore,
+      baseFrom: place.baseScore != null ? 'everyone' : 'nobody yet',
+      start: round1(start),
+      friendsCount: fp.count,
+      tasteNudge: yours != null ? 0 : round1(raw - start),
+      parts: pieces
+        .filter((p) => Math.abs(p.value) >= 0.05)
+        .sort((a, b) => Math.abs(b.value) - Math.abs(a.value))
+        .map((p) => ({ label: p.label, value: Math.round(p.value * 100) / 100 })),
     },
   };
 }
@@ -684,6 +745,8 @@ export function scorePlace(profile: Profile, place: PlaceFeatures, friendRatings
 export function likeness(a: PlaceFeatures, b: PlaceFeatures): number {
   const kind = tagSimilarity(a.tags, b.tags);
   if (kind < 0.4) return 0;
+  // A city break is never "like" a beach island, however much food and history they share (Florence isn't like Crete).
+  if (((a.tags.city ?? 0) >= 0.5) !== ((b.tags.city ?? 0) >= 0.5)) return 0;
   const km = a.pos && b.pos ? distanceKm(a.pos, b.pos) : null;
   const priceRatio = a.priceFrom && b.priceFrom ? Math.min(a.priceFrom, b.priceFrom) / Math.max(a.priceFrom, b.priceFrom) : null;
   const warmGap = a.warmth != null && b.warmth != null ? Math.abs(a.warmth - b.warmth) : null;
@@ -699,60 +762,6 @@ export function likeness(a: PlaceFeatures, b: PlaceFeatures): number {
   const price = priceRatio == null ? 0.8 : 0.5 + 0.5 * priceRatio;
   const warm = warmGap == null ? 0.8 : Math.max(0, 1 - warmGap / 15);
   return kind * (0.5 + 0.5 * near) * price * warm;
-}
-
-/** Up to three short reasons, most telling first. */
-export function reasonsFor(profile: Profile, place: PlaceFeatures, friends: FriendRating[]): string[] {
-  const out: { text: string; strength: number }[] = [];
-  if (profile.been[place.key] != null) out.push({ text: `You gave it ${profile.been[place.key].toFixed(1)}`, strength: 10 });
-
-  // The place in their history most like this one (only a realistic comparison: see likeness).
-  let best: { a: Anchor; sim: number } | null = null;
-  for (const a of profile.anchors) {
-    if (a.weight <= 0 || a.place.key === place.key) continue;
-    const sim = likeness(a.place, place) * a.weight;
-    if (sim > 0 && (!best || sim > best.sim)) best = { a, sim };
-  }
-  if (best && best.sim > 0.18) {
-    const { a } = best;
-    const text =
-      a.kind === 'trip'
-        ? a.told
-          ? `Like ${a.name}, where you’ve been`
-          : `Like ${a.name}, which you gave ${a.score!.toFixed(1)}`
-        : a.kind === 'wish'
-          ? `Like ${a.name} on your Want to go list`
-          : a.kind === 'list'
-            ? `Like ${a.name}, which you saved`
-            : `Like ${a.name}, which you’ve been looking at`;
-    out.push({ text, strength: 1 + best.sim });
-  }
-
-  // Somewhere they keep coming back to look at.
-  const seen = profile.viewed[place.key];
-  if (seen && seen.views >= 2 && profile.been[place.key] == null && profile.saved[place.key] == null) {
-    out.push({ text: `You’ve looked at it ${seen.views} times`, strength: 0.9 + Math.min(0.5, seen.views / 20) });
-  }
-
-  // The friend who loved it most.
-  const top = [...friends].sort((x, y) => y.score - x.score)[0];
-  if (top && top.score >= 8) {
-    const others = new Set(friends.map((f) => f.friend)).size - 1;
-    out.push({ text: `${top.friend} gave it ${top.score.toFixed(1)}${others > 0 ? ` (+${others} more ${others === 1 ? 'friend' : 'friends'})` : ''}`, strength: 0.8 + (top.score - 8) / 4 });
-  }
-
-  // Who they travel with.
-  const parts = fitParts(profile, place);
-  if (parts.company != null && parts.company > 0.8) {
-    const main = Object.entries(profile.companions).sort((x, y) => (y[1] ?? 0) - (x[1] ?? 0))[0]?.[0] as Companions | undefined;
-    const phrase = { solo: 'Good on your own, like most of your trips', partner: 'Good for couples, like most of your trips', friends: 'Good with friends, like most of your trips', family: 'Good for families, like most of your trips' };
-    if (main) out.push({ text: phrase[main], strength: 0.6 });
-  }
-
-  return out
-    .sort((x, y) => y.strength - x.strength)
-    .slice(0, 3)
-    .map((r) => r.text);
 }
 
 // ---------------------------------------------------------------------------
@@ -806,8 +815,18 @@ export function topTastes(profile: Profile, n = 4): string[] {
  * % match, so a 9.4 could sit above a 9.5). Fit now moves the score itself, so a famous place you'd only half enjoy
  * already scores lower. Unrounded, so two places showing 9.4 still come in the right order.
  */
-export function rankValue(r: { score: number; raw?: number }): number {
-  return r.raw ?? r.score;
+export function rankValue(r: { score: number; raw?: number; confidence?: number }): number {
+  // Less sure scores sit a little lower in lists (lib/recWeights.ts `orderValue`); the score shown doesn't change.
+  return orderValue(r.raw ?? r.score, r.confidence ?? 1);
+}
+
+/** A place's main kind of holiday (islands count as beaches), for "not eight of one kind" in Home's top picks. */
+const MAIN_KINDS = ['beach', 'city', 'ski', 'mountains', 'lakes', 'countryside', 'wildlife', 'themeparks', 'culture'];
+export function mainKind(f: PlaceFeatures): string | null {
+  const t: Tags = { ...f.tags, beach: Math.max(f.tags.beach ?? 0, f.tags.island ?? 0) };
+  let best: string | null = null;
+  for (const k of MAIN_KINDS) if ((t[k] ?? 0) >= 0.5 && (best == null || (t[k] ?? 0) > (t[best] ?? 0))) best = k;
+  return best;
 }
 
 /**
@@ -815,19 +834,34 @@ export function rankValue(r: { score: number; raw?: number }): number {
  * same): each pick is the highest value left, minus a little for being very like a place already picked. `alike` is
  * 0–1 (e.g. likeness()); `spread` is how many points full alikeness costs.
  */
-export function diversify<T>(items: T[], n: number, value: (x: T) => number, alike: (a: T, b: T) => number, spread = 0.3): T[] {
+export function diversify<T>(
+  items: T[],
+  n: number,
+  value: (x: T) => number,
+  alike: (a: T, b: T) => number,
+  spread = 0.3,
+  /** Optional caps: at most `max` picks sharing a key (e.g. a country), unless nothing else is left. */
+  caps: { key: (x: T) => string | null; max: number }[] = [],
+): T[] {
   const pool = [...items].sort((a, b) => value(b) - value(a)).slice(0, Math.max(n * 4, n));
   const picked: T[] = [];
+  const full = (x: T) => caps.some((c) => {
+    const k = c.key(x);
+    return k != null && picked.filter((p) => c.key(p) === k).length >= c.max;
+  });
   while (picked.length < n && pool.length) {
-    let best = 0;
+    let best = -1;
     let bestValue = -Infinity;
+    const open = pool.some((x) => !full(x));
     pool.forEach((x, i) => {
+      if (open && full(x)) return;
       const v = value(x) - spread * Math.max(0, ...picked.map((p) => alike(x, p)));
       if (v > bestValue) {
         bestValue = v;
         best = i;
       }
     });
+    if (best < 0) break;
     picked.push(pool.splice(best, 1)[0]);
   }
   return picked;
@@ -856,30 +890,26 @@ export function itemMatch(profile: Profile, item: { tasteTag: string | null; fri
 // Scores out of 10 for single things (the app shows only scores, no % match)
 // ---------------------------------------------------------------------------
 
-/** How much a kind of thing stands out among your interests (your top interest = 0.95), or null. */
-function interestFor(profile: Profile, tag: string | null): number | null {
-  const top = Math.max(0, ...Object.values(profile.tags));
-  if (!tag || top <= 0) return null;
-  return 0.25 + 0.5 * clamp((profile.tags[tag] ?? 0) / top, 0, 1); // 0.25 (not your thing) – 0.75 (your top interest)
-}
-
-/** How far taste moves a single thing's score: gentle, about ±0.6 at most. A friend's score leads. */
-const ITEM_SWING = 2.4;
-
-/** A base nudged by fit, gentler while we know little. */
-function nudge(base: number, fit: number | null, profile: Profile): number {
-  const f = fit == null ? 0.5 : 0.5 + (fit - 0.5) * Math.max(0.4, profile.confidence);
-  return round1(clamp(base + ITEM_SWING * (f - 0.5), 1, 10));
-}
-
 /**
- * Your score out of 10 for a restaurant, café, drink or thing to do: the friend's score
- * (or a starting point: 7.6 if a friend recommends it, 7.2 if none has been), nudged by
- * how much you go for that kind of thing.
+ * Your score out of 10 for a thing to do (or a drink, or a restaurant without its own page): it starts from 7.0 (a
+ * little more in a place everyone loves, or for a hidden gem), then friends (their score read against how they usually
+ * rate, or a recommendation) and how much you go for that kind of thing (e.g. culture for a museum) add or take away.
  */
-export function itemScore(profile: Profile, item: { tasteTag: string | null; friendScore: number | null; friendRecommended: boolean }): number {
-  const base = item.friendScore ?? (item.friendRecommended ? 7.6 : 7.2);
-  return nudge(base, interestFor(profile, item.tasteTag), profile);
+export function itemScore(
+  profile: Profile,
+  item: { tasteTag: string | null; friendScore: number | null; friendRecommended: boolean; friend?: string | null; example?: boolean; placeScore?: number | null; gem?: boolean },
+): number {
+  const I = REC.item;
+  let points = I.quality.base + (item.gem ? I.quality.gem : 0) + (item.placeScore != null ? clamp(I.quality.place * (item.placeScore - 8.6), -I.quality.place, I.quality.place) : 0);
+  const top = Math.max(0, ...Object.values(profile.tags));
+  if (item.tasteTag && top > 0) {
+    const share = clamp((profile.tags[item.tasteTag] ?? 0) / top, 0, 1);
+    const v = share >= I.interest.neutral ? (I.interest.up * (share - I.interest.neutral)) / (1 - I.interest.neutral) : (I.interest.down * (I.interest.neutral - share)) / I.interest.neutral;
+    points += v * Math.max(0.4, profile.confidence);
+  }
+  if (item.friendScore != null) points += friendsPart([{ friend: item.friend ?? 'A friend', score: item.friendScore, example: item.example }], profile.friends).value;
+  else if (item.friendRecommended) points += I.recommended;
+  return round1(curve(points));
 }
 
 // Stays and restaurants are scored in lib/recommend.ts (owner, 1 Dec 2026).

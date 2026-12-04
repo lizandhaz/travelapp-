@@ -7,8 +7,8 @@ import { brandOf, hotelInfo } from '../src/lib/hotels.ts';
 import { buildProfile } from '../src/lib/match.ts';
 import { placeDetails } from '../src/lib/placeDetails.ts';
 import { parseStaySub } from '../src/lib/placeFeatures.ts';
-import { recContext, scoreStay } from '../src/lib/recommend.ts';
-import { sampleFriendPicks, stayCandidate } from '../src/lib/recData.ts';
+import { priceScale, recContext, scoreStay } from '../src/lib/recommend.ts';
+import { sampleFriendPicks, stayCandidate, typicalPrice } from '../src/lib/recData.ts';
 
 const prefs = (p) => ({ kind: 'hotelPrefs', prefs: { brands: [], styles: [], budget: null, ...p } });
 const profileOf = (...signals) => buildProfile(signals);
@@ -43,10 +43,13 @@ test('brands and classes are recognised from the name', () => {
 
 test('no hotel taste: a quality baseline, and friends lift it', () => {
   const p = profileOf();
-  assert.equal(stayVerdict(p, { name: 'Ikos Porto Petro', type: 'Hotel', priceFrom: 450 }).score, 7.5);
+  // Where a hotel starts: its class and brand, before anything about you (lib/recWeights.ts REC.stay.quality).
+  const ikos = stayVerdict(p, { name: 'Ikos Porto Petro', type: 'Hotel', priceFrom: 450 }).score;
+  assert.ok(ikos >= 7.3 && ikos <= 7.9, String(ikos));
   // Maya stayed at Casa Delfino and gave it 8.9: it's lifted, but not all the way to her score.
   const casa = scoreStay(ctxOf(p), stayCandidate(placeDetails.crete.stays.find((x) => x.name === 'Casa Delfino'), 'crete'));
-  assert.ok(casa.score > 7.5 && casa.score < 8.9, String(casa.score));
+  // (Maya scores most places 9+, so her 8.9 is a gentle lift.)
+  assert.ok(casa.score >= casa.start + 0.15 && casa.score < 8.9, `${casa.start} → ${casa.score}`);
   assert.match(casa.reason, /Maya/);
 });
 
@@ -55,7 +58,9 @@ test('loves Ikos and Four Seasons, luxury but sensibly priced: good luxury hotel
   const top = ranked(p).slice(0, 12);
   for (const s of top) {
     assert.ok(s.tier >= 4, `${s.name} (${s.slug}) is luxury`);
-    assert.ok(s.priceFrom >= 250 && s.priceFrom <= 750, `${s.name} (£${s.priceFrom}) is within about £300–600`);
+    // A luxury budget stretches where everything costs more (the Maldives, Bora Bora), never in Lisbon.
+    const top = 600 * priceScale(typicalPrice(s.slug)) * 1.1;
+    assert.ok(s.priceFrom >= 250 && s.priceFrom <= top, `${s.name} (£${s.priceFrom}) is within about £300–600 for ${s.slug} (up to £${Math.round(top)})`);
   }
   // The brands you love lead.
   assert.ok(ranked(p).slice(0, 4).every((s) => /ikos|four seasons/i.test(s.name)), ranked(p).slice(0, 6).map((s) => s.name).join(', '));
@@ -75,7 +80,7 @@ test('too expensive or too basic counts against it, and says so', () => {
   const p = profileOf(prefs({ brands: ['ikos', 'fourseasons'], budget: 'luxe' }));
   const maldives = ranked(p, 'maldives');
   const soneva = maldives.find((s) => s.name === 'Soneva Jani');
-  assert.ok(soneva.parts.some((x) => x.label === 'Over your budget' && x.value < 0), JSON.stringify(soneva.parts));
+  assert.ok(soneva.parts.some((x) => /Over your budget/.test(x.label) && x.value < 0), JSON.stringify(soneva.parts));
   assert.ok(soneva.score < 9, `a friend's 9.6 at £1,800 a night, over a £300–600 budget, drops (${soneva.score})`);
   // …but the Four Seasons, a brand you love, stays near the top at twice your budget: price counts, it doesn't exclude.
   assert.ok(maldives.slice(0, 2).some((s) => /Four Seasons/.test(s.name)), maldives.slice(0, 3).map((s) => s.name).join(', '));
@@ -86,8 +91,13 @@ test('too expensive or too basic counts against it, and says so', () => {
 
 test('a value traveller sees good-value stays first', () => {
   const p = profileOf(prefs({ budget: 'value' }));
+  // Good value for where it is: never dearer than the place's usual price.
   const top = ranked(p).slice(0, 10);
-  for (const s of top) assert.ok(s.priceFrom <= 200, `${s.name} £${s.priceFrom}`);
+  for (const s of top) assert.ok(s.priceFrom <= typicalPrice(s.slug), `${s.name} £${s.priceFrom} (usual £${typicalPrice(s.slug)} in ${s.slug})`);
+  // In one place, the cheaper stays come before the dearest.
+  const crete = ranked(p, 'crete');
+  const half = (xs) => xs.reduce((a, s) => a + s.priceFrom, 0) / xs.length;
+  assert.ok(half(crete.slice(0, 3)) < half(crete.slice(-3)), crete.map((s) => `${s.name} £${s.priceFrom}`).join(', '));
 });
 
 test('hotels you loved teach your taste: a 9.5 at Ikos Dassia lifts other Ikos resorts', () => {

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { buildProfile, eatMatch, fitFor, matchPercent, placeKey, scorePlace, stayMatch, topTastes, tripWeight } from '../src/lib/match.ts';
+import { buildProfile, eatMatch, fitFor, matchPercent, placeKey, placeStart, scorePlace, stayMatch, topTastes, tripWeight } from '../src/lib/match.ts';
 
 const NOW = new Date('2026-11-21');
 const place = (name, country, tags, extra = {}) => ({
@@ -27,20 +27,22 @@ const zermatt = place('Zermatt', 'Switzerland', { ski: 1, mountains: 1 }, { pos:
 
 const trip = (p, score, extra = {}) => ({ kind: 'trip', place: p, score, month: '2026-06', nights: 7, companions: 'partner', ...extra });
 
-test('a brand-new person gets neutral numbers: 70% and the base score', () => {
+test('a brand-new person gets neutral numbers: 70% and where the place starts', () => {
   const profile = buildProfile([], [], NOW);
   assert.equal(fitFor(profile, paris), 0.5);
   const r = scorePlace(profile, paris, []);
   assert.equal(r.match, 70);
-  assert.equal(r.score, 8.5);
+  // Where it starts comes from everyone's rating (8.5 → about 7.1: an 8.5 holiday is good, not "you'll love it").
+  assert.equal(r.score, Math.round(placeStart(8.5) * 10) / 10);
 });
 
-test('loving beach trips ranks beaches above cities, and above the base score', () => {
+test('loving beach trips ranks beaches above cities, and above where they start', () => {
   const profile = buildProfile([trip(algarve, 9.5), { kind: 'save', place: maldives, wish: true }], [], NOW);
   const beach = scorePlace(profile, comporta, []);
   const city = scorePlace(profile, paris, []);
   assert.ok(beach.match > city.match, `beach ${beach.match}% should beat city ${city.match}%`);
-  assert.ok(beach.score > 8.6, `beach score ${beach.score} should be above its base 8.6`);
+  assert.ok(beach.score >= placeStart(8.6) + 0.5, `beach score ${beach.score} should be well above its start ${placeStart(8.6)}`);
+  assert.ok(beach.score > city.score + 0.5, `beach ${beach.score} vs city ${city.score}`);
   assert.ok(beach.match >= 75, `beach match ${beach.match}% should be high`);
 });
 

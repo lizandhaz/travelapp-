@@ -16,7 +16,8 @@ import { IconCircle, Screen, SectionHeader } from '@/components/ui';
 import { Wordmark } from '@/components/Wordmark';
 import { colors, fonts, GUTTER, appWidth } from '@/constants/theme';
 import { collectionTiles } from '@/lib/explore';
-import { diversify, likeness, rankValue } from '@/lib/match';
+import { diversify, likeness, mainKind, rankValue } from '@/lib/match';
+import { REC } from '@/lib/recWeights';
 import { featuresForSlug } from '@/lib/placeFeatures';
 import { friendsFeed, places, rows, type FeedItem } from '@/lib/sample';
 import { refreshUnread, useUnreadPostcards } from '@/lib/postcardsLive';
@@ -64,8 +65,14 @@ export default function Home() {
           .map((p) => ({ slug: p.slug, name: p.name, sub: p.region, photo: p.photo, r: t.forSlug(p.slug)!, f: featuresForSlug(p.slug)! })),
         8,
         (x) => rankValue(x.r),
-        // Not eight of the same: a little less for each pick very like one already chosen (owner, Nov 2026).
+        // Not eight of the same: a little less for each pick very like one already chosen (owner, Nov 2026), and at most
+        // two from one country and three of one kind of holiday (owner, 4 Dec 2026; lib/recWeights.ts).
         (x, y) => likeness(x.f, y.f),
+        0.3,
+        [
+          { key: (x) => x.sub.split(', ').pop() ?? null, max: REC.variety.perCountry },
+          { key: (x) => mainKind(x.f), max: REC.variety.perKind },
+        ],
       )
         // Shown highest score first (owner, Nov 2026); the best matches above are the ones chosen.
         .sort((a, b) => b.r.score - a.r.score)

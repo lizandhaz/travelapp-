@@ -27,12 +27,12 @@ export type Brand = { id: string; name: string; tier: number; styles: HotelStyle
 /** Well-known brands, matched on the hotel's name (lower case, no accents). The first match wins. */
 export const BRANDS: Brand[] = [
   { id: 'ikos', name: 'Ikos', tier: 4, styles: ['allinclusive', 'resort', 'family'], re: /\bikos\b/, pick: true },
-  { id: 'fourseasons', name: 'Four Seasons', tier: 4, styles: ['resort', 'city', 'family'], re: /four seasons|ocean club, a four/, pick: true },
+  { id: 'fourseasons', name: 'Four Seasons', tier: 5, styles: ['resort', 'city', 'family'], re: /four seasons|ocean club, a four/, pick: true },
   { id: 'aman', name: 'Aman', tier: 5, styles: ['wellness', 'boutique'], re: /\baman(\b|gani|galla|jena|dari|puri|kila|yara|wana|noi|zoe)/, pick: true },
   { id: 'oneandonly', name: 'One&Only', tier: 5, styles: ['resort', 'family', 'wellness'], re: /one ?& ?only|one and only/, pick: true },
-  { id: 'sixsenses', name: 'Six Senses', tier: 4, styles: ['wellness', 'villas', 'resort'], re: /six senses/, pick: true, group: 'ihg' },
-  { id: 'mandarin', name: 'Mandarin Oriental', tier: 4, styles: ['city', 'wellness', 'heritage'], re: /mandarin oriental/, pick: true },
-  { id: 'rosewood', name: 'Rosewood', tier: 4, styles: ['city', 'resort', 'design'], re: /rosewood/, pick: true },
+  { id: 'sixsenses', name: 'Six Senses', tier: 5, styles: ['wellness', 'villas', 'resort'], re: /six senses/, pick: true, group: 'ihg' },
+  { id: 'mandarin', name: 'Mandarin Oriental', tier: 5, styles: ['city', 'wellness', 'heritage'], re: /mandarin oriental/, pick: true },
+  { id: 'rosewood', name: 'Rosewood', tier: 5, styles: ['city', 'resort', 'design'], re: /rosewood/, pick: true },
   { id: 'belmond', name: 'Belmond', tier: 4, styles: ['heritage', 'boutique'], re: /belmond/, pick: true, group: 'lvmh' },
   { id: 'ritzcarlton', name: 'Ritz-Carlton', tier: 4, styles: ['resort', 'city', 'family'], re: /ritz-carlton|ritz carlton/, pick: true, group: 'marriott' },
   { id: 'stregis', name: 'St. Regis', tier: 4, styles: ['resort', 'city'], re: /st\.? regis/, pick: true, group: 'marriott' },
@@ -53,7 +53,7 @@ export const BRANDS: Brand[] = [
   { id: 'conrad', name: 'Conrad', tier: 4, styles: ['resort', 'villas'], re: /\bconrad\b/, group: 'hilton' },
   { id: 'fairmont', name: 'Fairmont', tier: 4, styles: ['heritage', 'city'], re: /fairmont/, group: 'accor' },
   { id: 'parkhyatt', name: 'Park Hyatt', tier: 4, styles: ['city', 'design'], re: /park hyatt/, group: 'hyatt' },
-  { id: 'oberoi', name: 'Oberoi', tier: 4, styles: ['resort', 'heritage'], re: /oberoi/ },
+  { id: 'oberoi', name: 'Oberoi', tier: 5, styles: ['resort', 'heritage'], re: /oberoi/ },
   { id: 'anantara', name: 'Anantara', tier: 4, styles: ['resort', 'wellness'], re: /anantara/, group: 'minor' },
   { id: 'banyantree', name: 'Banyan Tree', tier: 4, styles: ['villas', 'wellness'], re: /banyan tree/, group: 'accor' },
   { id: 'shangrila', name: 'Shangri-La', tier: 4, styles: ['resort', 'family'], re: /shangri-la/ },
@@ -169,7 +169,7 @@ export function hotelInfo({ name, type = 'Hotel', priceFrom = null, city = false
     if (/\b(spa|wellness|thalasso)\b/.test(k)) styles.add('wellness');
     if (city && !home) styles.add('city');
   }
-  let tier = brand?.tier ?? known?.tier ?? (priceFrom != null ? tierFromPrice(priceFrom) : null);
+  let tier = brand?.tier ?? known?.tier ?? givenTier ?? (priceFrom != null ? tierFromPrice(priceFrom) : null);
   // Someone's flat or a B&B isn't a luxury hotel, whatever it costs.
   if (tier != null && !brand && !known && (home || /b&b/i.test(type))) tier = Math.min(tier, 3);
   return { brand, tier, styles: [...styles] };

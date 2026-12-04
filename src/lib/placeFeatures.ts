@@ -251,12 +251,13 @@ export function featuresForSlug(slug: string): PlaceFeatures | null {
     goodFor: (d?.goodFor ?? []).map((g) => g.toLowerCase()).map((g) => (g === 'couple' ? 'couples' : g === 'family' ? 'families' : g)),
     priceFrom: typical,
     baseScore: place.score,
+    bestMonths: d?.bestMonths?.length ? d.bestMonths : null,
   };
   featureCache.set(key, f);
   return f;
 }
 
-/** Sample friends' ratings of sample places: the Friends feed and "What friends said". */
+/** Sample friends' ratings of sample places: the Friends feed and "What friends said". All marked as examples. */
 export function sampleFriendRatings(): FriendRating[] {
   const out: FriendRating[] = [];
   const seen = new Set<string>();
@@ -266,7 +267,7 @@ export function sampleFriendRatings(): FriendRating[] {
     const id = `${friend}|${f.key}`;
     if (seen.has(id)) return;
     seen.add(id);
-    out.push({ friend, placeKey: f.key, score, tags: f.tags });
+    out.push({ friend, placeKey: f.key, score, tags: f.tags, example: true });
   };
   for (const item of friendsFeed) push(item.who, item.slug, item.score);
   for (const [slug, d] of Object.entries(placeDetails)) for (const s of d.said) push(s.who, slug, s.score);
@@ -349,6 +350,8 @@ export function tasteItemInfo(item: { slug: string; kind: string; name: string; 
   const hasBeen = /friends? (has|have) been/.test(item.friends);
   const fallback = /new to your friends/i.test(item.friends) ? 'New to your friends' : item.friends;
 
+  // Every friend here is one of the example friends, so their lines say so (owner, 4 Dec 2026).
+  const ex = (name: string) => `${name} (example)`;
   if (stay) {
     const { friend } = parseStaySub(stay.sub);
     return {
@@ -356,17 +359,20 @@ export function tasteItemInfo(item: { slug: string; kind: string; name: string; 
       tasteTag: null,
       friendScore: friend ? stay.score : null,
       friendRecommended: !!friend || hasBeen,
-      note: friend && stay.score != null ? `${friend} stayed and gave it ${stay.score.toFixed(1)}` : fallback,
+      friend,
+      example: !!friend,
+      gem: false,
+      note: friend && stay.score != null ? `${ex(friend)} stayed and gave it ${stay.score.toFixed(1)}` : fallback,
     };
   }
   const tasteTag = item.kind === 'Do' ? doTasteTag(todo?.tag) : item.kind === 'Drink' ? 'nightlife' : 'food';
   if (eat?.from) {
-    return { stay: null, tasteTag, friendScore: eat.score, friendRecommended: true, note: eat.score != null ? `${eat.from} gave it ${eat.score.toFixed(1)}` : `Recommended by ${eat.from}` };
+    return { stay: null, tasteTag, friendScore: eat.score, friendRecommended: true, friend: eat.from, example: true, gem: false, note: eat.score != null ? `${ex(eat.from)} gave it ${eat.score.toFixed(1)}` : `Recommended by ${ex(eat.from)}` };
   }
   if (todo?.from) {
-    return { stay: null, tasteTag, friendScore: null, friendRecommended: true, note: `${todo.gem ? 'Found' : 'Recommended'} by ${todo.from}` };
+    return { stay: null, tasteTag, friendScore: null, friendRecommended: true, friend: todo.from, example: true, gem: !!todo.gem, note: `${todo.gem ? 'Found' : 'Recommended'} by ${ex(todo.from)}` };
   }
-  return { stay: null, tasteTag, friendScore: null, friendRecommended: hasBeen, note: fallback };
+  return { stay: null, tasteTag, friendScore: null, friendRecommended: hasBeen, friend: null, example: false, gem: !!todo?.gem, note: fallback };
 }
 
 /** The kind of taste a thing to do appeals to ("History" → history). */

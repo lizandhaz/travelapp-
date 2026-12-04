@@ -3,6 +3,7 @@ import { findSampleStay, isCitySlug, parseStaySub, stayKind } from './placeFeatu
 import { placeDetails } from './placeDetails';
 import { staysFor } from './placeStays';
 import type { FriendPick, StayCandidate } from './recommend';
+import { getPerson } from './samplePeople';
 import { friendsFeed } from './sample';
 
 /**
@@ -32,26 +33,34 @@ export function relPriceOf(name: string, slug?: string | null): { relPrice: numb
 }
 
 /** A place page's stay in the scorer's terms. */
-export function stayCandidate(stay: { name: string; type: string; sub: string | null; styles?: StayCandidate['styles']; tier?: number | null }, slug: string | null): StayCandidate {
+export function stayCandidate(
+  stay: { name: string; type: string; sub: string | null; styles?: StayCandidate['styles']; tier?: number | null; source?: StayCandidate['source']; stars?: number | null },
+  slug: string | null,
+): StayCandidate {
   const { priceFrom } = parseStaySub(stay.sub);
-  return { name: stay.name, type: stay.type, kind: stayKind(stay.type), priceFrom, typical: slug ? typicalPrice(slug) : null, slug, city: slug ? isCitySlug(slug) : false, styles: stay.styles, tier: stay.tier };
+  return { name: stay.name, type: stay.type, kind: stayKind(stay.type), priceFrom, typical: slug ? typicalPrice(slug) : null, slug, city: slug ? isCitySlug(slug) : false, styles: stay.styles, tier: stay.tier, source: stay.source, stars: stay.stars };
 }
 
 let samplePicks: FriendPick[] | null = null;
-/** The sample friends' stays ("Maya stayed") and restaurant picks, from the place pages and the friends feed. */
+/**
+ * The example friends' stays ("Maya stayed") and restaurant picks, from the place pages and the friends feed. Only the
+ * seven example friends (owner, 4 Dec 2026: "Mum stayed" and "You stayed" in the sample text aren't friends), each
+ * marked as an example.
+ */
 export function sampleFriendPicks(): FriendPick[] {
   if (samplePicks) return samplePicks;
   const out: FriendPick[] = [];
+  const isFriend = (name: string | null): name is string => !!name && !!getPerson(name);
   for (const [slug, d] of Object.entries(placeDetails)) {
     for (const s of d.stays) {
       const { friend } = parseStaySub(s.sub);
-      if (friend) out.push({ friend, kind: 'stay', name: s.name, slug, score: s.score, back: s.score != null ? sampleWouldReturn(s.score) : null });
+      if (isFriend(friend)) out.push({ friend, kind: 'stay', name: s.name, slug, score: s.score, back: s.score != null ? sampleWouldReturn(s.score) : null, example: true });
     }
-    for (const e of d.eats) if (e.from) out.push({ friend: e.from, kind: 'eat', name: e.name, slug, score: e.score, back: e.score != null ? sampleWouldReturn(e.score) : null });
+    for (const e of d.eats) if (isFriend(e.from)) out.push({ friend: e.from, kind: 'eat', name: e.name, slug, score: e.score, back: e.score != null ? sampleWouldReturn(e.score) : null, example: true });
   }
   for (const f of friendsFeed) {
-    if (f.stayName && !out.some((p) => p.friend === f.who && p.name === f.stayName)) {
-      out.push({ friend: f.who, kind: 'stay', name: f.stayName, slug: f.slug || null, score: f.stayScore, back: f.stayScore != null ? sampleWouldReturn(f.stayScore) : null });
+    if (f.stayName && isFriend(f.who) && !out.some((p) => p.friend === f.who && p.name === f.stayName)) {
+      out.push({ friend: f.who, kind: 'stay', name: f.stayName, slug: f.slug || null, score: f.stayScore, back: f.stayScore != null ? sampleWouldReturn(f.stayScore) : null, example: true });
     }
   }
   samplePicks = out;

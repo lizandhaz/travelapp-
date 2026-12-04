@@ -63,9 +63,10 @@ export default function StayPage() {
     setBusy(false);
   }
   // Why, from your hotel taste ("Ikos, a brand you love", "Over your usual budget").
-  // An OpenStreetMap hotel that isn't a brand we know has nothing to score it on (lib/placeStays canScoreStay).
-  const scored = canScoreStay(stay);
-  const verdict = scored ? taste.stayVerdict(stay, slug) : null;
+  // A stay with nothing to judge it on (lib/placeStays canScoreStay) and nothing from you or friends shows "No score yet".
+  const verdict0 = taste.stayVerdict(stay, slug);
+  const scored = canScoreStay(stay) || verdict0.personal;
+  const verdict = scored ? verdict0 : null;
   const why = verdict && (taste.knowsHotels || taste.profile.evidence > 0 || verdict.parts.length) ? { reason: verdict.reason, against: verdict.against } : null;
   const friendScore = friend ? stay.score : null;
   const wouldReturn = friendScore != null ? sampleWouldReturn(friendScore) : null;
@@ -134,7 +135,7 @@ export default function StayPage() {
                   </View>
                 ))}
                 <Text variant="tiny" style={{ marginTop: 2 }}>
-                  Every stay starts at about 7.3, a little more for a higher class of hotel, and these move it. Scores level off above 9.
+                  It starts at {verdict.start.toFixed(1)} for its class, its price for {place.name} and how it got on our list, and these move it. Scores level off above 8.6, so a 9.5 means you’ll love it.
                 </Text>
               </View>
             )}

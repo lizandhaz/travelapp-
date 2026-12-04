@@ -292,7 +292,7 @@ src/
     edit-profile.tsx      Edit profile (owner Nov 2026: handles looked auto-generated): your name and your handle ("@" box; checked as you
                           type: 3–30 letters, numbers or underscores; the database says if it's taken). lib/profiles.ts updateProfile
     privacy.tsx           The privacy policy (plain-English draft; readable signed in or out)
-    join/[code].tsx       Where a board invite link lands (readable signed in or out): signed in → joins with the code and opens the board;
+    join/[code].tsx       Where a board invite link lands (readable signed in or out): signed in → "Join this board?" (Join the board / Not now; never joins without a tap, overnight audit 2) then opens it;
                           signed out → "You’re invited to a board", Join / Log in, and the board opens by itself once you're in
                           (lib/boardInviteLink.ts keeps the code on the phone for 24 h; Home waits with first-time setup meanwhile)
     user/[id].tsx         A real person's profile (owner, Nov 2026), laid out like You: picture, name, @handle · Public/Private profile, follower

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { getFriendTrip, type FriendTrip } from './friendTrips';
 import { countryOf } from './knownPlaces';
 import { monthYear } from './months';
+import { firstName } from './names';
 import { places, type FeedItem } from './sample';
 import { myUserId, supabase } from './supabase';
 import { fetchTrip, fetchTripsOf, fromRow, TRIP_SELECT, tripPhotoUrl, type Trip, type TripRow } from './trips';
@@ -27,7 +28,6 @@ export async function fetchMyPeople(): Promise<Person[]> {
   }));
 }
 
-const firstName = (name: string) => name.trim().split(/\s+/)[0] || name;
 
 /** "2 hours ago", "Yesterday", "3 days ago", "12 Nov". */
 export function postedAgo(iso: string, now = Date.now()): string {

@@ -1,4 +1,5 @@
 import { countryOf } from './knownPlaces';
+import { firstName } from './names';
 import { slugForPlaceName } from './placeStays';
 import { getPlace } from './sample';
 import { boardsOf, getPerson, tripsOf } from './samplePeople';
@@ -60,6 +61,6 @@ export function sampleMap(who: string): PersonMap | null {
   };
   const been = uniquePlaces(tripsOf(person).map((t) => placeOf(t.slug, `/place/${t.slug}`)).filter((p): p is MapPlace => !!p));
   const wish = uniquePlaces((boardsOf(person)[0]?.slugs ?? []).map((slug) => placeOf(slug, `/place/${slug}`)).filter((p): p is MapPlace => !!p));
-  return { name: person.name, first: person.name.split(' ')[0], been, wish, countries: countriesOf(been), locked: false };
+  return { name: person.name, first: firstName(person.name), been, wish, countries: countriesOf(been), locked: false };
 }
 

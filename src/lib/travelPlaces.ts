@@ -5,6 +5,7 @@ import { fetchBoards, fetchBoardsOf, type BoardItem } from './boards';
 import { fetchTripsOfPerson } from './friendsFeed';
 import { fetchProfileCard } from './profiles';
 import { countryOf } from './knownPlaces';
+import { firstName } from './names';
 import { getPlace, places as samplePlaces } from './sample';
 import { countriesIn, fetchMyTrips, type Trip } from './trips';
 import { countriesOf, placeHref, sampleMap, uniquePlaces, type MapPlace, type PersonMap } from './travelMapData';
@@ -76,7 +77,7 @@ export function useTravelPlaces() {
 export async function loadUserMap(userId: string): Promise<PersonMap | null> {
   const card = await fetchProfileCard(userId);
   if (!card) return null;
-  const first = card.name.split(' ')[0];
+  const first = firstName(card.name);
   if (!card.seeStats) return { name: card.name, first, been: [], wish: [], countries: 0, locked: true };
   const person = { userId: card.id, name: card.name, handle: card.handle, avatarPath: card.avatarPath };
   const [trips, boards] = await Promise.all([card.seeTrips ? fetchTripsOfPerson(person) : Promise.resolve([]), card.seeBoards ? fetchBoardsOf(card.id) : Promise.resolve([])]);

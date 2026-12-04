@@ -6,6 +6,7 @@ import { Avatar } from '@/components/Avatar';
 import { Text } from '@/components/Text';
 import { colors, fonts, radius } from '@/constants/theme';
 import { fetchFollows, mutuals, type FollowRow } from '@/lib/friends';
+import { firstName } from '@/lib/names';
 import { COMPANIONS, type Companions } from '@/lib/trips';
 
 /** A friendly face and a few words for each (owner, Nov 2026: "not plain buttons"). */
@@ -123,7 +124,7 @@ export function TagFriends({ value, onChange }: { value: Tagged[]; onChange: (pe
                 })}
               >
                 <Avatar name={p.name} size={28} />
-                <Text style={{ fontFamily: fonts.sansMedium, fontSize: 14, color: colors.ink }}>{p.name.split(' ')[0]}</Text>
+                <Text style={{ fontFamily: fonts.sansMedium, fontSize: 14, color: colors.ink }}>{firstName(p.name)}</Text>
                 {picked && <Text style={{ fontFamily: fonts.sansBold, fontSize: 13, color: colors.action }}>✓</Text>}
               </Pressable>
             );

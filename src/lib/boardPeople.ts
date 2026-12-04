@@ -1,3 +1,5 @@
+import { firstName, isHiddenName } from './names';
+
 /**
  * Shared boards, the parts that are only sums and words (owner, 4 Dec 2026: "invite friends to join a board and edit it
  * with me"). Kept free of the app so tests/boardPeople.test.mjs can check them. The database side is
@@ -19,8 +21,7 @@ export type BoardPerson = {
 export type Hearts = Record<string, { count: number; mine: boolean }>;
 
 /** A name we can't show (rule 3, or a block). */
-export const isHiddenName = (name: string) => name === 'A member' || name === 'Someone';
-export const firstName = (name: string) => (isHiddenName(name) ? name : name.trim().split(/\s+/)[0] || name);
+export { firstName, isHiddenName };
 
 /** Everyone on the board now (owner and members, not invites or people who've left). */
 export const onBoard = (people: BoardPerson[]) => people.filter((p) => p.status === 'member');

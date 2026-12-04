@@ -12,6 +12,7 @@ import { useKeyboardOverlap } from '@/lib/keyboard';
 import { appWidth, colors, fonts, GUTTER, radius } from '@/constants/theme';
 import { countWords, limitWords, TIP_WORDS } from '@/lib/tipLimit';
 import { currentMonth, dayRange, monthYear, nightsBetween, today } from '@/lib/months';
+import { firstName } from '@/lib/names';
 import {
   COMPANIONS,
   deleteTripPhotos,
@@ -366,7 +367,7 @@ export function TripForm({
             <SheetRow
               icon={<PeopleIcon color={colors.ink} />}
               title="Who did you go with?"
-              summary={companions ? [COMPANIONS.find(([id]) => id === companions)?.[1], people.length && companions !== 'solo' ? people.map((p) => p.name.split(' ')[0]).join(', ') : null].filter(Boolean).join(' · ') : undefined}
+              summary={companions ? [COMPANIONS.find(([id]) => id === companions)?.[1], people.length && companions !== 'solo' ? people.map((p) => firstName(p.name)).join(', ') : null].filter(Boolean).join(' · ') : undefined}
               saveLabel="Done"
               open={sheet === 'who'}
               onOpen={() => setSheet('who')}

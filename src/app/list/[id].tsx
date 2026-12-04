@@ -379,25 +379,28 @@ export default function ListScreen() {
         </View>
       </View>
 
-      {/* "+ Add to Crete" (destination) or "+ Add a place" (collection), small, at the top (owner, Nov 2026). */}
-      <View style={{ paddingHorizontal: GUTTER, marginTop: 16, flexDirection: 'row', justifyContent: shared ? 'space-between' : 'flex-end', alignItems: 'center', gap: 10, minHeight: 36 }}>
-        {/* On a shared board: newest first, or most loved (hearts) first. */}
-        {shared && (
-          <View style={{ flexDirection: 'row', gap: 14 }} accessibilityRole="tablist" accessibilityLabel="Order">
-            {([['newest', 'Newest'], ['loved', 'Most loved']] as const).map(([k, t]) => {
-              const on = (k === 'loved') === loved;
-              return (
-                <Pressable key={k} onPress={() => setLoved(k === 'loved')} accessibilityRole="tab" accessibilityState={{ selected: on }} hitSlop={8}>
-                  <Text variant="small" style={{ fontFamily: on ? fonts.sansSemiBold : fonts.sans, color: on ? colors.ink : colors.muted, borderBottomWidth: on ? 2 : 0, borderBottomColor: colors.action, paddingBottom: 2 }}>
-                    {t}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
-        )}
-        {editable && <AddPill label={isDest && dest ? `Add to ${dest.place.name}` : 'Add a place'} onPress={() => setSheet(isDest && dest ? 'spot' : 'place')} />}
-      </View>
+      {/* "+ Add to Crete" (destination) or "+ Add a place" (collection), small, at the top (owner, Nov 2026). Left out when
+          there's nothing to put in it (a board you can only look at), so there's no gap under the photo. */}
+      {(shared || editable) && (
+        <View style={{ paddingHorizontal: GUTTER, marginTop: 16, flexDirection: 'row', justifyContent: shared ? 'space-between' : 'flex-end', alignItems: 'center', gap: 10, minHeight: 36 }}>
+          {/* On a shared board: newest first, or most loved (hearts) first. */}
+          {shared && (
+            <View style={{ flexDirection: 'row', gap: 14 }} accessibilityRole="tablist" accessibilityLabel="Order">
+              {([['newest', 'Newest'], ['loved', 'Most loved']] as const).map(([k, t]) => {
+                const on = (k === 'loved') === loved;
+                return (
+                  <Pressable key={k} onPress={() => setLoved(k === 'loved')} accessibilityRole="tab" accessibilityState={{ selected: on }} hitSlop={8}>
+                    <Text variant="small" style={{ fontFamily: on ? fonts.sansSemiBold : fonts.sans, color: on ? colors.ink : colors.muted, borderBottomWidth: on ? 2 : 0, borderBottomColor: colors.action, paddingBottom: 2 }}>
+                      {t}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          )}
+          {editable && <AddPill label={isDest && dest ? `Add to ${dest.place.name}` : 'Add a place'} onPress={() => setSheet(isDest && dest ? 'spot' : 'place')} />}
+        </View>
+      )}
 
       {isDest ? (
         <View style={{ paddingHorizontal: GUTTER, marginTop: 12, gap: 26 }}>

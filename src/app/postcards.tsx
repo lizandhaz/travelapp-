@@ -4,7 +4,7 @@ import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import { AccentTitle } from '@/components/AccentTitle';
-import { Avatar } from '@/components/Avatar';
+import { Avatar, PersonFace } from '@/components/Avatar';
 import { Face } from '@/components/BoardSharing';
 import { HeartIcon, CommentIcon, AddPersonIcon, PlusIcon } from '@/components/Icons';
 import { Star } from '@/components/Wordmark';
@@ -20,7 +20,6 @@ import { photos } from '@/lib/photos';
 import { fetchMyPostcards, fetchSeenAt, markPostcardsSeen, postcardLine, type LivePostcard } from '@/lib/postcardsLive';
 import { postcards } from '@/lib/postcards';
 import { personHref } from '@/lib/samplePeople';
-import { useTripPhoto } from '@/lib/useTripPhoto';
 
 /**
  * Postcards: what the app calls notifications (product rule 4). Follow requests to answer, then likes and
@@ -228,7 +227,6 @@ export default function Postcards() {
 
 /** One real Postcard: their face, what happened, when; opens your trip (or your followers). */
 function LiveRow({ p, isNew }: { p: LivePostcard; isNew: boolean }) {
-  const face = useTripPhoto(p.avatarPath);
   const icon =
     p.kind === 'like' ? <HeartIcon color={colors.accentDeep} filled size={14} /> : p.kind === 'comment' ? <CommentIcon color={colors.olive} size={14} /> : <AddPersonIcon color={colors.skyDeep} size={14} />;
   const open = () => (p.tripId ? router.push(`/trip/${p.tripId}`) : router.push({ pathname: '/people', params: { tab: 'followers' } }));
@@ -240,7 +238,7 @@ function LiveRow({ p, isNew }: { p: LivePostcard; isNew: boolean }) {
       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colors.line, opacity: pressed ? 0.85 : 1 })}
     >
       <View>
-        <Avatar name={p.name} uri={face} size={44} />
+        <PersonFace name={p.name} avatarPath={p.avatarPath} size={44} />
         <View style={{ position: 'absolute', right: -3, bottom: -3, width: 22, height: 22, borderRadius: 11, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' }}>
           {icon}
         </View>

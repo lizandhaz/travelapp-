@@ -7,8 +7,7 @@ import { follow } from '@/lib/friends';
 import { exampleSuggestions, rankSuggestions, type RankedSuggestion } from '@/lib/suggest';
 import { fetchSuggestedPeople } from '@/lib/suggestedPeople';
 import { useTaste } from '@/lib/taste';
-import { useTripPhoto } from '@/lib/useTripPhoto';
-import { Avatar } from './Avatar';
+import { PersonFace } from './Avatar';
 import { Row } from './cards';
 import { Text } from './Text';
 import { ExampleTag } from './ui';
@@ -48,7 +47,6 @@ export function PopularPeople() {
 }
 
 function PersonCard({ person: p }: { person: RankedSuggestion }) {
-  const uri = useTripPhoto(p.avatarPath);
   const [state, setState] = useState<'none' | 'busy' | 'following' | 'requested'>('none');
   const profile = p.example ? `/person/${p.id}` : `/user/${p.id}`;
   const onFollow = async () => {
@@ -74,7 +72,7 @@ function PersonCard({ person: p }: { person: RankedSuggestion }) {
           <ExampleTag />
         </View>
       )}
-      <Avatar name={p.name} uri={uri} size={56} />
+      <PersonFace name={p.name} avatarPath={p.avatarPath} size={56} />
       <Text numberOfLines={1} style={{ fontFamily: fonts.sansBold, fontSize: 15, lineHeight: 20, color: colors.ink, marginTop: 6 }}>
         {p.name}
       </Text>

@@ -4,7 +4,7 @@ import { Pressable, View } from 'react-native';
 
 import { colors, fonts, radius } from '@/constants/theme';
 import { fetchTripPeople, type TripPerson } from '@/lib/trips';
-import { Avatar } from './Avatar';
+import { PersonFace } from './Avatar';
 import { Text } from './Text';
 
 const isUuid = (id: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
@@ -37,7 +37,7 @@ export function TripPeople({ tripId }: { tripId: string }) {
             accessibilityLabel={`${p.name}. Open their profile`}
             style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 4, paddingRight: 12, paddingVertical: 4, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, backgroundColor: pressed ? colors.sageSoft : colors.card })}
           >
-            <Avatar name={p.name} size={28} />
+            <PersonFace name={p.name} avatarPath={p.avatarPath} size={28} />
             <Text style={{ fontFamily: fonts.sansMedium, fontSize: 14, color: colors.ink }}>{p.name}</Text>
           </Pressable>
         ))}

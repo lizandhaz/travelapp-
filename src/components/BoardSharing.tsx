@@ -5,13 +5,12 @@ import { Modal, Pressable, ScrollView, View } from 'react-native';
 import { APP_NAME } from '@/constants/brand';
 import { colors, fonts, GUTTER } from '@/constants/theme';
 import { useAuth } from '@/lib/auth';
-import { faceStack, firstName, inviteLink, inviteMessage, isHiddenName, ROLE_LABEL, type BoardPerson } from '@/lib/boardPeople';
+import { faceStack, firstName, inviteLink, inviteMessage, ROLE_LABEL, type BoardPerson } from '@/lib/boardPeople';
 import { boardInviteCode, inviteToBoard, leaveBoard, removeBoardMember, setBoardMemberRole, setItemNote } from '@/lib/boardSharing';
 import type { Invitee } from '@/lib/inviteSearch';
 import { useKeyboardOverlap } from '@/lib/keyboard';
 import { shareText } from '@/lib/share';
-import { useTripPhoto } from '@/lib/useTripPhoto';
-import { Avatar } from './Avatar';
+import { PersonFace } from './Avatar';
 import { PeopleSearch } from './PeopleSearch';
 import { Text } from './Text';
 import { Button, Card, Chip, Input, RevealProvider, useFieldReveal } from './ui';
@@ -23,12 +22,7 @@ import { Button, Card, Chip, Input, RevealProvider, useFieldReveal } from './ui'
 
 /** One face: their picture, or initials. */
 export function Face({ person, size = 28, ring = false }: { person: Pick<BoardPerson, 'name' | 'avatarPath'>; size?: number; ring?: boolean }) {
-  const uri = useTripPhoto(person.avatarPath);
-  return (
-    <View style={ring ? { borderRadius: size / 2 + 2, borderWidth: 2, borderColor: colors.card } : undefined}>
-      <Avatar name={isHiddenName(person.name) ? '?' : person.name} uri={uri} size={size} />
-    </View>
-  );
+  return <PersonFace name={person.name} avatarPath={person.avatarPath} size={size} ring={ring} />;
 }
 
 /** Up to four overlapping faces, then "+3". */

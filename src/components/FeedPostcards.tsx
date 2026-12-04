@@ -1,20 +1,16 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { router, type Href } from 'expo-router';
 import { useState } from 'react';
 import { Animated, Easing, Pressable, View } from 'react-native';
 
-import { colors, fonts, GUTTER, radius, appWidth } from '@/constants/theme';
+import { colors, fonts, radius } from '@/constants/theme';
 import { friendTripId, getTrip } from '@/lib/friendTrips';
 import { fitTitle, postcardPlace } from '@/lib/postcardPlace';
 import type { PhotoName } from '@/lib/photos';
 import { getPlace, photoForPlaceName, type FeedItem } from '@/lib/sample';
-import { personHref } from '@/lib/samplePeople';
-import { Avatar } from './Avatar';
 import { PhotoFill, Shade } from './Photo';
 import { PlaceMap } from './PlaceMap';
 import { ScoreStamp } from './ScoreStamp';
 import { Text } from './Text';
-import { TripActions } from './TripActions';
 
 /**
  * Friends' trips as postcards (owner, Nov 2026: chose the flip postcard from three designs; 1 Dec 2026: "everything
@@ -137,42 +133,6 @@ export function PostcardFront({ item, width, height, hint, compact = false, stam
             </Text>
           )}
         </View>
-      </View>
-    </View>
-  );
-}
-
-/** Who posted it: their face and name (→ profile) and when. */
-function Who({ item, profile }: { item: FeedItem; profile?: Href | null }) {
-  const href = profile ?? (personHref(item.who) as Href | null);
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-      <Pressable disabled={!href} onPress={() => href && router.push(href)} accessibilityRole="link" accessibilityLabel={`${item.who}. Open their profile`} hitSlop={6}>
-        <Avatar face={item.face} uri={item.faceUri} name={item.who} size={32} />
-      </Pressable>
-      <Text numberOfLines={1} style={{ flex: 1, fontFamily: fonts.sansSemiBold, fontSize: 15, color: colors.ink }}>
-        {item.who}
-        {!!item.posted && <Text style={{ fontFamily: fonts.sans, fontSize: 13, color: colors.muted }}> · {item.posted}</Text>}
-      </Text>
-    </View>
-  );
-}
-
-const Actions = ({ item }: { item: FeedItem }) => <TripActions id={idOf(item)} who={item.who} place={item.place} slug={item.slug} country={item.country} />;
-
-/**
- * A friend's trip as a postcard you tap to turn over, with who posted it and Like / Comment / Save under it (a friend's
- * trip page). `profile` is where the face goes for a real person (sample friends are found by name).
- */
-export function FlipPostcard({ item, profile, hint = true }: { item: FeedItem; profile?: Href | null; hint?: boolean }) {
-  const width = appWidth() - GUTTER * 2;
-  const height = Math.round(Math.min(380, width * 0.86));
-  return (
-    <View style={{ gap: 12 }}>
-      <FlipCard item={item} width={width} height={height} hint={hint} onPlace={item.slug ? () => router.push(`/place/${item.slug}`) : undefined} />
-      <View style={{ gap: 8, paddingHorizontal: 2 }}>
-        <Who item={item} profile={profile} />
-        <Actions item={item} />
       </View>
     </View>
   );

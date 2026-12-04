@@ -334,7 +334,6 @@ export function Segmented<T extends string>({
 
 /** Soft colour fills from the palette, for cards and bands. */
 export type Tone = 'white' | 'cream' | 'blush' | 'sage' | 'sky';
-export const TONES: Tone[] = ['blush', 'sage', 'sky'];
 export const toneFill = (tone: Tone) =>
   tone === 'cream' ? colors.cream : tone === 'blush' ? colors.blushSoft : tone === 'sage' ? colors.sageSoft : tone === 'sky' ? colors.skySoft : colors.card;
 

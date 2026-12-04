@@ -62,37 +62,9 @@ function useTripSheets({ id, who, place, slug, country }: { id: string; who: str
   return { r, openComments: () => setOpen(true), openSave: () => setSaving(true), sheets };
 }
 
-/** Like, comment on, or save a friend's trip (their trip page). The comments open in a sheet. */
-export function TripActions({ id, who, place, slug, country }: { id: string; who: string; place: string; slug: string; country?: string }) {
-  const { r, openComments, openSave, sheets } = useTripSheets({ id, who, place, slug, country });
-  return (
-    <>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 18 }}>
-        <Action
-          onPress={() => toggleLike(id)}
-          a11y={r.liked ? `Unlike ${who}'s trip` : `Like ${who}'s trip`}
-          selected={r.liked}
-          icon={<HeartIcon color={r.liked ? colors.accentDeep : colors.ink} filled={r.liked} size={21} />}
-          count={r.likes}
-        />
-        <Action onPress={openComments} a11y={`Comments on ${who}'s trip, ${r.comments.length}`} icon={<CommentIcon color={colors.ink} size={21} />} count={r.comments.length} />
-        <View style={{ flex: 1 }} />
-        <Action
-          onPress={openSave}
-          a11y={r.saved ? `Saved. Save options for ${who}'s trip` : `Save ${place} or ${who}'s trip`}
-          selected={r.saved}
-          icon={<BookmarkIcon color={r.saved ? colors.olive : colors.ink} filled={r.saved} size={21} />}
-          text={r.saved ? 'Saved' : 'Save'}
-        />
-      </View>
-      {sheets}
-    </>
-  );
-}
-
 /**
  * A feed post's actions (owner, Nov 2026, after Beli's layout): "14 likes · 2 comments" above a light row of icons:
- * like, comment and share on the left; Want to go (the star) and save on the right.
+ * like, comment and share on the left; save on the right (Want to go was taken off the feed, owner 1 Dec 2026).
  */
 export function FeedActions({
   id,

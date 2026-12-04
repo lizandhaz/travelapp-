@@ -143,8 +143,8 @@ src/
                           after as many lines as fit. Nothing on the back: the card doesn't turn over and has no "Tap to turn over" (the hint is
                           on the first post only). Front and back share one fixed box. **Temporary:** app/postcard-preview.tsx (Settings → Try
                           out → Postcard preview) shows every state (minimal, message only, hotel only, medium, full, country only, long name);
-                          remove once the owner signs off. Earlier (still used on a friend's trip page, FlipPostcard):
-                          is a FlipPostcard (components/FeedPostcards.tsx): the front is the trip's photo, else the place's, else MapFront (a
+                          remove once the owner signs off. Earlier (FlipPostcard, removed with the friend's trip page; overnight audit 2 deleted the code):
+                          the feed was a FlipPostcard (components/FeedPostcards.tsx): the front is the trip's photo, else the place's, else MapFront (a
                           muted map around the place with a terracotta pin and the name), with the score stamp and the month as plain small
                           capitals ("JUN 2026", Postmark; no circle) and "Tap to turn over" (first card only, overnight audit Nov 2026); tapping turns it (Animated rotateY) to a real
                           postcard back (their words | month, place, Stayed at, Their trip →; no "<who> wrote" or stamp since 30 Nov). Who posted it and
@@ -355,7 +355,7 @@ src/
     MonthPill.tsx         Tilted outline pill with a trip month ("JUN 2026")
     Avatar.tsx            Face photo or initials
     cards.tsx             Row, TrendCard, PlaceCard, TasteCard (kept for when "Made for your taste" returns), BoardTile, PhotoBadge, SavedTripCard
-                          (the old FeedCard/TripPostcard were removed in the overnight audit, Nov 2026: the feed uses FlipPostcard)
+                          (the old FeedCard/TripPostcard were removed in the overnight audit, Nov 2026: the feed uses FeedPost + FlipCard)
     explore.tsx           CollectionTile, ItemCard (things without their own photo are soft sage/blush/sky/champagne cards led by the name, the
                           same tone per name, not blush squares), sorting helpers (used by Explore and collection pages)
     lists.tsx             ListCover (photo collage), PlaceThumb, WishStar, WantToGoButton, photoForItem, placeSlugForItem
@@ -748,7 +748,7 @@ From the owner's palette (Nov 2026; toned down slightly later that month: accent
 | `action` | `#636b51` | **Olive, for every filled control** (owner, Nov 2026: "not sure I love the orange boxes"; picked olive from four mocks): the raised + in the tab bar and the active tab, selected chips, segmented switches, filled buttons ("I've been", "Save trip", Follow), Trending rank badges, switches |
 | `accentText` | `#905640` | Small terracotta text: links, taglines, kickers |
 | `olive` | `#636b51` | Olive Grove, a shade deeper so small text passes: stay pins, Want to go / saved |
-| `blushSoft` / `sageSoft` / `skySoft` | `#f5e5de` / `#e8eadd` / `#e7eaeb` | Soft fills for cards and bands (`<Card tone="blush">`, `toneFill()`, `TONES` cycle) |
+| `blushSoft` / `sageSoft` / `skySoft` | `#f5e5de` / `#e8eadd` / `#e7eaeb` | Soft fills for cards and bands (`<Card tone="blush">`, `toneFill()`) |
 | `cream` | `#faf5eb` (same as `card`) | `<Card tone="cream">` (keeps its thin border): place pages' Your score, Add a trip's "How was it?", You's Trips tile, Saved's Want to go card, follow requests (owner Nov 2026: cream, not pink) |
 | `champagneSoft` | `#f3ecde` | Fourth soft card colour (place pages' hotel/restaurant cards) |
 | `skyDeep` | `#5b7389` | Misty sky deep enough for white initials (avatars) |

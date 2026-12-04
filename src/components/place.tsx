@@ -668,10 +668,10 @@ function Faces({ people }: { people: FriendsAtPlace['people'] }) {
 
 /**
  * Your score card on a place page (owner, 30 Nov 2026: "tighten it right up"; 4 Dec 2026: about one line high). The
- * score stamp, "Your score" beside it with a small terracotta "Why 9.5?" under it, and, top right, the friends who've
- * been as small faces and a short count ("1 would go back", lib/friendTrips `goBackShort`; tap for every review; hidden
- * when no friend has been). The stamp or "Why 9.5?" opens "How we worked this out": why (the reasons) and the score's
- * parts. Friends' own scores don't show here.
+ * score stamp, "Your score" beside it, and, top right, the friends who've been as small faces and a short count ("1 would
+ * go back", lib/friendTrips `goBackShort`; tap for every review; hidden when no friend has been). Tapping the stamp (or
+ * "Your score") opens "How we worked this out": why (the reasons) and the score's parts. No ⓘ and no "Why 9.5?" link
+ * (owner removed both, 4 Dec 2026). Friends' own scores don't show here.
  */
 export function YourScore({ result, note, known = true, friends }: { result: PlaceResult; note: string; /** False until we know anything about your taste. */ known?: boolean; friends?: FriendsAtPlace | null }) {
   const [open, setOpen] = useState(false);
@@ -706,16 +706,12 @@ export function YourScore({ result, note, known = true, friends }: { result: Pla
         >
           <ScoreStamp score={result.score} size={fit === 'small' ? 'sm' : 'md'} label={title} />
         </Pressable>
-        <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+        {/* Tapping "Your score" opens the same explanation as the stamp (owner, 4 Dec 2026: no "Why 9.5?" link). */}
+        <Pressable onPress={toggle} accessible={false} style={{ flex: 1, minWidth: 0, alignSelf: 'stretch', justifyContent: 'center' }}>
           <Text variant="subheading" style={{ lineHeight: 22 }}>
             {title}
           </Text>
-          <Pressable onPress={toggle} accessibilityRole="button" accessibilityLabel={`Why ${score}? How we worked this out`} accessibilityState={{ expanded: open }} hitSlop={8} style={({ pressed }) => ({ alignSelf: 'flex-start', opacity: pressed ? 0.6 : 1 })}>
-            <Text variant="link" style={{ fontSize: 13, lineHeight: 18 }}>
-              {open ? 'Hide' : `Why ${score}?`}
-            </Text>
-          </Pressable>
-        </View>
+        </Pressable>
         {friends && short && (
           <Pressable
             onPress={friends.onOpen}

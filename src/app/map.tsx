@@ -77,11 +77,6 @@ export default function MapScreen() {
       ) : (
         <ActivityIndicator color={colors.accent} />
       )}
-      {data && !data.failed && !data.been.length && !data.wish.length && (
-        <Text variant="small" style={{ paddingHorizontal: GUTTER, marginTop: 12 }}>
-          Add trips and save places, and they’ll appear here.
-        </Text>
-      )}
     </Screen>
   );
 }

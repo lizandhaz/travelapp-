@@ -1,10 +1,11 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, View, Modal } from 'react-native';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, View, Modal } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { LockIcon, PencilIcon, PlusIcon, SearchIcon, ShareIcon } from '@/components/Icons';
+import { BoardInviteSheet, Face, FaceStack, MembersSheet, NoteSheet } from '@/components/BoardSharing';
+import { AddPersonIcon, HeartIcon, LockIcon, PencilIcon, PlusIcon, SearchIcon, ShareIcon } from '@/components/Icons';
 import { photoForItem, placeSlugForItem, WishStar } from '@/components/lists';
 import { PhotoFill, Shade } from '@/components/Photo';
 import { ScoreStamp } from '@/components/ScoreStamp';
@@ -18,11 +19,30 @@ import { spotOptions, type SpotOption } from '@/lib/boardSpots';
 import { photos, type PhotoName } from '@/lib/photos';
 import { InviteSheet } from '@/components/InviteSheet';
 import { countryOf } from '@/lib/knownPlaces';
+import { useAuth } from '@/lib/auth';
+import { addedByLine, byLoved, canEdit, firstName, isShared, sharedLabel, type BoardPerson, type BoardRole, type Hearts } from '@/lib/boardPeople';
+import { fetchBoardPeople, fetchHearts, leaveBoard, setHeart } from '@/lib/boardSharing';
 import { useTaste } from '@/lib/taste';
 import { fetchPlaces, placeLabel, type Place } from '@/lib/trips';
 
 const PIN: Record<string, string> = { stay: colors.olive, eat: colors.accent, do: colors.ink };
 const KIND_LABEL: Record<string, string> = { place: 'Place', stay: 'Stay', eat: 'Eat', do: 'Do', gem: 'Hidden gem' };
+
+/**
+ * Shared boards (owner, 4 Dec 2026): who's on it, what you may do, hearts and notes, handed down to every row.
+ * `shared` is false for a board only its owner is on: then rows look as they always did.
+ */
+type ShareCtx = {
+  shared: boolean;
+  canEdit: boolean;
+  people: BoardPerson[];
+  myId: string;
+  hearts: Hearts;
+  loved: boolean;
+  onHeart: (item: BoardItem) => void;
+  onNote: (item: BoardItem) => void;
+};
+const Share = createContext<ShareCtx>({ shared: false, canEdit: true, people: [], myId: '', hearts: {}, loved: false, onHeart: () => {}, onNote: () => {} });
 
 /**
  * One of your boards (owner, Nov 2026: "two types of board"):
@@ -50,25 +70,50 @@ export default function ListScreen() {
   const [spotQuery, setSpotQuery] = useState('');
   // A different place picked on a destination board: asks before making it a collection.
   const [convert, setConvert] = useState<Place | null>(null);
-  const [shared, setShared] = useState<Record<string, { id: string; name: string }[]>>({});
+  const [wishShares, setWishShares] = useState<Record<string, { id: string; name: string }[]>>({});
   const [inviting, setInviting] = useState<BoardItem | null>(null);
+  // Shared boards: who's on it, hearts, the sheets, and the order (newest, or most loved).
+  const { session } = useAuth();
+  const myId = session?.user.id ?? '';
+  const [people, setPeople] = useState<BoardPerson[]>([]);
+  const [hearts, setHearts] = useState<Hearts>({});
+  const [membersOpen, setMembersOpen] = useState(false);
+  const [inviteOpen, setInviteOpen] = useState(false);
+  const [noteFor, setNoteFor] = useState<BoardItem | null>(null);
+  const [loved, setLoved] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
 
+  /** `quiet`: a background refresh (every 15 s on a shared board) that doesn't show errors. */
   const load = useCallback(
-    () =>
+    (quiet = false) =>
       fetchBoard(id)
-        .then((b) => {
+        .then(async (b) => {
+          if (b?.kind === 'list' && myId) {
+            const [p, h] = await Promise.all([fetchBoardPeople(b.id), fetchHearts(b.id, myId)]);
+            setPeople(p);
+            setHearts(h);
+          }
           setBoard(b);
           setError(null);
-          if (b?.kind === 'wish') fetchSharedWishes().then(setShared);
+          if (b?.kind === 'wish') fetchSharedWishes().then(setWishShares);
         })
-        .catch((e: Error) => setError({ message: e.message })),
-    [id],
+        .catch((e: Error) => !quiet && setError({ message: e.message })),
+    [id, myId],
   );
 
   useFocusEffect(
     useCallback(() => {
       load();
     }, [load]),
+  );
+  // Changes by others show up without refreshing: every 15 seconds while a shared board is open (and pull to refresh).
+  const sharedNow = isShared(people);
+  useFocusEffect(
+    useCallback(() => {
+      if (!sharedNow) return;
+      const t = setInterval(() => load(true), 15000);
+      return () => clearInterval(t);
+    }, [sharedNow, load]),
   );
   useEffect(() => {
     fetchPlaces().then(setPlaces);
@@ -83,7 +128,7 @@ export default function ListScreen() {
     setPickerKey((k) => k + 1);
   }
 
-  async function run(work: () => Promise<void>) {
+  async function run(work: () => Promise<unknown>) {
     setBusy(true);
     try {
       await work();
@@ -108,12 +153,20 @@ export default function ListScreen() {
         await run(() => addToBoard(board.id, { ...place, slug }));
         return closeSheet();
       }
+      // Only the owner can change what kind of board it is.
+      if (board.ownerId !== myId) return setNote(`${dest.place.name} is this board’s place. Only ${ownerName} can make it a board of several places.`);
       return setConvert(place);
     }
-    if (findOnBoard(board, place) || destinationGroups(board.items).some((g) => g.item && isSamePlace(g.place, { name: place.name, slug }))) {
-      return setNote(`${placeLabel(place)} is already on this board.`);
+    const there = findOnBoard(board, place) ?? destinationGroups(board.items).find((g) => g.item && isSamePlace(g.place, { name: place.name, slug }))?.item;
+    if (there) {
+      const by = isShared(people) ? addedByLine(there.addedBy, people, myId) : null;
+      return setNote(`${placeLabel(place)} is already on this board${by ? ` (${by.charAt(0).toLowerCase()}${by.slice(1)})` : ''}.`);
     }
-    await run(() => addToBoard(board.id, { ...place, slug }));
+    let result: unknown;
+    await run(async () => {
+      result = await addToBoard(board.id, { ...place, slug });
+    });
+    if (result === 'already') return setNote(`${placeLabel(place)} is already on this board.`);
     closeSheet();
   }
 
@@ -154,17 +207,43 @@ export default function ListScreen() {
     setNote(ok ? null : 'Sharing isn’t available on this device.');
   }
 
-  async function removeList() {
+  async function heart(item: BoardItem) {
+    const was = hearts[item.id] ?? { count: 0, mine: false };
+    setHearts({ ...hearts, [item.id]: { count: was.count + (was.mine ? -1 : 1), mine: !was.mine } }); // feels instant
+    try {
+      await setHeart(item.id, !was.mine, myId);
+    } catch (e) {
+      setError({ message: e instanceof Error ? e.message : 'Something went wrong.' });
+      load(true);
+    }
+  }
+
+  async function leave() {
     if (!board) return;
     setBusy(true);
     try {
-      await deleteBoard(board.id);
-      router.back();
+      await leaveBoard(board.id);
+      goToSaved();
     } catch (e) {
       setError({ message: e instanceof Error ? e.message : 'Something went wrong.' });
       setBusy(false);
     }
   }
+
+  async function removeList() {
+    if (!board) return;
+    setBusy(true);
+    try {
+      await deleteBoard(board.id);
+      goToSaved();
+    } catch (e) {
+      setError({ message: e instanceof Error ? e.message : 'Something went wrong.' });
+      setBusy(false);
+    }
+  }
+
+  const owner = people.find((p) => p.role === 'owner');
+  const ownerName = owner ? firstName(owner.name) : 'the owner';
 
   if (!board) {
     return (
@@ -197,11 +276,33 @@ export default function ListScreen() {
   // On a one-place board, anything from another place (saved before, or from an older app) sits under "Elsewhere".
   const elsewhere = dest ? board.items.filter((i) => (i.kind !== 'place' && !dest.spots.includes(i)) || (i.kind === 'place' && i !== dest.item && !isSamePlace(i, dest.place))) : [];
   const screenW = appWidth();
-  const label = isDest && dest ? [dest.place.name, dest.place.country !== dest.place.name ? dest.place.country : null].filter(Boolean).join(', ') : isWish ? 'Your wish board' : 'Your board';
+  const ownerLabel = board.ownerId !== myId && owner ? `${firstName(owner.name)}’s board` : 'Your board';
+  const label = isDest && dest ? [dest.place.name, dest.place.country !== dest.place.name ? dest.place.country : null].filter(Boolean).join(', ') : isWish ? 'Your wish board' : ownerLabel;
   const destPhoto = dest ? photoForItem({ slug: destSlug, name: dest.place.name }) : null;
+  const isOwner = board.ownerId === myId;
+  const myRole: BoardRole | null = isOwner ? 'owner' : (people.find((p) => p.userId === myId && p.status === 'member')?.role ?? null);
+  const editable = canEdit(myRole);
+  const shared = isShared(people);
+  const shareLine = sharedLabel(people, myId);
+  const others = people.filter((p) => p.status === 'member' && p.userId !== myId).length;
+  const ctx: ShareCtx = { shared, canEdit: editable, people, myId, hearts, loved: shared && loved, onHeart: heart, onNote: setNoteFor };
+  const sortedGroups = ctx.loved ? byLoved(groups.map((g) => ({ ...g, id: g.item?.id ?? `p-${g.place.name}` })), hearts) : groups;
 
   return (
-    <Screen noTopInset>
+    <Share.Provider value={ctx}>
+    <Screen
+      noTopInset
+      refreshControl={
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={async () => {
+            setRefreshing(true);
+            await load();
+            setRefreshing(false);
+          }}
+        />
+      }
+    >
       {/* Cover: the destination's photo (or the one you chose); for a collection, its places as a collage */}
       <View style={{ minHeight: screenW * 0.92, backgroundColor: colors.sand, paddingTop: insets.top + 10, paddingBottom: 22, justifyContent: 'space-between' }}>
         <Cover items={board.items} cover={board.cover ?? destPhoto} isWish={isWish} name={board.name} />
@@ -211,9 +312,17 @@ export default function ListScreen() {
             <IconCircle label="Share this board" onPress={share} style={{ borderWidth: 0 }}>
               <ShareIcon color={colors.ink} />
             </IconCircle>
-            <IconCircle label="Edit this board" onPress={() => router.push({ pathname: '/list/new', params: { id: board.id } })} style={{ borderWidth: 0 }}>
-              <PencilIcon color={colors.ink} />
-            </IconCircle>
+            {/* Invite (the owner), or see who's on it (members). Want to go has its own "Going with someone?". */}
+            {!isWish && (isOwner || shared) && (
+              <IconCircle label={isOwner && !shared ? 'Invite a friend to this board' : 'Who’s on this board'} onPress={() => (isOwner && !shared ? setInviteOpen(true) : setMembersOpen(true))} style={{ borderWidth: 0 }}>
+                <AddPersonIcon color={colors.ink} />
+              </IconCircle>
+            )}
+            {isOwner && (
+              <IconCircle label="Edit this board" onPress={() => router.push({ pathname: '/list/new', params: { id: board.id } })} style={{ borderWidth: 0 }}>
+                <PencilIcon color={colors.ink} />
+              </IconCircle>
+            )}
           </View>
         </View>
         <View style={{ paddingHorizontal: GUTTER, marginTop: 24 }}>
@@ -228,19 +337,54 @@ export default function ListScreen() {
           </Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4, flexWrap: 'wrap' }}>
             <Text variant="small" style={{ color: colors.onDark }}>
-              {boardCounts(board.items, board.layout)} ·
+              {boardCounts(board.items, board.layout)}
+              {shared && shareLine ? '' : ' ·'}
             </Text>
-            {board.visibility === 'private' && <LockIcon color={colors.onDark} size={12} />}
-            <Text variant="small" style={{ color: colors.onDark }}>
-              {board.visibility === 'friends' ? 'Followers can see' : 'Just me'}
-            </Text>
+            {shared && shareLine ? (
+              // "You + Haz" / "Shared with 3" with their faces; tap to see who's on it.
+              <Pressable
+                onPress={() => setMembersOpen(true)}
+                accessibilityRole="button"
+                accessibilityLabel={`${shareLine}${board.visibility === 'friends' ? ', followers can see' : ''}. See who’s on this board`}
+                hitSlop={8}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}
+              >
+                <FaceStack people={people} size={22} />
+                <Text variant="small" style={{ color: colors.onDark, fontFamily: fonts.sansSemiBold }}>
+                  {shareLine}
+                  {board.visibility === 'friends' ? ' · Followers can see' : ''}
+                </Text>
+              </Pressable>
+            ) : (
+              <>
+                {board.visibility === 'private' && <LockIcon color={colors.onDark} size={12} />}
+                <Text variant="small" style={{ color: colors.onDark }}>
+                  {board.visibility === 'friends' ? 'Followers can see' : 'Just me'}
+                </Text>
+              </>
+            )}
           </View>
         </View>
       </View>
 
       {/* "+ Add to Crete" (destination) or "+ Add a place" (collection), small, at the top (owner, Nov 2026). */}
-      <View style={{ paddingHorizontal: GUTTER, marginTop: 16, flexDirection: 'row', justifyContent: 'flex-end' }}>
-        <AddPill label={isDest && dest ? `Add to ${dest.place.name}` : 'Add a place'} onPress={() => setSheet(isDest && dest ? 'spot' : 'place')} />
+      <View style={{ paddingHorizontal: GUTTER, marginTop: 16, flexDirection: 'row', justifyContent: shared ? 'space-between' : 'flex-end', alignItems: 'center', gap: 10, minHeight: 36 }}>
+        {/* On a shared board: newest first, or most loved (hearts) first. */}
+        {shared && (
+          <View style={{ flexDirection: 'row', gap: 14 }} accessibilityRole="tablist" accessibilityLabel="Order">
+            {([['newest', 'Newest'], ['loved', 'Most loved']] as const).map(([k, t]) => {
+              const on = (k === 'loved') === loved;
+              return (
+                <Pressable key={k} onPress={() => setLoved(k === 'loved')} accessibilityRole="tab" accessibilityState={{ selected: on }} hitSlop={8}>
+                  <Text variant="small" style={{ fontFamily: on ? fonts.sansSemiBold : fonts.sans, color: on ? colors.ink : colors.muted, borderBottomWidth: on ? 2 : 0, borderBottomColor: colors.action, paddingBottom: 2 }}>
+                    {t}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        )}
+        {editable && <AddPill label={isDest && dest ? `Add to ${dest.place.name}` : 'Add a place'} onPress={() => setSheet(isDest && dest ? 'spot' : 'place')} />}
       </View>
 
       {isDest ? (
@@ -249,7 +393,7 @@ export default function ListScreen() {
             <EmptyCard
               title={dest ? `Your ${dest.place.name} board` : 'Choose the place'}
               line={dest ? `Add hotels, restaurants and things to do in ${dest.place.name}.` : 'Add the place this board is about, then its hotels, restaurants and things to do.'}
-              primary={dest ? { title: `Add to ${dest.place.name}`, onPress: () => setSheet('spot') } : { title: 'Choose a place', onPress: () => setSheet('place') }}
+              primary={!editable ? undefined : dest ? { title: `Add to ${dest.place.name}`, onPress: () => setSheet('spot') } : { title: 'Choose a place', onPress: () => setSheet('place') }}
               secondary={destSlug ? { title: `Open ${dest!.place.name}`, onPress: () => router.push(`/place/${destSlug}`) } : undefined}
             />
           ) : (
@@ -263,11 +407,13 @@ export default function ListScreen() {
                   <SpotRow key={x.id} item={x} onRemove={() => remove(x.id)} showPlace />
                 ))}
               </Card>
-              <Text variant="small">These aren’t in {dest?.place.name}. Make this board a collection to give each place its own section.</Text>
-              <Button title="Make it a collection" kind="outline" size="sm" disabled={busy} onPress={() => run(async () => {
-                await updateBoard(board.id, { layout: 'collection' });
-                if (dest && !dest.item) await addToBoard(board.id, { name: dest.place.name, country: dest.place.country, slug: dest.place.slug });
-              })} />
+              <Text variant="small">These aren’t in {dest?.place.name}. {isOwner ? 'Make this board a collection to give each place its own section.' : `${ownerName} can make this board a collection to give each place its own section.`}</Text>
+              {isOwner && (
+                <Button title="Make it a collection" kind="outline" size="sm" disabled={busy} onPress={() => run(async () => {
+                  await updateBoard(board.id, { layout: 'collection' });
+                  if (dest && !dest.item) await addToBoard(board.id, { name: dest.place.name, country: dest.place.country, slug: dest.place.slug });
+                })} />
+              )}
             </View>
           )}
           {!!destSlug && dest && dest.spots.length > 0 && (
@@ -291,16 +437,16 @@ export default function ListScreen() {
             <EmptyCard
               title="Nothing here yet"
               line={isWish ? 'Places you’d love to go. Tap “Want to go” on any place page, or add one here.' : 'Add the places for this board. Each gets its own section, with the hotels, restaurants and things to do you save there.'}
-              primary={{ title: 'Add a place', onPress: () => setSheet('place') }}
+              primary={editable ? { title: 'Add a place', onPress: () => setSheet('place') } : undefined}
             />
           ) : (
-            groups.map((g) => (
+            sortedGroups.map((g) => (
               <DestinationSection
                 key={g.item?.id ?? `p-${g.place.name}`}
                 group={g}
                 width={screenW - GUTTER * 2}
                 onRemove={remove}
-                withPeople={g.item ? shared[g.item.id]?.map((p) => p.name) : undefined}
+                withPeople={g.item ? wishShares[g.item.id]?.map((p) => p.name) : undefined}
                 onInvite={isWish && g.item ? () => setInviting(g.item) : undefined}
               />
             ))
@@ -313,11 +459,11 @@ export default function ListScreen() {
           itemId={inviting.id}
           place={inviting.name}
           visible
-          already={shared[inviting.id]?.map((p) => p.id)}
+          already={wishShares[inviting.id]?.map((p) => p.id)}
           onClose={() => setInviting(null)}
           onDone={() => {
             setInviting(null);
-            fetchSharedWishes().then(setShared);
+            fetchSharedWishes().then(setWishShares);
           }}
         />
       )}
@@ -327,7 +473,29 @@ export default function ListScreen() {
         {!!note && !sheet && <Text variant="small">{note}</Text>}
       </View>
 
-      {!isWish && (
+      {!isWish && !isOwner && myRole && (
+        // Anyone invited can leave; what they added stays.
+        <View style={{ paddingHorizontal: GUTTER, marginTop: 26, alignItems: 'center' }}>
+          {!confirming ? (
+            <Pressable onPress={() => setConfirming(true)} accessibilityRole="button" hitSlop={10}>
+              <Text variant="link">Leave this board</Text>
+            </Pressable>
+          ) : (
+            <Notice tone="info">
+              <Text variant="strong">Leave “{board.name}”?</Text>
+              <Text variant="small" style={{ marginBottom: 12 }}>
+                It won’t be in your Saved any more. Anything you added stays on the board.
+              </Text>
+              <View style={{ flexDirection: 'row', gap: 12 }}>
+                <Button title="Stay" kind="outline" style={{ flex: 1 }} onPress={() => setConfirming(false)} />
+                <Button title={busy ? 'Leaving…' : 'Leave'} kind="accent" style={{ flex: 1 }} disabled={busy} onPress={leave} />
+              </View>
+            </Notice>
+          )}
+        </View>
+      )}
+
+      {!isWish && isOwner && (
         <View style={{ paddingHorizontal: GUTTER, marginTop: 26, alignItems: 'center' }}>
           {!confirming ? (
             <Pressable onPress={() => setConfirming(true)} accessibilityRole="button" hitSlop={10}>
@@ -337,7 +505,7 @@ export default function ListScreen() {
             <Notice>
               <Text variant="strong">Delete “{board.name}”?</Text>
               <Text variant="small" style={{ marginBottom: 12 }}>
-                The board and everything on it will be removed. Your trips aren’t affected. This can’t be undone.
+                The board and everything on it will be removed{others > 0 ? `, for the ${others === 1 ? 'other person' : `${others} other people`} on it too (they’ll get a Postcard)` : ''}. Your trips aren’t affected. This can’t be undone.
               </Text>
               <View style={{ flexDirection: 'row', gap: 12 }}>
                 <Button title="Keep it" kind="outline" style={{ flex: 1 }} onPress={() => setConfirming(false)} />
@@ -389,9 +557,44 @@ export default function ListScreen() {
           </ScrollView>
         </KeyboardAvoidingView>
       </Modal>
+
+      {!isWish && (
+        <>
+          <MembersSheet
+            visible={membersOpen}
+            boardId={board.id}
+            boardName={board.name}
+            people={people}
+            isOwner={isOwner}
+            onClose={() => setMembersOpen(false)}
+            onInvite={() => {
+              setMembersOpen(false);
+              setInviteOpen(true);
+            }}
+            onChanged={() => load(true)}
+            onLeft={() => {
+              setMembersOpen(false);
+              goToSaved();
+            }}
+          />
+          {isOwner && <BoardInviteSheet visible={inviteOpen} boardId={board.id} boardName={board.name} people={people} onClose={() => setInviteOpen(false)} onDone={() => load(true)} />}
+          <NoteSheet
+            item={noteFor}
+            onClose={() => setNoteFor(null)}
+            onSaved={() => {
+              setNoteFor(null);
+              load(true);
+            }}
+          />
+        </>
+      )}
     </Screen>
+    </Share.Provider>
   );
 }
+
+/** Back where you came from, or to Saved when the board was opened directly (from a Postcard, say). */
+const goToSaved = () => (router.canGoBack() ? router.back() : router.replace('/saved'));
 
 /** The small outline "+ Add…" pill. */
 function AddPill({ label, onPress }: { label: string; onPress: () => void }) {
@@ -412,7 +615,7 @@ function AddPill({ label, onPress }: { label: string; onPress: () => void }) {
 }
 
 /** What to do with an empty board. */
-function EmptyCard({ title, line, primary, secondary }: { title: string; line: string; primary: { title: string; onPress: () => void }; secondary?: { title: string; onPress: () => void } }) {
+function EmptyCard({ title, line, primary, secondary }: { title: string; line: string; primary?: { title: string; onPress: () => void }; secondary?: { title: string; onPress: () => void } }) {
   return (
     <Card tone="cream" style={{ padding: 22, alignItems: 'center', gap: 10 }}>
       <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: colors.sageSoft, alignItems: 'center', justifyContent: 'center' }}>
@@ -425,7 +628,7 @@ function EmptyCard({ title, line, primary, secondary }: { title: string; line: s
         {line}
       </Text>
       <View style={{ flexDirection: 'row', gap: 10, marginTop: 4 }}>
-        <Button title={primary.title} kind="dark" size="sm" onPress={primary.onPress} />
+        {!!primary && <Button title={primary.title} kind="dark" size="sm" onPress={primary.onPress} />}
         {!!secondary && <Button title={secondary.title} kind="outline" size="sm" onPress={secondary.onPress} />}
       </View>
     </Card>
@@ -446,10 +649,12 @@ function SectionLabel({ colour, label }: { colour: string; label: string }) {
 
 /** A place's saved spots under Where to stay / Where to eat / Things to do. */
 function SpotSections({ spots, onRemove, slug, compact = false }: { spots: BoardItem[]; onRemove: (id: string) => void; slug: string | null; compact?: boolean }) {
+  const share = useContext(Share);
   return (
     <View style={{ gap: compact ? 12 : 22 }}>
       {SPOT_SECTIONS.map((s) => {
-        const list = spots.filter((x) => s.kinds.includes(x.kind));
+        const kinds = spots.filter((x) => s.kinds.includes(x.kind));
+        const list = share.loved ? byLoved(kinds, share.hearts) : kinds;
         if (!list.length) return null;
         return (
           <View key={s.key} style={{ gap: 8 }}>
@@ -481,6 +686,7 @@ function DestinationSection({
   onInvite?: () => void;
 }) {
   const taste = useTaste();
+  const share = useContext(Share);
   const slug = group.place.slug && placeSlugForItem({ slug: group.place.slug, name: group.place.name }) ? group.place.slug : placeSlugForItem({ slug: null, name: group.place.name });
   const photo = group.place.name ? photoForItem({ slug, name: group.place.name, id: group.item?.id }) : null;
   const score = slug ? taste.forSlug(slug)?.score : null;
@@ -529,7 +735,7 @@ function DestinationSection({
             </View>
           </View>
         </Pressable>
-        {!!group.item && (
+        {!!group.item && share.canEdit && (
           <Pressable
             onPress={() => onRemove(group.item!.id)}
             hitSlop={8}
@@ -555,7 +761,76 @@ function DestinationSection({
           )}
         </View>
       )}
+      {!!group.item && <ItemFooter item={group.item} withHeart />}
       {n > 0 && <SpotSections spots={group.spots} onRemove={onRemove} slug={slug} compact />}
+    </View>
+  );
+}
+
+/** A heart on a shared board: tap to love it (again to take it back), with how many have. */
+function HeartButton({ item }: { item: BoardItem }) {
+  const share = useContext(Share);
+  const h = share.hearts[item.id] ?? { count: 0, mine: false };
+  return (
+    <Pressable
+      onPress={() => share.onHeart(item)}
+      accessibilityRole="button"
+      accessibilityState={{ selected: h.mine }}
+      accessibilityLabel={`${h.mine ? 'You love' : 'Love'} ${item.name}${h.count ? `, ${h.count} ${h.count === 1 ? 'heart' : 'hearts'}` : ''}`}
+      hitSlop={8}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 4, minWidth: 32, height: 32, justifyContent: 'center' }}
+    >
+      <HeartIcon color={h.mine ? colors.accentDeep : colors.muted} filled={h.mine} size={19} />
+      {h.count > 0 && <Text style={{ fontFamily: fonts.sansSemiBold, fontSize: 13, color: h.mine ? colors.accentDeep : colors.muted }}>{h.count}</Text>}
+    </Pressable>
+  );
+}
+
+/**
+ * Under something on a shared board: "Added by Haz" with their face, "Add a note" for people who can edit, and the
+ * note itself ("Go in June" · Haz). On a board only you are on, just the note (if there is one).
+ */
+function ItemFooter({ item, withHeart = false }: { item: BoardItem; withHeart?: boolean }) {
+  const share = useContext(Share);
+  const by = share.shared ? addedByLine(item.addedBy, share.people, share.myId) : null;
+  const byPerson = share.people.find((p) => p.userId === item.addedBy);
+  const noteWho = item.note && share.shared && item.noteBy ? (item.noteBy === share.myId ? 'you' : firstName(share.people.find((p) => p.userId === item.noteBy)?.name ?? '')) : null;
+  const addNote = share.shared && share.canEdit && !item.note;
+  if (!by && !item.note && !addNote && !(withHeart && share.shared)) return null;
+  return (
+    <View style={{ gap: 6 }}>
+      {(!!by || addNote || (withHeart && share.shared)) && (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 24 }}>
+          {!!byPerson && <Face person={byPerson} size={18} />}
+          {!!by && (
+            <Text variant="tiny" numberOfLines={1} style={{ flexShrink: 1 }}>
+              {by}
+            </Text>
+          )}
+          {addNote && (
+            <Pressable onPress={() => share.onNote(item)} accessibilityRole="button" accessibilityLabel={`Add a note to ${item.name}`} hitSlop={8}>
+              <Text variant="tiny" style={{ color: colors.accentText, fontFamily: fonts.sansSemiBold }}>
+                {by ? '· ' : ''}Add a note
+              </Text>
+            </Pressable>
+          )}
+          <View style={{ flex: 1 }} />
+          {withHeart && share.shared && <HeartButton item={item} />}
+        </View>
+      )}
+      {!!item.note && (
+        <Pressable
+          disabled={!share.canEdit}
+          onPress={() => share.onNote(item)}
+          accessibilityRole={share.canEdit ? 'button' : 'text'}
+          accessibilityLabel={`Note${noteWho ? ` from ${noteWho}` : ''}: ${item.note}${share.canEdit ? '. Tap to edit' : ''}`}
+          style={{ borderLeftWidth: 2, borderLeftColor: colors.sage, paddingLeft: 10, paddingVertical: 2 }}
+        >
+          <Text variant="small" style={{ fontFamily: fonts.displayItalic, color: colors.ink }}>
+            “{item.note}”{noteWho ? <Text variant="tiny"> · {noteWho}</Text> : null}
+          </Text>
+        </Pressable>
+      )}
     </View>
   );
 }
@@ -611,6 +886,7 @@ function Cover({ items, cover, isWish, name }: { items: BoardItem[]; cover: stri
 
 /** A saved hotel, restaurant or thing to do: tap to open it (a hotel's page, else its place); × to remove. */
 function SpotRow({ item, onRemove, slug, showPlace = false, first = false }: { item: BoardItem; onRemove: () => void; slug?: string | null; showPlace?: boolean; first?: boolean }) {
+  const share = useContext(Share);
   const place = slug ?? item.parentSlug ?? item.slug;
   const open = () => {
     if (!place) return;
@@ -618,7 +894,8 @@ function SpotRow({ item, onRemove, slug, showPlace = false, first = false }: { i
     else router.push(`/place/${place}`);
   };
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 11, borderTopWidth: first ? 0 : 1, borderTopColor: colors.sand }}>
+    <View style={{ paddingVertical: 11, gap: 6, borderTopWidth: first ? 0 : 1, borderTopColor: colors.sand }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
       <Pressable
         disabled={!place}
         onPress={open}
@@ -635,10 +912,15 @@ function SpotRow({ item, onRemove, slug, showPlace = false, first = false }: { i
           </Text>
         )}
       </Pressable>
+      {share.shared && <HeartButton item={item} />}
       {/* A 32-point box (48 with its slop), so the thin × is easy to hit. */}
-      <Pressable onPress={onRemove} accessibilityRole="button" accessibilityLabel={`Remove ${item.name} from this board`} hitSlop={8} style={{ width: 32, height: 32, alignItems: 'center', justifyContent: 'center' }}>
-        <Text style={{ fontFamily: fonts.sansSemiBold, fontSize: 18, color: colors.muted }}>×</Text>
-      </Pressable>
+      {share.canEdit && (
+        <Pressable onPress={onRemove} accessibilityRole="button" accessibilityLabel={`Remove ${item.name} from this board`} hitSlop={8} style={{ width: 32, height: 32, alignItems: 'center', justifyContent: 'center' }}>
+          <Text style={{ fontFamily: fonts.sansSemiBold, fontSize: 18, color: colors.muted }}>×</Text>
+        </Pressable>
+      )}
+    </View>
+    <ItemFooter item={item} />
     </View>
   );
 }

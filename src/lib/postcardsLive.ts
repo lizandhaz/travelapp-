@@ -1,5 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react';
 
+import { fetchBoardPostcards, type BoardPostcard } from './boardSharing';
 import { supabase } from './supabase';
 
 /**
@@ -54,20 +55,23 @@ const setUnread = (n: number) => {
   listeners.forEach((l) => l());
 };
 
-/** How many Postcards are new to you: newer than when you last looked, plus follow requests waiting. */
-export function unreadCount(list: LivePostcard[], seenAt: string | null): number {
-  return list.filter((p) => p.kind === 'follow_request' || !seenAt || p.createdAt > seenAt).length;
+/** Waiting for an answer: these stay counted until you answer them. */
+const waiting = (p: { kind: string }) => p.kind === 'follow_request' || p.kind === 'board_invite';
+
+/** How many Postcards are new to you: newer than when you last looked, plus follow requests and board invites waiting. */
+export function unreadCount(list: { kind: string; createdAt: string }[], seenAt: string | null): number {
+  return list.filter((p) => waiting(p) || !seenAt || p.createdAt > seenAt).length;
 }
 
 /** Reloads the unread count (Home calls this when it comes into view). */
 export async function refreshUnread(): Promise<void> {
-  const [list, seenAt] = await Promise.all([fetchMyPostcards(), fetchSeenAt()]);
-  setUnread(unreadCount(list, seenAt));
+  const [list, boards, seenAt] = await Promise.all([fetchMyPostcards(), fetchBoardPostcards(), fetchSeenAt()]);
+  setUnread(unreadCount([...list, ...boards], seenAt));
 }
 
-/** Marks everything seen (opening Postcards). Follow requests still count until answered. */
-export async function markPostcardsSeen(list: LivePostcard[]): Promise<void> {
-  setUnread(list.filter((p) => p.kind === 'follow_request').length);
+/** Marks everything seen (opening Postcards). Follow requests and board invites still count until answered. */
+export async function markPostcardsSeen(list: LivePostcard[], boards: BoardPostcard[] = []): Promise<void> {
+  setUnread([...list, ...boards].filter(waiting).length);
   await supabase.rpc('mark_postcards_seen');
 }
 

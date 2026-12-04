@@ -2,7 +2,7 @@
 
 Postcard is a holiday-rating **phone app**. Friends rate holiday **destinations** and **where they stayed** (hotel, Airbnb, villa and so on) out of 10, and add photos, food picks and top tips.
 
-**Status:** an **Expo (React Native)** app. **Followers see each other's "Followers" trips** (Step C, Nov 2026), and Home's friends feed shows them. It switched from a Next.js website in Nov 2026, and the website is still in git history before that change. Real accounts work through Supabase (6-digit email code + age check). **Trips are real:** "Add a trip" (the **+** in the tab bar) saves to Supabase, and You and the trip page show your own trips with edit and delete. **Lists are real too:** Saved holds your "Want to go" list and lists you make, and You has a travel map of where you've been and want to go. **The look and layout follow the owner's design prototype** (Claude artifact "XYZX without planning", https://claude.ai/artifact/3BfDhqqSC7Dp16yq5iR8vc) and the build plan made from it ("XYZX: build plan from the preview", https://claude.ai/artifact/PyyNwD1ztjQaUSEZhujhgQ). Everything except your own trips and lists (Home's picks and Friends feed, Explore, place pages, Postcards) is **sample content from that prototype** in `src/lib/sample.ts` (91 places, each with details: the prototype's 40, 26 more added for the owner's "photo ready" places on 25 Nov 2026, then Santorini, Mykonos, Rhodes, Zakynthos, Athens, Barcelona, Seville, Marbella, Menorca, Porto, Lanzarote, Madrid, Rome, Gran Canaria, Ibiza, Sardinia, Lake Garda, Cinque Terre, Florence, Nice, Provence, Monaco, Bordeaux, Malta and Croatia; all but South Africa have a map). The roadmap is in `docs/plan.md`.
+**Status:** an **Expo (React Native)** app. **Followers see each other's "Followers" trips** (Step C, Nov 2026), and Home's friends feed shows them. It switched from a Next.js website in Nov 2026, and the website is still in git history before that change. Real accounts work through Supabase (6-digit email code + age check). **Trips are real:** "Add a trip" (the **+** in the tab bar) saves to Supabase, and You and the trip page show your own trips with edit and delete. **Lists are real too:** Saved holds your "Want to go" list and lists you make, and You has a travel map of where you've been and want to go. **Boards can be shared** (owner, 4 Dec 2026): invite friends to edit a board with you (see "Shared boards" under Accounts and database). **The look and layout follow the owner's design prototype** (Claude artifact "XYZX without planning", https://claude.ai/artifact/3BfDhqqSC7Dp16yq5iR8vc) and the build plan made from it ("XYZX: build plan from the preview", https://claude.ai/artifact/PyyNwD1ztjQaUSEZhujhgQ). Everything except your own trips and lists (Home's picks and Friends feed, Explore, place pages, Postcards) is **sample content from that prototype** in `src/lib/sample.ts` (91 places, each with details: the prototype's 40, 26 more added for the owner's "photo ready" places on 25 Nov 2026, then Santorini, Mykonos, Rhodes, Zakynthos, Athens, Barcelona, Seville, Marbella, Menorca, Porto, Lanzarote, Madrid, Rome, Gran Canaria, Ibiza, Sardinia, Lake Garda, Cinque Terre, Florence, Nice, Provence, Monaco, Bordeaux, Malta and Croatia; all but South Africa have a map). The roadmap is in `docs/plan.md`.
 
 **App name:** **COVARA** ("Covara" in sentences; owner, 3 Dec 2026; before that COVA (23 Nov 2026), ATLO, and the placeholder XYZX). It lives in **one place**, `src/constants/brand.json` (`appName`). Code uses `APP_NAME` from `src/constants/brand.ts`, and `app.config.ts` reads the same JSON for the name under the icon. Never type the app's name anywhere else. (The project was originally called "Postcard"; that's still the Expo `slug` and the repo's history, and the notifications feature is still called "Postcards".)
 
@@ -168,7 +168,9 @@ src/
                           with anything entered, the ×, Edit's back arrow and the phone's back all ask "Discard this trip?" (DiscardPrompt:
                           Keep editing / Discard) via expo-router's usePreventRemove. After saving it's replaced by the new trip
     (tabs)/saved.tsx      Saved ("Your boards"; lists are called **boards** in the UI, owner Nov 2026, though the code and database still
-                          say boards/lists): your Want to go board and your own boards ("Made by you"; new boards only from "+ New board" at the top, with a line when there are none), and
+                          say boards/lists): your Want to go board and your own boards ("Made by you"; new boards only from "+ New board" at the top, with a line when there are none;
+                          a board you share says "Shared with N"), **Shared with you** (invites with Accept / Decline, then boards friends shared
+                          with you, the owner's face on the tile, "From Haz" as "Haz’s"; "Join a board with a code" → JoinBoardSheet), and
                           Friends' trips you've saved (SavedTripCard grid)
     (tabs)/profile.tsx    You (built from components/profile.tsx). **Every profile is laid out like a clean travel journal** (owner, Nov 2026: "too
                           many boxes, chips and buttons competing"): white space and hairlines instead of bordered cards, at most one clear action
@@ -206,6 +208,14 @@ src/
                           **collection**: each place as its own section (photo banner with your score, country · N saved spots, ×) with its
                           spots grouped underneath; places known only from their spots get a section too; counts "3 destinations · 8 spots";
                           Want to go is always a collection ("With Maya" / "+ Invite"). Empty boards suggest what to add. Delete at the bottom
+                          **Shared boards** (owner, 4 Dec 2026): the header's person+ icon invites (owner; once shared it opens "Who's on this
+                          board"); the privacy line becomes faces + "You + Haz" / "Shared with 3" (lib/boardPeople.ts `sharedLabel`, tap → the
+                          members sheet). On a shared board each place, hotel and restaurant shows "Added by Haz" with their face, a heart with
+                          its count, "Add a note" (editors) and the note ("Go in spring" · Haz); Newest / Most loved switch beside "+ Add";
+                          viewers get no + or ×; editors can't change the board's type, name, cover or people; members "Leave this board"
+                          (what they added stays), the owner's Delete says the others will be told. Changes by others show every 15 s while
+                          it's open, and on pull to refresh. Everything for sharing is in components/BoardSharing.tsx (Face, FaceStack,
+                          MembersSheet, BoardInviteSheet, NoteSheet, JoinBoardSheet)
     list/new.tsx          New board: "What's this board for?" cards (A trip to one place / A collection of places); one place → pick it (the
                           name, cover and label come from it); name, cover photo (the place's photos first; the default tile is the place's
                           photo or "Collage"), who can see. Edit (?id=) can change the type (one place only with at most one place on it;
@@ -224,9 +234,11 @@ src/
                           The map has a fixed pixel size (`mapSize()`: app width less gutters, height from the aspect ratio) and is framed on
                           all your places whatever the tab, so switching tabs only changes which pins show (owner Nov 2026: it used to squash)
     save.tsx              "Save to a board" from a place page (or a hotel/restaurant/thing to do's bookmark: ?kind=stay|eat|do|gem
-                          &parent=<place>&parentSlug=): tick boards (Want to go first), + New board
+                          &parent=<place>&parentSlug=): tick boards (Want to go first), then "Shared with you" boards you can edit, + New board
     postcards.tsx         Postcards, opened from Home's paper-plane button (badge = lib/postcardsLive unread: newer than when you last
-                          opened Postcards, plus follow requests). Follow requests (Accept / Decline right there), then "Your trips and
+                          opened Postcards, plus follow requests and board invites). **Board invites** (Accept → the board / Decline), and in
+                          "Your trips, boards and followers" "Haz joined …", "Haz added 3 places to …" (one per person, board and day), "Sam
+                          deleted …" (lib/boardSharing.ts fetchBoardPostcards). Follow requests (Accept / Decline right there), then "Your trips and
                           followers" (real, Step H: likes and comments on your trips → your trip; new followers → People), new ones dotted;
                           then "From friends": the sample postcards (ones about a friend's trip open the friend's profile, the rest the place).
                           Requests are no longer shown on You (owner, Nov 2026)
@@ -642,6 +654,31 @@ docs/plan.md              Step-by-step plan
   board's place is its place item, or the place its spots are in. Existing boards were sorted once: everything in one place → destination
   (and its old chosen cover cleared so the destination's photo shows), two or more places or empty → collection; boards' order kept.
   save.tsx: saving something from another place to a one-place board makes it a collection (keeping its place as a section).
+- **Shared boards** (`20261212120000_shared_boards.sql`, owner 4 Dec 2026; tested on local Postgres incl. refusals, with 1, 2 and 21 people):
+  - `board_members` (board_id, user_id, role editor/viewer, status invited/member, invited_by, via_code, joined_at). Read your own rows and
+    your boards' rows; changes only via functions: `invite_to_board(board, users[], role)` (owner only; people you know, follow either way
+    accepted; never Want to go; 20 people a board), `respond_board_invite(board, accept)` (decline deletes), `leave_board`,
+    `remove_board_member`, `set_board_member_role` (owner only).
+  - Join codes: `board_invites` (one 8-character code a board, letters and numbers without 0/O/1/I/L; nobody reads the table directly, so
+    followers who can see a board can't see its code). `board_invite_code(board, 'get'|'new'|'off')` (owner); `join_board_with_code(code)`
+    joins as an editor and returns the board id, or **null for a wrong code** (not an error, so the try is kept: 10 wrong a hour, in
+    `board_code_tries`). Rule 3: if either the joiner or the owner is under 18, they must already follow each other one way or the other.
+    Expo Go can't open app links, so the share text has the code to type in (Saved → Join a board with a code), not a link.
+  - `board_items.added_by` (set by a trigger to whoever added it; `owner_id` is now always the **board's owner**, so taste, the map,
+    trending and account deletion work as before, and an editor deleting their account leaves their places), `note` / `note_by` (≤ 280,
+    only via `set_board_item_note`, editors and the owner). `board_item_votes` (hearts; members and the owner; the trigger fills board_id).
+  - `board_role()` / `is_board_member()` / `can_edit_board()`; `can_see_board` adds members; policies let editors insert and delete items
+    and members read the board. Only the owner updates or deletes the board (the old owner-only policies). A board set to "Just me" is seen
+    only by its owner and members.
+  - `board_people(board)` (members only): owner, members, open invites (owner only) and people who left but added, noted or hearted
+    something ('former', so "Added by" keeps a name). Names via `board_name_for()`: "Someone" across a block, **"A member" for an under-18
+    you don't know** (rule 3; no handle or picture either). `my_board_memberships()` (Saved) and `my_board_postcards()` (invites, joins,
+    grouped adds, deleted boards; alongside my_postcards). `can_see_photo` adds the faces of people you share a board with.
+  - Deleting a board writes a `board_notices` row for each member (a Postcard); blocking someone takes them off your boards and you off
+    theirs. Rule 6: shared boards are lists of places, hotels and restaurants with hearts and notes; no dates, itineraries or bookings.
+  - App: lib/boardSharing.ts (calls; reads quietly return nothing before the database update), lib/boardPeople.ts (pure:
+    labels, faces, "Added by", most loved, codes, invite text; tests/boardPeople.test.mjs). boards.ts asks for the new columns and falls
+    back to the old ones if they're missing; `addToBoard` returns 'already' for a duplicate (the board page says "already on this board").
 - **Place views** (`20261124120000_place_views.sql`): `place_views` (owner_id + place_slug, views, seconds, first/last viewed). Owner-only: select and delete directly; recording only via `record_place_view(slug, name, country, seconds)` (security definer, own row only, at most 600 s a visit). The place page records a visit when you leave it (3 s minimum, `lib/views.ts`). Settings → Your matches: "Use the places I look at" (stored on the phone; off = nothing recorded or used) and "Clear the places I've looked at". Mention viewing history in the privacy policy (plan Step J).
 - **Testing without Supabase access:** run `npx expo start --web`, and in Playwright use `page.route('https://<project>.supabase.co/**', …)` to stand in for `/auth/v1/otp`, `/auth/v1/verify` and `/rest/v1/...`. This exercises the real supabase-js code.
 

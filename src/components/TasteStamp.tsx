@@ -56,7 +56,7 @@ export function TasteStamp({ tag, i = 0, size = 'md', matched = false }: { tag: 
             <TasteIcon tag={tag} size={size === 'sm' ? 25 : 28} color={colors.stampInk} strokeWidth={1.5} />
           </View>
         </Animated.View>
-        <Text numberOfLines={1} style={{ fontFamily: fonts.sansSemiBold, fontSize: size === 'sm' ? 9.5 : 10, lineHeight: size === 'sm' ? 12 : 13, letterSpacing: 0.8, color: colors.ink, textTransform: 'uppercase', maxWidth: s + 14 }}>
+        <Text numberOfLines={1} maxFontSizeMultiplier={1.4} style={{ fontFamily: fonts.sansSemiBold, fontSize: size === 'sm' ? 9.5 : 10, lineHeight: size === 'sm' ? 12 : 13, letterSpacing: 0.8, color: colors.ink, textTransform: 'uppercase', maxWidth: s + 14 }}>
           {name}
         </Text>
       </View>

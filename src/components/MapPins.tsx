@@ -183,8 +183,8 @@ export function MapPins({
             importantForAccessibility="no-hide-descendants"
             style={{ position: 'absolute', left: box.x + dx, top: box.y + dy, width: box.w, height: box.h, alignItems: 'center', justifyContent: 'center' }}
           >
-            <View style={{ maxWidth: box.w, paddingHorizontal: 6, height: 18, borderRadius: 6, justifyContent: 'center', backgroundColor: on ? colors.ink : colors.bg, borderWidth: on ? 0 : StyleSheet.hairlineWidth, borderColor: colors.line }}>
-              <Text numberOfLines={1} style={{ fontFamily: fonts.sansSemiBold, fontSize: 11, lineHeight: 14, color: on ? colors.onDark : colors.ink }}>
+            <View style={{ maxWidth: box.w, paddingHorizontal: 6, minHeight: 18, borderRadius: 6, justifyContent: 'center', backgroundColor: on ? colors.ink : colors.bg, borderWidth: on ? 0 : StyleSheet.hairlineWidth, borderColor: colors.line }}>
+              <Text numberOfLines={1} maxFontSizeMultiplier={1.3} style={{ fontFamily: fonts.sansSemiBold, fontSize: 11, lineHeight: 14, color: on ? colors.onDark : colors.ink }}>
                 {s.n === stay ? `Your stay · ${s.name}` : s.name}
               </Text>
             </View>

@@ -14,7 +14,7 @@ import { ScoreStamp } from '@/components/ScoreStamp';
 import { TasteStamp } from '@/components/TasteStamp';
 import { Text } from '@/components/Text';
 import { BackButton, Button, Card, Screen, SectionHeader } from '@/components/ui';
-import { colors, fonts, GUTTER, appWidth, radius } from '@/constants/theme';
+import { colors, fonts, GUTTER, appWidth, PHOTO_TEXT_SHADOW, radius } from '@/constants/theme';
 import { countryOf } from '@/lib/knownPlaces';
 import { placeDetails } from '@/lib/placeDetails';
 import { friendsBack, goBackLine } from '@/lib/friendTrips';
@@ -101,8 +101,11 @@ export default function PlaceScreen() {
           <BackButton onPhoto />
         </View>
         <View style={{ paddingHorizontal: GUTTER, marginTop: 24 }}>
-          <Text style={{ fontFamily: fonts.displayBold, fontSize: 46, lineHeight: 50, color: colors.onDark }}>{place.name}</Text>
-          <Text variant="body" style={{ color: colors.onDark }}>
+          {/* A soft shadow keeps the name readable on bright photos (overnight audit 2). */}
+          <Text accessibilityRole="header" style={{ fontFamily: fonts.displayBold, fontSize: 46, lineHeight: 50, color: colors.onDark, ...PHOTO_TEXT_SHADOW }}>
+            {place.name}
+          </Text>
+          <Text variant="body" style={{ color: colors.onDark, ...PHOTO_TEXT_SHADOW }}>
             {place.region}
           </Text>
         </View>

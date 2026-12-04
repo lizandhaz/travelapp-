@@ -5,6 +5,7 @@ import { Animated, Easing, Pressable, View } from 'react-native';
 import { colors, fonts, radius } from '@/constants/theme';
 import { friendTripId, getTrip } from '@/lib/friendTrips';
 import { fitTitle, postcardPlace } from '@/lib/postcardPlace';
+import { formatScore } from '@/lib/score';
 import type { PhotoName } from '@/lib/photos';
 import { getPlace, photoForPlaceName, type FeedItem } from '@/lib/sample';
 import { PhotoFill, Shade } from './Photo';
@@ -47,7 +48,19 @@ function photoOf(item: FeedItem): { photo: PhotoName | null; uri: string | null 
   if (item.photoUri) return { photo: null, uri: item.photoUri };
   return { photo: item.photo ?? getPlace(item.slug)?.photo ?? photoForPlaceName(item.place), uri: null };
 }
-const label = (item: FeedItem) => `${item.who}'s ${item.place} trip, ${item.month}${item.posted ? `, posted ${item.posted.toLowerCase()}` : ''}. ${item.score.toFixed(1)} out of 10`;
+const label = (item: FeedItem) => `${item.who}'s ${item.place} trip, ${item.month}${item.posted ? `, posted ${item.posted.toLowerCase()}` : ''}. ${formatScore(item.score)} out of 10`;
+
+/** What the back says, read out once it's turned over (screen readers can't see the drawn card; overnight audit 2). */
+function backLabel(b: BackInfo): string {
+  return [
+    b.message && `They wrote: ${b.message}`,
+    b.stay && `Stayed at ${b.stay}`,
+    b.eats.length > 0 && `Ate at ${b.eats.join(' and ')}`,
+    b.tip && `Top tip: ${b.tip}`,
+  ]
+    .filter(Boolean)
+    .join('. ');
+}
 
 /** "Jun 2026" → ["JUN", "2026"]. */
 function monthBits(month: string): [string, string] {
@@ -164,7 +177,8 @@ export function FlipCard({ item, width, height, hint = true, stamp = true, stamp
     <Pressable
       onPress={flip}
       accessibilityRole="button"
-      accessibilityLabel={`${label(item)}. ${back ? 'Turn back to the photo' : 'Turn over to read it'}`}
+      accessibilityLabel={back ? `${label(item)}. ${backLabel(info)}` : `${label(item)}. Turn over to read it`}
+      accessibilityHint={back ? 'Turns back to the photo' : undefined}
       accessibilityState={{ expanded: back }}
       accessibilityActions={onPlace ? [{ name: 'activate' }, { name: 'openPlace', label: `Open ${postcardPlace(item).title}` }] : undefined}
       onAccessibilityAction={(e) => (e.nativeEvent.actionName === 'openPlace' ? onPlace?.() : flip())}

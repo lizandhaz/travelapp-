@@ -173,7 +173,7 @@ export function IconCircle({
       {children}
       {badge > 0 && (
         <View style={styles.badge}>
-          <Text style={{ fontFamily: fonts.sansBold, fontSize: 10, color: colors.card }}>{badge}</Text>
+          <Text maxFontSizeMultiplier={1.3} style={{ fontFamily: fonts.sansBold, fontSize: 10, color: colors.bg }}>{badge}</Text>
         </View>
       )}
     </Pressable>
@@ -461,7 +461,7 @@ export function ExampleTag({ onPhoto = false }: { onPhoto?: boolean }) {
       accessibilityLabel="Example"
       style={{ alignSelf: 'center', borderRadius: radius.pill, paddingHorizontal: 7, paddingVertical: 1, backgroundColor: onPhoto ? 'rgba(255,255,255,0.22)' : colors.sand }}
     >
-      <Text style={{ fontFamily: fonts.sansSemiBold, fontSize: 10, letterSpacing: 0.6, color: onPhoto ? colors.onDark : colors.muted }}>EXAMPLE</Text>
+      <Text maxFontSizeMultiplier={1.4} style={{ fontFamily: fonts.sansSemiBold, fontSize: 10, letterSpacing: 0.6, color: onPhoto ? colors.onDark : colors.stampInk }}>EXAMPLE</Text>
     </View>
   );
 }

@@ -48,7 +48,7 @@ export default function LogIn() {
 
   return (
     <AuthFrame>
-      <Text variant="title" style={{ marginTop: 36, textAlign: 'center' }}>
+      <Text variant="title" accessibilityRole="header" style={{ marginTop: 36, textAlign: 'center' }}>
         Welcome back
       </Text>
       <Text variant="bodySoft" style={{ marginTop: 8, textAlign: 'center' }}>

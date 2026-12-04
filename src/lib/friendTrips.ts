@@ -135,3 +135,17 @@ export function goBackLine(people: { who: string; back: boolean | null }[]): str
   if (yes) return `${yes} of ${n} friends would go back`;
   return `${n} friends have been`;
 }
+
+/**
+ * The same count, short enough for the corner of the score card (owner, 4 Dec 2026: "small, compact, top right"): the
+ * faces say who, so the words only count: "1 would go back", "3 would go back", "1 of 2 would go back", "2 have been",
+ * "1 has been"; null when no friend has been.
+ */
+export function goBackShort(people: { who: string; back: boolean | null }[]): string | null {
+  const n = people.length;
+  if (!n) return null;
+  const yes = people.filter((p) => p.back === true).length;
+  if (yes === n) return `${n} would go back`;
+  if (yes) return `${yes} of ${n} would go back`;
+  return n === 1 ? '1 has been' : `${n} have been`;
+}

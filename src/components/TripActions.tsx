@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
-import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { Keyboard, LayoutAnimation, Modal, Platform, Pressable, ScrollView, View, StyleSheet } from 'react-native';
+import { useRef, useState, type ComponentRef } from 'react';
+import { Modal, Pressable, ScrollView, View, StyleSheet } from 'react-native';
 
 import { colors, fonts, GUTTER } from '@/constants/theme';
+import { useKeyboardOverlap } from '@/lib/keyboard';
 import { sampleCountry } from '@/lib/placeFeatures';
 import { addComment, toggleLike, toggleSavedTrip, useReactions } from '@/lib/reactions';
 import { Avatar } from './Avatar';
@@ -237,34 +238,6 @@ export function TripLikesAndComments({ id }: { id: string }) {
   );
 }
 
-
-/**
- * How far the keyboard covers this view, so the box to write in can sit at the bottom and rise above the keyboard
- * (owner, Nov 2026: "comments down the bottom, but it mustn't get blocked"). KeyboardAvoidingView doesn't work inside an
- * iOS page sheet, so this measures where the view ends on screen and where the keyboard starts (also right on iPad,
- * where the sheet floats in the middle).
- */
-function useKeyboardOverlap(ref: React.RefObject<ComponentRef<typeof View> | null>) {
-  const [overlap, setOverlap] = useState(0);
-  useEffect(() => {
-    const ios = Platform.OS === 'ios';
-    const show = Keyboard.addListener(ios ? 'keyboardWillChangeFrame' : 'keyboardDidShow', (e) => {
-      ref.current?.measureInWindow((_x, y, _w, h) => {
-        if (ios) LayoutAnimation.configureNext(LayoutAnimation.create(e.duration || 250, 'keyboard', 'opacity'));
-        setOverlap(Math.max(0, y + h - e.endCoordinates.screenY));
-      });
-    });
-    const hide = Keyboard.addListener(ios ? 'keyboardWillHide' : 'keyboardDidHide', (e) => {
-      if (ios) LayoutAnimation.configureNext(LayoutAnimation.create(e.duration || 250, 'keyboard', 'opacity'));
-      setOverlap(0);
-    });
-    return () => {
-      show.remove();
-      hide.remove();
-    };
-  }, [ref]);
-  return overlap;
-}
 
 /** The comments sheet: comments, newest at the bottom, and the box to write in along the bottom edge. */
 function CommentSheet({

@@ -289,7 +289,10 @@ src/
                           link (lib/notForMe.ts; "You said it's not for you · Undo"). The score card gives the main reason and opens "How we
                           worked this out": each part with its points (recommend.ts), not the friend's line (their own row below says it)
                           Prices are rough sample "from" figures (shown as "from about £X"), not live; each place's staysFrom = its cheapest stay
-    trip/[id]/index.tsx   One of your trips (title sized with fitWordSize/fitLines beside the stamp; the month pill on the photo, With / How long
+    trip/[id]/index.tsx   One of your trips. Header (owner, 4 Dec 2026): your cover photo, else the place's photo, else **the place on the
+                          map** (components/PlaceMap.tsx, the same map as postcard fronts, with a soft white fade at the bottom and ink text);
+                          the title and the small country label follow lib/postcardPlace.ts (a country on its own shows once; also "Also on
+                          this trip"). (Title sized with fitWordSize/fitLines beside the stamp; the month pill on the photo, With / How long
                           below, and "When" only for trips with exact dates; one quiet line: how it was · would go back · who can see it); "Likes and comments" (TripLikesAndComments:
                           who liked it, comments, reply box; hidden until there are some); at the bottom a "More about <place>" card with
                           the place photo (when it has a page), then Share (terracotta, share icon) and Edit (outline, pencil) side by side, and a quiet
@@ -298,7 +301,13 @@ src/
     trip/[id]/edit.tsx    Edit a trip (same TripForm, prefilled)
     +not-found.tsx        "Lost in the post"
   components/
-    ui.tsx                Screen (+ `useScrollLock()`: sliders call it while dragging so the page holds still, owner Nov 2026), PageTitle, SectionHeader, IconCircle, BackButton, Button (dark/accent/outline, optional icon),
+    ui.tsx                **Keyboard** (owner, 4 Dec 2026: the hotel box hid behind the sheet's heading while typing): every `Input` asks the
+                          page it's on to scroll it to just below the top of what's visible when focused (`useRevealField`; pages provide it
+                          with `useFieldReveal` + `RevealProvider`, or `<Screen revealFields>`), so the box is never under a heading or the
+                          keyboard and its suggestions get the room under it. Add a trip's question pages (TripForm `SheetPage`) make room for
+                          the keyboard with lib/keyboard.ts `useKeyboardOverlap` (measured on screen), never KeyboardAvoidingView, which gets
+                          the overlap wrong in an iOS page sheet; the main Add a trip page relies on Screen's automaticallyAdjustKeyboardInsets
+                          alone (the extra KeyboardAvoidingView was removed). Screen (+ `useScrollLock()`: sliders call it while dragging so the page holds still, owner Nov 2026), PageTitle, SectionHeader, IconCircle, BackButton, Button (dark/accent/outline, optional icon),
                           Input (optional icon), Field, Chip, Segmented, Card (tone: white/blush/sage/sky), Notice, ErrorNotice
     profile.tsx           Shared by every profile (see (tabs)/profile.tsx): ProfileBar + BarIcon, ProfileTop, QuietLink, FollowRow, ProfileStats,
                           TasteLine, BoardCard (BOARD_TILE), LovedHotelsBoard / LovedHotelsCover, TripsSection (one menu for order + year, the
@@ -373,6 +382,10 @@ src/
                           no bounce) and gives a light haptic tap (expo-haptics selectionAsync, not on web). `isFocused` comes from the
                           router, so links, Postcards and back keep it right. Role tab + selected (and aria-selected for web) inside a
                           tablist; the + is a plain button, never active; tabs ≥ 50 points tall
+    PlaceMap.tsx          A trip's place on the map in the profile travel map's style (sage land, cream-to-white sea, the terracotta pin):
+                          zoomed to the region around a town (~28° across) or to a whole country for a country-only trip; lib/placeMapView.ts
+                          (pure; tests/placeMapView.test.mjs; big countries' extents by hand, others from their towns). The trip page's header and
+                          every postcard front without a photo (PostcardFront: feed, profile grids, saved trips; it replaced MapBackdrop)
     TasteStamp.tsx        One taste as a postage stamp (profiles' "Your taste" and destination pages): sizes md 58 / sm 52, tilt by position,
                           `matched` = stronger sage, thud then taste/[tag]. Drawings in TasteIcons.tsx (21 stamps incl. Nature leaf, Romance glasses,
                           Adventure balloon)

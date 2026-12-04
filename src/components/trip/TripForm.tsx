@@ -1,13 +1,14 @@
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { usePreventRemove } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Switch, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
+import { Modal, Pressable, ScrollView, Switch, View } from 'react-native';
 
 import { AccentTitle } from '@/components/AccentTitle';
 import { BedIcon, BulbIcon, CalendarIcon, ChevronIcon, ForkIcon, ImageIcon, LockIcon, MoonIcon, NoteIcon, PeopleIcon, PlusIcon, CloseIcon } from '@/components/Icons';
 import { Text } from '@/components/Text';
-import { BackButton, Button, Card, Chip, ErrorNotice, IconCircle, Input, Notice, PageTitle, Screen } from '@/components/ui';
+import { BackButton, Button, Card, Chip, ErrorNotice, IconCircle, Input, Notice, PageTitle, RevealProvider, Screen, useFieldReveal } from '@/components/ui';
+import { useKeyboardOverlap } from '@/lib/keyboard';
 import { appWidth, colors, fonts, GUTTER, radius } from '@/constants/theme';
 import { countWords, limitWords, TIP_WORDS } from '@/lib/tipLimit';
 import { currentMonth, dayRange, monthYear, nightsBetween, today } from '@/lib/months';
@@ -294,8 +295,10 @@ export function TripForm({
   const restSummary = named.length === 1 ? named[0].name.trim() : named.length > 1 ? `${named.length} restaurants` : undefined;
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <Screen>
+    // No KeyboardAvoidingView here: Screen already makes room for the keyboard, and the two together left too little
+    // space for "Where did you go?" and its suggestions (owner, 4 Dec 2026). revealFields keeps the box you're typing in
+    // near the top.
+    <Screen revealFields>
         {back && (
           <View style={{ paddingHorizontal: GUTTER, paddingTop: 12 }}>
             <BackButton />
@@ -572,8 +575,7 @@ export function TripForm({
 
           <View style={{ marginTop: 6 }}>{saveButton}</View>
         </View>
-      </Screen>
-    </KeyboardAvoidingView>
+    </Screen>
   );
 }
 
@@ -652,27 +654,47 @@ function SheetRow({
         <ChevronIcon color={colors.muted} />
       </Pressable>
       <Modal visible={open} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: colors.bg }}>
-          <View style={{ alignItems: 'center', paddingTop: 10 }}>
-            <View style={{ width: 40, height: 5, borderRadius: 3, backgroundColor: colors.line }} />
-          </View>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: GUTTER, paddingTop: 16, paddingBottom: 6 }}>
-            <View style={{ width: 22, alignItems: 'center' }}>{icon}</View>
-            <Text variant="heading" accessibilityRole="header" style={{ flex: 1 }}>
-              {title}
-            </Text>
-          </View>
-          <ScrollView contentContainerStyle={{ padding: GUTTER, gap: 14, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
-            {children}
-          </ScrollView>
-          {saveLabel && (
-            <View style={{ paddingHorizontal: GUTTER, paddingTop: 8, paddingBottom: 30 }}>
-              <Button title={saveLabel} kind="dark" size="lg" onPress={onClose} />
-            </View>
-          )}
-        </KeyboardAvoidingView>
+        <SheetPage icon={icon} title={title} saveLabel={saveLabel} onClose={onClose}>
+          {children}
+        </SheetPage>
       </Modal>
     </>
+  );
+}
+
+/**
+ * The page a question opens on (owner, 4 Dec 2026: "whichever field I'm typing in always stays fully visible above the
+ * keyboard"): the heading stays at the top, the answers scroll under it, and the Save button sits above the keyboard.
+ * The keyboard's overlap is measured on screen (lib/keyboard.ts; KeyboardAvoidingView got it wrong in a page sheet), and
+ * a focused text box is scrolled to just below the heading (useFieldReveal), with the room under it for suggestions.
+ */
+function SheetPage({ icon, title, saveLabel, onClose, children }: { icon: React.ReactNode; title: string; saveLabel?: string; onClose: () => void; children: React.ReactNode }) {
+  const root = useRef<ComponentRef<typeof View>>(null);
+  const overlap = useKeyboardOverlap(root);
+  const { scrollRef, contentRef, reveal } = useFieldReveal();
+  return (
+    <View ref={root} style={{ flex: 1, backgroundColor: colors.bg, paddingBottom: overlap }}>
+      <View style={{ alignItems: 'center', paddingTop: 10 }}>
+        <View style={{ width: 40, height: 5, borderRadius: 3, backgroundColor: colors.line }} />
+      </View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: GUTTER, paddingTop: 16, paddingBottom: 10 }}>
+        <View style={{ width: 22, alignItems: 'center' }}>{icon}</View>
+        <Text variant="heading" accessibilityRole="header" style={{ flex: 1 }}>
+          {title}
+        </Text>
+      </View>
+      <ScrollView ref={scrollRef} style={{ flex: 1 }} contentContainerStyle={{ padding: GUTTER, paddingTop: 8, paddingBottom: 24 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive">
+        <RevealProvider reveal={reveal} content={contentRef}>
+          <View style={{ gap: 14 }}>{children}</View>
+        </RevealProvider>
+      </ScrollView>
+      {saveLabel && (
+        // Closer to the keyboard while it's up (the home bar is under it), so more of the answers show.
+        <View style={{ paddingHorizontal: GUTTER, paddingTop: 8, paddingBottom: overlap ? 10 : 30 }}>
+          <Button title={saveLabel} kind="dark" size="lg" onPress={onClose} />
+        </View>
+      )}
+    </View>
   );
 }
 

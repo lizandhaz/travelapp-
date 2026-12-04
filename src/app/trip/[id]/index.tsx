@@ -1,12 +1,14 @@
 import { Link, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ChevronIcon, ForkIcon, PencilIcon, ShareIcon } from '@/components/Icons';
 import { placeSlugForItem } from '@/components/lists';
 import { MonthPill } from '@/components/MonthPill';
+import { PlaceMap } from '@/components/PlaceMap';
 import { TripLikesAndComments } from '@/components/TripActions';
 import { PhotoFill, PhotoTile, Shade } from '@/components/Photo';
 import { ScoreStamp } from '@/components/ScoreStamp';
@@ -15,6 +17,7 @@ import { BackButton, Button, Card, ErrorNotice, Notice, Screen } from '@/compone
 import { colors, fonts, GUTTER, radius, appWidth } from '@/constants/theme';
 import { dayOf, MONTH_NAMES_SHORT, monthIndexOf, monthYear, yearOf } from '@/lib/months';
 import { fitLines, fitWordSize } from '@/lib/fit';
+import { postcardPlace } from '@/lib/postcardPlace';
 import { countryOf } from '@/lib/knownPlaces';
 import { getPlace, photoForPlaceName } from '@/lib/sample';
 import { scoreWord } from '@/lib/score';
@@ -33,6 +36,7 @@ export default function TripScreen() {
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<{ message: string } | null>(null);
   const [shareNote, setShareNote] = useState<string | null>(null);
+  const [headerSize, setHeaderSize] = useState<number | null>(null);
   const cover = trip?.photoPaths[0] ?? null;
   const photoUrl = useTripPhoto(cover);
 
@@ -91,8 +95,15 @@ export default function TripScreen() {
   const guide = placeSlugForItem({ slug: null, name: main.name });
   const screenW = appWidth();
   const h = screenW * 0.95;
+  // The map fills the header, which grows for a long name.
+  const headerH = headerSize ?? Math.round(h);
   // Big, but each word on one line and clear of the score stamp (lib/fit.ts).
-  const titleSize = fitWordSize(main.name, screenW - GUTTER * 2 - 100, 46, 28);
+  const { title, label } = postcardPlace({ place: main.name, country: main.country });
+  const titleSize = fitWordSize(title, screenW - GUTTER * 2 - 100, 46, 28);
+  // The header: your cover photo, else the place's photo, else the map.
+  const placePhoto = cover ? null : photoForPlaceName(main.name, trip.id);
+  const onMap = !cover && !placePhoto;
+  const ink = onMap ? colors.ink : colors.onDark;
   // One quiet line: how it was and who can see it. Not "1 stay · 2 restaurants · 1 tip", which are the sections just below.
   const summary = [
     trip.note ? scoreWord(trip.score) : null,
@@ -103,21 +114,34 @@ export default function TripScreen() {
   return (
     <Screen noTopInset>
       {/* The back button and the title stack, so a long title grows the header instead of running into the button. */}
-      <View style={{ minHeight: h, paddingTop: insets.top + 10, paddingBottom: 46, justifyContent: 'space-between' }}>
-        <PhotoFill uri={photoUrl} photo={cover ? null : photoForPlaceName(main.name, trip.id)} label={main.name} />
-        <Shade strength={0.55} />
+      <View onLayout={(e) => setHeaderSize(Math.round(e.nativeEvent.layout.height))} style={{ minHeight: h, paddingTop: insets.top + 10, paddingBottom: 46, justifyContent: 'space-between' }}>
+        {onMap ? (
+          // No photo of the trip or the place: the place on the map, like the travel map on profiles (owner, 4 Dec 2026:
+          // the plain pink header looked unfinished), with a soft fade at the bottom so the name and stamp read clearly.
+          <>
+            <PlaceMap place={main.name} country={countryOf(main)} width={screenW} height={headerH} />
+            <LinearGradient colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.85)', colors.bg]} locations={[0, 0.6, 1]} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: Math.round(headerH * 0.5) }} />
+          </>
+        ) : (
+          <>
+            <PhotoFill uri={photoUrl} photo={cover ? null : placePhoto} label={main.name} />
+            <Shade strength={0.55} />
+          </>
+        )}
         <View style={{ paddingHorizontal: GUTTER, alignItems: 'flex-start' }}>
-          <BackButton onPhoto />
+          <BackButton onPhoto={!onMap} />
         </View>
         <View style={{ paddingHorizontal: GUTTER, marginTop: 24, flexDirection: 'row', alignItems: 'flex-end', gap: 12 }}>
           <View style={{ flex: 1, gap: 8 }}>
-            <MonthPill month={monthYear(trip.month).toUpperCase()} onPhoto />
-            <Text {...fitLines(main.name)} style={{ fontFamily: fonts.displayBold, fontSize: titleSize, lineHeight: Math.round(titleSize * 1.05), color: colors.onDark }}>
-              {main.name}
+            <MonthPill month={monthYear(trip.month).toUpperCase()} onPhoto={!onMap} />
+            {/* The place as the title and its country as the small label, never the same name twice (lib/postcardPlace.ts,
+                the same rule as every postcard): "Canada" on its own shows once. */}
+            <Text {...fitLines(title)} style={{ fontFamily: fonts.displayBold, fontSize: titleSize, lineHeight: Math.round(titleSize * 1.05), color: ink }}>
+              {title}
             </Text>
-            {!!countryOf(main) && (
-              <Text variant="body" style={{ color: colors.onDark }}>
-                {countryOf(main)}
+            {!!label && (
+              <Text variant="label" style={{ color: ink, opacity: onMap ? 0.8 : 0.95 }}>
+                {label}
               </Text>
             )}
           </View>
@@ -163,18 +187,21 @@ export default function TripScreen() {
         {more.length > 0 && (
           <Section title="Also on this trip">
             <Card>
-              {more.map((s, i) => (
+              {more.map((s, i) => {
+                const stop = postcardPlace({ place: s.name, country: s.country });
+                return (
                 <View
                   key={`${s.name}-${i}`}
                   style={{ flexDirection: 'row', alignItems: 'center', padding: 14, borderTopWidth: i ? 1 : 0, borderTopColor: colors.line }}
                 >
                   <View style={{ flex: 1 }}>
-                    <Text variant="strong">{s.name}</Text>
-                    {!!countryOf(s) && <Text variant="tiny">{countryOf(s)}</Text>}
+                    <Text variant="strong">{stop.title}</Text>
+                    {!!stop.label && <Text variant="tiny">{stop.label}</Text>}
                   </View>
                   {s.nights ? <Text variant="small">{s.nights === 1 ? '1 night' : `${s.nights} nights`}</Text> : null}
                 </View>
-              ))}
+                );
+              })}
             </Card>
           </Section>
         )}

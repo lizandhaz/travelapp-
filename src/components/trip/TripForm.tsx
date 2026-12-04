@@ -811,7 +811,7 @@ function PhotoThumb({
         {uri && <Image source={{ uri }} style={{ width: '100%', height: '100%' }} contentFit="cover" pointerEvents="none" />}
       </View>
       {cover && !lifted && (
-        <View pointerEvents="none" style={{ position: 'absolute', left: 6, bottom: 6, backgroundColor: 'rgba(255,255,255,0.92)', borderRadius: 999, paddingHorizontal: 7, paddingVertical: 2 }}>
+        <View pointerEvents="none" style={{ position: 'absolute', left: 6, bottom: 6, backgroundColor: 'rgba(255,255,255,0.92)', borderRadius: radius.pill, paddingHorizontal: 7, paddingVertical: 2 }}>
           <Text style={{ fontFamily: fonts.sansSemiBold, fontSize: 10, color: colors.ink }}>Cover</Text>
         </View>
       )}

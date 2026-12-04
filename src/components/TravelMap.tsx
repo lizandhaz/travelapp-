@@ -167,6 +167,7 @@ function MapCanvas({
           <Pressable
             key={'t' + p.key}
             onPress={() => onPin(p)}
+            hitSlop={6}
             accessibilityRole="button"
             accessibilityLabel={`${p.place.name}${p.place.country && p.place.country !== p.place.name ? `, ${p.place.country}` : ''}, ${p.kind === 'wish' ? 'want to go' : 'been'}`}
             style={{ position: 'absolute', left: ((p.x - view.x) / view.w) * size.width - 16, top: ((p.y - view.y) / view.h) * size.height - 16, width: 32, height: 32, borderRadius: 16 }}

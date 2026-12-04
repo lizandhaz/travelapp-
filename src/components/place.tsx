@@ -468,7 +468,7 @@ function PriceLevels({ present, chosen, onChange, shown, total }: { present: num
       accessibilityRole="checkbox"
       accessibilityState={{ checked: on }}
       accessibilityLabel={a11y}
-      hitSlop={4}
+      hitSlop={6}
       style={{ height: 32, minWidth: 44, paddingHorizontal: 12, borderRadius: radius.pill, borderWidth: 1, borderColor: on ? colors.action : colors.line, backgroundColor: on ? colors.action : colors.card, alignItems: 'center', justifyContent: 'center' }}
     >
       <Text style={{ fontFamily: fonts.sansMedium, fontSize: 13, lineHeight: 17, color: on ? colors.onDark : colors.ink }}>{text}</Text>
@@ -894,7 +894,7 @@ export function PlaceMapSection({ slug, name }: { slug: string; name: string }) 
 
   // Stay / Eat / Do as one segmented control (owner, 1 Dec 2026): the chosen kind in olive, the others quiet.
   const chips = kinds.length > 1 && (
-    <View accessibilityRole="tablist" style={{ marginHorizontal: GUTTER, flexDirection: 'row', padding: 3, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line, backgroundColor: colors.card }}>
+    <View accessibilityRole="tablist" accessibilityLabel="What to show on the map" style={{ marginHorizontal: GUTTER, flexDirection: 'row', padding: 3, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line, backgroundColor: colors.card }}>
       {kinds.map((f) => {
         const count = spots.filter((s) => s.section === f).length;
         const on = cat === f;
@@ -906,6 +906,7 @@ export function PlaceMapSection({ slug, name }: { slug: string; name: string }) 
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
             accessibilityLabel={`${sec.label}, ${count}`}
+            hitSlop={{ top: 4, bottom: 4 }}
             style={({ pressed }) => ({ flex: 1, height: 36, borderRadius: radius.pill, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: on ? colors.action : 'transparent', opacity: pressed && !on ? 0.6 : 1 })}
           >
             <KindIcon kind={f} color={on ? colors.onDark : colors.olive} size={15} />
@@ -955,15 +956,19 @@ export function PlaceMapSection({ slug, name }: { slug: string; name: string }) 
           </Pressable>
         ) : null}
         {alsoHere.length > 0 && (
-          <Text variant="tiny" numberOfLines={1} style={{ color: colors.muted }}>
-            Same spot:{' '}
-            {alsoHere.map((s, i) => (
-              <Text key={s.n} variant="tiny" onPress={() => choose(s.n)} style={{ color: colors.accentText }}>
-                {i ? ', ' : ''}
-                {s.n}. {s.name}
-              </Text>
+          // Each one its own button, so they can be tapped (and read out) one by one, and none is cut off (overnight audit 2).
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 8, rowGap: 2 }}>
+            <Text variant="tiny" style={{ color: colors.muted }}>
+              Same spot:
+            </Text>
+            {alsoHere.map((s) => (
+              <Pressable key={s.n} onPress={() => choose(s.n)} accessibilityRole="button" accessibilityLabel={`Also here: ${s.name}`} hitSlop={8} style={{ maxWidth: '100%' }}>
+                <Text variant="tiny" numberOfLines={1} style={{ color: colors.accentText }}>
+                  {s.n}. {s.name}
+                </Text>
+              </Pressable>
             ))}
-          </Text>
+          </View>
         )}
       </View>
       <View style={{ alignSelf: 'stretch', alignItems: 'flex-end', justifyContent: 'space-between' }}>

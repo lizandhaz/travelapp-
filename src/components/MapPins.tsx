@@ -292,7 +292,7 @@ export function ShowAllButton({ onPress }: { onPress: () => void }) {
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel="Show every place on the map"
-      hitSlop={6}
+      hitSlop={10}
       style={{ position: 'absolute', top: 10, right: 10, backgroundColor: colors.bg, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 6, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line, shadowColor: colors.ink, shadowOpacity: 0.15, shadowRadius: 3, shadowOffset: { width: 0, height: 1 }, elevation: 2 }}
     >
       <Text style={{ fontFamily: fonts.sansSemiBold, fontSize: 12, lineHeight: 16, color: colors.ink }}>Show all</Text>

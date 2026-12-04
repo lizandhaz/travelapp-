@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Join a board · {{appWord}}</title>
+<!-- A board invite link (src/lib/boardInviteLink.ts): opens the app at /join/<code>. Private: not indexed, and the
+     code in the address is never sent on to anyone else. -->
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,600&family=Fraunces:opsz,wght@9..144,600&display=swap">
+<style>
+:root { color-scheme: light; --bg: #ffffff; --card: #faf5eb; --line: #e2dacb; --ink: #353b2c; --muted: #646858; --action: #636b51; --accent: #ba7e66; --on-dark: #faf7f0; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: 'DM Sans', system-ui, sans-serif; font-size: 17px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+main { max-width: 440px; margin: 0 auto; padding: 56px 20px 40px; text-align: center; }
+.wordmark { font-family: 'Fraunces', Georgia, serif; font-weight: 600; letter-spacing: 0.32em; font-size: 30px; margin: 0 0 40px; }
+.wordmark span { color: var(--accent); font-size: 18px; vertical-align: super; letter-spacing: 0; }
+h1 { font-family: 'Fraunces', Georgia, serif; font-weight: 600; font-size: 30px; line-height: 1.2; margin: 0 0 10px; }
+p { color: var(--muted); margin: 0 0 28px; }
+.button { display: block; background: var(--action); color: var(--on-dark); text-decoration: none; font-weight: 600; border-radius: 999px; padding: 16px 20px; font-size: 18px; }
+.help { margin-top: 32px; padding: 16px 18px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; font-size: 15px; color: var(--muted); text-align: left; }
+.help p { margin: 0; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="wordmark" aria-label="{{app}}">{{app}}<span aria-hidden="true">✦</span></div>
+  <div id="ok" hidden>
+    <h1>You’re invited to a board</h1>
+    <p>It opens in {{appWord}}. New to {{appWord}}? You’ll join first, then it opens.</p>
+    <a class="button" id="open" href="#">Open the board</a>
+    <div class="help"><p>Nothing happened? While {{appWord}} is being tested it opens in the Expo Go app. Open Expo Go, sign in with the Expo account you were invited with, then tap “Open the board” again.</p></div>
+  </div>
+  <div id="bad" hidden>
+    <h1>This invite link isn’t complete</h1>
+    <p>Ask whoever sent it for a new one.</p>
+  </div>
+</main>
+<script>
+  // Only a well-formed join code is ever passed on (8 letters and numbers, no 0/O/1/I/L), so this page can't be used
+  // to send people anywhere else.
+  var code = (new URLSearchParams(location.search).get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (/^[A-HJ-NP-Z2-9]{8}$/.test(code)) {
+    // The app: for now the preview in Expo Go ("/--/" separates the app's own page from the project's address).
+    var app = '{{expoProject}}/--/join/' + code + '?{{expoQuery}}';
+    document.getElementById('open').href = app;
+    document.getElementById('ok').hidden = false;
+    location.href = app;
+  } else {
+    document.getElementById('bad').hidden = false;
+  }
+</script>
+</body>
+</html>

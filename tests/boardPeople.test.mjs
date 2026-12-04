@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { addedByLine, boardPostcardLine, byLoved, canEdit, cleanCode, faceStack, inviteMessage, isShared, looksLikeCode, sharedLabel, showCode } from '../src/lib/boardPeople.ts';
+import { addedByLine, boardPostcardLine, byLoved, canEdit, cleanCode, faceStack, inviteLink, inviteMessage, isShared, looksLikeCode, sharedLabel } from '../src/lib/boardPeople.ts';
 
 const person = (id, name, role = 'editor', status = 'member', joinedAt = `2026-12-0${id.length}`) => ({ userId: id, name, handle: name.toLowerCase(), avatarPath: null, role, status, joinedAt });
 const liz = person('liz', 'Liz Green', 'owner');
@@ -60,16 +60,16 @@ test('most loved first, ties keep their order', () => {
   assert.deepEqual(byLoved(items, {}).map((x) => x.id), ['a', 'b', 'c', 'd']);
 });
 
-test('join codes: typed any way, shown in two halves', () => {
+test('invite links carry the join code, tidied; nobody types it', () => {
   assert.equal(cleanCode(' k7qf - m2px '), 'K7QFM2PX');
   assert.ok(looksLikeCode('k7qf-m2px'));
   assert.ok(!looksLikeCode('K7QF-M2P'), 'too short');
   assert.ok(!looksLikeCode('K7QF-M2P0'), 'no zeros (they look like O)');
-  assert.equal(showCode('K7QFM2PX'), 'K7QF-M2PX');
-  const msg = inviteMessage('Trips with Haz', 'K7QFM2PX', 'COVARA', 'Liz Green');
+  assert.equal(inviteLink('k7qf-m2px'), 'https://lizandhaz.github.io/travelapp-/join/?c=K7QFM2PX');
+  const msg = inviteMessage('Trips with Haz', inviteLink('K7QFM2PX'), 'COVARA', 'Liz Green');
   assert.match(msg, /Liz invited you/);
-  assert.match(msg, /K7QF-M2PX/);
-  assert.doesNotMatch(msg, /https?:/, 'no links: Expo Go can’t open them');
+  assert.match(msg, /https:\/\/lizandhaz\.github\.io\/travelapp-\/join\/\?c=K7QFM2PX/);
+  assert.doesNotMatch(msg, /Join a board with a code|enter/i, 'no code to type in');
 });
 
 test('board Postcards read naturally', () => {

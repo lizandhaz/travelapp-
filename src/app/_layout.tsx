@@ -18,6 +18,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { colors, MAX_WIDTH } from '@/constants/theme';
 import { AuthProvider, useAuth } from '@/lib/auth';
+import { usePendingBoardInvite } from '@/lib/boardInviteLink';
 import { TasteProvider } from '@/lib/taste';
 
 SplashScreen.preventAutoHideAsync();
@@ -56,6 +57,8 @@ export default function RootLayout() {
 function Navigator() {
   const { loading, session } = useAuth();
   const signedIn = !!session;
+  // A board invite link tapped while signed out opens once you've joined or logged in.
+  usePendingBoardInvite(loading ? null : (session?.user.id ?? null));
 
   useEffect(() => {
     if (!loading) SplashScreen.hideAsync();
@@ -105,6 +108,8 @@ function Navigator() {
           </Stack.Protected>
           {/* Readable signed in or out (linked from Join and Settings). */}
           <Stack.Screen name="privacy" />
+          {/* Board invite links land here, signed in or out (lib/boardInviteLink.ts). */}
+          <Stack.Screen name="join/[code]" />
         </Stack>
       </View>
     </View>

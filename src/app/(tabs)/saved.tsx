@@ -5,7 +5,7 @@ import { ActivityIndicator, Pressable, View } from 'react-native';
 import { AccentTitle } from '@/components/AccentTitle';
 import { SavedTripCard } from '@/components/cards';
 import { useSavedTrips } from '@/lib/reactions';
-import { Face, JoinBoardSheet } from '@/components/BoardSharing';
+import { Face } from '@/components/BoardSharing';
 import { ListCover, WishStar } from '@/components/lists';
 import { LovedHotelsCover } from '@/components/profile';
 import { Text } from '@/components/Text';
@@ -28,7 +28,6 @@ export default function Saved() {
   const [opening, setOpening] = useState(false);
   const [memberships, setMemberships] = useState<Membership[]>([]);
   const [sharedBoards, setSharedBoards] = useState<Board[]>([]);
-  const [joining, setJoining] = useState(false);
   const [answering, setAnswering] = useState<string | null>(null);
 
   const load = useCallback((isActive: () => boolean = () => true) => {
@@ -214,9 +213,6 @@ export default function Saved() {
                 })}
               </View>
             )}
-            <Pressable onPress={() => setJoining(true)} accessibilityRole="button" hitSlop={8} style={{ alignSelf: 'flex-start' }}>
-              <Text variant="link">Join a board with a code</Text>
-            </Pressable>
           </View>
 
           {savedTrips.length > 0 && (
@@ -233,7 +229,6 @@ export default function Saved() {
           )}
         </View>
       )}
-      <JoinBoardSheet visible={joining} onClose={() => setJoining(false)} />
     </Screen>
   );
 }

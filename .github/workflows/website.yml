@@ -8,6 +8,7 @@ on:
     paths:
       - 'website/**'
       - 'src/constants/brand.json'
+      - 'app.json'
       - '.github/workflows/website.yml'
   workflow_dispatch:
 

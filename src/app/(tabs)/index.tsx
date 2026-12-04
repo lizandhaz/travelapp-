@@ -24,6 +24,7 @@ import { refreshUnread, useUnreadPostcards } from '@/lib/postcardsLive';
 import { useTaste } from '@/lib/taste';
 import { feedItemFor, fetchFriendsTrips, type RealFriendTrip } from '@/lib/friendsFeed';
 import { fitLines, fitWordSize } from '@/lib/fit';
+import { invitePending } from '@/lib/boardInviteLink';
 import { getStartTaste } from '@/lib/startTaste';
 import { fetchFollows } from '@/lib/friends';
 
@@ -88,7 +89,10 @@ export default function Home() {
   useEffect(() => {
     if (!ready || personal) return;
     let live = true;
-    getStartTaste().then((s) => live && !s.done && router.push('/setup'));
+    // Not while a board invite is opening: the board comes first, setup next time.
+    getStartTaste().then(async (s) => {
+      if (live && !s.done && !(await invitePending()) && live) router.push('/setup');
+    });
     return () => {
       live = false;
     };

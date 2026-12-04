@@ -7,6 +7,7 @@ import { ScoreStamp } from '@/components/ScoreStamp';
 import { Text } from '@/components/Text';
 import { BackButton, Button, Card, ExampleTag, Screen, SectionHeader } from '@/components/ui';
 import { colors, fonts, GUTTER, radius } from '@/constants/theme';
+import { formatScore } from '@/lib/score';
 import { sampleWouldReturn } from '@/lib/friendTrips';
 import { isLoved, loveHotel, unloveHotel } from '@/lib/lovedHotels';
 import { getNotForMe, toggleNotForMe } from '@/lib/notForMe';
@@ -135,7 +136,7 @@ export default function StayPage() {
                   </View>
                 ))}
                 <Text variant="tiny" style={{ marginTop: 2 }}>
-                  It starts at {verdict.start.toFixed(1)} for its class, its price for {place.name} and how it got on our list, and these move it. Scores level off above 8.6, so a 9.5 means you’ll love it.
+                  It starts at {formatScore(verdict.start)} for its class, its price for {place.name} and how it got on our list, and these move it. Scores level off above 8.6, so a 9.5 means you’ll love it.
                 </Text>
               </View>
             )}
@@ -165,7 +166,7 @@ export default function StayPage() {
                 <ExampleTag />
               </View>
               <Text variant="small">
-                {[friendScore != null ? `Gave it ${friendScore.toFixed(1)}` : null, wouldReturn === true ? 'Would stay again' : wouldReturn === false ? "Wouldn't stay again" : null].filter(Boolean).join(' · ') || 'See their profile'}
+                {[friendScore != null ? `Gave it ${formatScore(friendScore)}` : null, wouldReturn === true ? 'Would stay again' : wouldReturn === false ? "Wouldn't stay again" : null].filter(Boolean).join(' · ') || 'See their profile'}
               </Text>
             </View>
             <ChevronIcon color={colors.muted} />

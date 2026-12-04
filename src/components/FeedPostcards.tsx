@@ -118,11 +118,11 @@ export function PostcardFront({ item, width, height, hint, compact = false, stam
       {stamp &&
         (stampPx ? (
           <View style={{ position: 'absolute', top: 14, right: 14, transform: [{ rotate: '1.5deg' }] }}>
-            <ScoreStamp score={item.score} px={stampPx} shadow={!onMap} label={`${item.who} gave it ${item.score.toFixed(1)}`} />
+            <ScoreStamp score={item.score} px={stampPx} shadow={!onMap} label={`${item.who} gave it ${formatScore(item.score)}`} />
           </View>
         ) : (
           <View style={{ position: 'absolute', top: compact ? 8 : 12, right: compact ? 8 : 12 }}>
-            <ScoreStamp score={item.score} size={compact ? 'sm' : 'md'} label={`${item.score.toFixed(1)} out of 10`} />
+            <ScoreStamp score={item.score} size={compact ? 'sm' : 'md'} label={`${formatScore(item.score)} out of 10`} />
           </View>
         ))}
       <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: pad, paddingTop: onMap ? 30 : 0, paddingBottom: compact ? 11 : 16 }}>

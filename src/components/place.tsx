@@ -681,8 +681,8 @@ export function YourScore({ result, note, known = true, friends }: { result: Pla
   const b = result.breakdown;
   const from =
     b.base == null
-      ? `No ratings yet, so it starts at ${b.start.toFixed(1)}`
-      : `Travellers rate it ${b.base.toFixed(1)}, so it starts at ${b.start.toFixed(1)}`;
+      ? `No ratings yet, so it starts at ${formatScore(b.start)}`
+      : `Travellers rate it ${formatScore(b.base)}, so it starts at ${formatScore(b.start)}`;
   const been = result.yours != null;
   const title = been ? 'Your rating' : known ? 'Your score' : 'Traveller score';
   const people = friends?.people ?? [];

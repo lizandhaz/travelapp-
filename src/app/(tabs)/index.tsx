@@ -15,6 +15,7 @@ import { Text } from '@/components/Text';
 import { IconCircle, Screen, SectionHeader } from '@/components/ui';
 import { Wordmark } from '@/components/Wordmark';
 import { colors, fonts, GUTTER, appWidth } from '@/constants/theme';
+import { formatScore } from '@/lib/score';
 import { collectionTiles } from '@/lib/explore';
 import { diversify, likeness, mainKind, rankValue } from '@/lib/match';
 import { REC } from '@/lib/recWeights';
@@ -136,7 +137,7 @@ export default function Home() {
                 key={p.slug}
                 onPress={() => router.push(`/place/${p.slug}`)}
                 accessibilityRole="link"
-                accessibilityLabel={`${p.name}, ${p.sub}${score != null ? `, ${score.toFixed(1)} out of 10` : ''}`}
+                accessibilityLabel={`${p.name}, ${p.sub}${score != null ? `, ${formatScore(score)} out of 10` : ''}`}
                 style={{ width: cardW }}
               >
                 <PhotoStamp photo={p.photo} width={cardW} height={cardH}>

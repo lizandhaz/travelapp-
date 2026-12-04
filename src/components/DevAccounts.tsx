@@ -91,7 +91,7 @@ export function DevAccounts() {
           {error}
         </Text>
       )}
-      <Text variant="tiny">Only in the preview app. They follow each other; Liz shares “Trips with Haz” with Haz (can edit) and Sam (can view).</Text>
+      <Text variant="tiny">Only in the preview app. They follow each other, and Liz shares “Trips with Haz” with Haz.</Text>
     </View>
   );
 }

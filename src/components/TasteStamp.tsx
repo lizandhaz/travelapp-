@@ -45,7 +45,7 @@ export function TasteStamp({ tag, i = 0, size = 'md', matched = false }: { tag: 
       accessibilityLabel={`${name}${matched ? ', one of your tastes' : ''}. See places picked for this taste`}
       style={{ marginLeft: i ? -2 : 0 }}
     >
-      <View style={{ width: s + 16, alignItems: 'center', gap: size === 'sm' ? 4 : 5, transform: [{ rotate: `${STAMP_TILT[i % STAMP_TILT.length]}deg` }] }}>
+      <View style={{ minWidth: s + 16, alignItems: 'center', gap: size === 'sm' ? 4 : 5, transform: [{ rotate: `${STAMP_TILT[i % STAMP_TILT.length]}deg` }] }}>
         <Animated.View style={[{ width: s, height: s }, style]}>
           <Svg width={s} height={s} style={{ position: 'absolute' }}>
             <Path d={perforatedPath(s - 2, s - 2, size === 'sm' ? 2.4 : 2.6)} transform="translate(1,1)" fill={colors.card} stroke={colors.ink} strokeOpacity={0.14} strokeWidth={0.75} />
@@ -56,7 +56,7 @@ export function TasteStamp({ tag, i = 0, size = 'md', matched = false }: { tag: 
             <TasteIcon tag={tag} size={size === 'sm' ? 25 : 28} color={colors.stampInk} strokeWidth={1.5} />
           </View>
         </Animated.View>
-        <Text numberOfLines={1} maxFontSizeMultiplier={1.4} style={{ fontFamily: fonts.sansSemiBold, fontSize: size === 'sm' ? 9.5 : 10, lineHeight: size === 'sm' ? 12 : 13, letterSpacing: 0.8, color: colors.ink, textTransform: 'uppercase', maxWidth: s + 14 }}>
+        <Text numberOfLines={1} maxFontSizeMultiplier={1.4} style={{ fontFamily: fonts.sansSemiBold, fontSize: size === 'sm' ? 9.5 : 10, lineHeight: size === 'sm' ? 12 : 13, letterSpacing: 0.8, color: colors.ink, textTransform: 'uppercase', maxWidth: s + 36 }}>
           {name}
         </Text>
       </View>

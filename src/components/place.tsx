@@ -369,7 +369,7 @@ function SpotCard({
           </Text>
         </View>
       )}
-      <Text numberOfLines={2} style={{ fontFamily: fonts.display, fontSize: 19, lineHeight: 23, color: colors.ink, marginTop: featured || loved ? 8 : 14 }}>
+      <Text numberOfLines={3} style={{ fontFamily: fonts.display, fontSize: 19, lineHeight: 23, color: colors.ink, marginTop: featured || loved ? 8 : 14 }}>
         {name}
       </Text>
       {lines.filter(Boolean).map((l, k) => (

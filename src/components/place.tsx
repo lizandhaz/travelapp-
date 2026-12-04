@@ -277,7 +277,7 @@ export function StayRow({
                   featured={s.featured}
                   loved={s.loved}
                   tall={i % 3 === 0}
-                  footer={s.custom ? null : 'Prices & details →'}
+                  footer={s.custom ? null : 'See the stay →'}
                   a11y={[s.name, s.loved ? 'You loved this' : null, s.type, s.sub, s.because, s.score != null ? `${formatScore(s.score)} out of 10` : null].filter(Boolean).join(', ')}
                 />
               </Pressable>

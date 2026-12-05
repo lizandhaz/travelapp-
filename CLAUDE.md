@@ -143,8 +143,8 @@ src/
                           after as many lines as fit. Nothing on the back: the card doesn't turn over and has no "Tap to turn over" (the hint is
                           on the first post only). Front and back share one fixed box. **Temporary:** app/postcard-preview.tsx (Settings → Try
                           out → Postcard preview) shows every state (minimal, message only, hotel only, medium, full, country only, long name);
-                          remove once the owner signs off. Earlier (still used on a friend's trip page, FlipPostcard):
-                          is a FlipPostcard (components/FeedPostcards.tsx): the front is the trip's photo, else the place's, else MapFront (a
+                          remove once the owner signs off. Earlier (FlipPostcard, removed with the friend's trip page; overnight audit 2 deleted the code):
+                          the feed was a FlipPostcard (components/FeedPostcards.tsx): the front is the trip's photo, else the place's, else MapFront (a
                           muted map around the place with a terracotta pin and the name), with the score stamp and the month as plain small
                           capitals ("JUN 2026", Postmark; no circle) and "Tap to turn over" (first card only, overnight audit Nov 2026); tapping turns it (Animated rotateY) to a real
                           postcard back (their words | month, place, Stayed at, Their trip →; no "<who> wrote" or stamp since 30 Nov). Who posted it and
@@ -292,7 +292,7 @@ src/
     edit-profile.tsx      Edit profile (owner Nov 2026: handles looked auto-generated): your name and your handle ("@" box; checked as you
                           type: 3–30 letters, numbers or underscores; the database says if it's taken). lib/profiles.ts updateProfile
     privacy.tsx           The privacy policy (plain-English draft; readable signed in or out)
-    join/[code].tsx       Where a board invite link lands (readable signed in or out): signed in → joins with the code and opens the board;
+    join/[code].tsx       Where a board invite link lands (readable signed in or out): signed in → "Join this board?" (Join the board / Not now; never joins without a tap, overnight audit 2) then opens it;
                           signed out → "You’re invited to a board", Join / Log in, and the board opens by itself once you're in
                           (lib/boardInviteLink.ts keeps the code on the phone for 24 h; Home waits with first-time setup meanwhile)
     user/[id].tsx         A real person's profile (owner, Nov 2026), laid out like You: picture, name, @handle · Public/Private profile, follower
@@ -353,9 +353,12 @@ src/
     ScoreStamp.tsx        Score in a perforated stamp: olive on sage, the same for every score (stays too)
     Photo.tsx             PhotoFill, Shade, PhotoTile (rounded photo), PhotoStamp (photo in a perforated frame)
     MonthPill.tsx         Tilted outline pill with a trip month ("JUN 2026")
-    Avatar.tsx            Face photo or initials
+    Avatar.tsx            Face photo or initials. `PersonFace` (overnight audit 2): a real person's face from storage (avatarPath), "?" for
+                          a name the database hides ("Someone" / "A member"); used by boards, invites, Postcards, Popular on COVA, Went with
+    PageSheet.tsx         The one page sheet (heading + one close link + scrolling content) for board sheets, "Add a place" and Report or
+                          block: measures the keyboard itself (useKeyboardOverlap) and scrolls a focused box under the heading (useFieldReveal)
     cards.tsx             Row, TrendCard, PlaceCard, TasteCard (kept for when "Made for your taste" returns), BoardTile, PhotoBadge, SavedTripCard
-                          (the old FeedCard/TripPostcard were removed in the overnight audit, Nov 2026: the feed uses FlipPostcard)
+                          (the old FeedCard/TripPostcard were removed in the overnight audit, Nov 2026: the feed uses FeedPost + FlipCard)
     explore.tsx           CollectionTile, ItemCard (things without their own photo are soft sage/blush/sky/champagne cards led by the name, the
                           same tone per name, not blush squares), sorting helpers (used by Explore and collection pages)
     lists.tsx             ListCover (photo collage), PlaceThumb, WishStar, WantToGoButton, photoForItem, placeSlugForItem
@@ -455,7 +458,7 @@ src/
                           you left (› into the next month; no days after today), "10–17 Aug 2026 · 7 nights", Remove
     trip/ScorePicker.tsx  "Slide to rate out of 10": 1.0–10.0 in 0.1 steps; accessibilityRole "adjustable"
     trip/TripCard.tsx     One of your trips in You's grid (TripTile: cover photo, else the place's photo, else the travel map; month, place, score)
-  constants/theme.ts      Colours, fonts, radius, GUTTER (the only place for raw hex values)
+  constants/theme.ts      Colours, fonts, radius, GUTTER, PHOTO_TEXT_SHADOW (white text on photos) (the only place for raw hex values)
   constants/brand.json    The app name ("COVARA"); brand.ts exports APP_NAME. Sample text writes {app} for it (postcards.ts fills it in)
   lib/
     sample.ts             Sample content from the prototype: hero, rows, places, feed, board, boards, postcards
@@ -527,7 +530,8 @@ src/
     boardSpots.ts         spotOptions(slug, query): a place's hotels, restaurants and things to do for "Add to Crete"
     rankedStays.ts        rankStays(taste, slug): a place's stays as shown: loved first, then by your score (recommend.ts) with variety,
                           stays that can't be scored last; "We think you'd like it" at 8+
-    score.ts              formatScore, clampScore, scoreWord
+    score.ts              formatScore (every score on screen goes through it, never toFixed), clampScore, scoreWord
+    names.ts              firstName / isHiddenName ("Haz Smith" → "Haz"; the only copy, tests/names.test.mjs)
     fit.ts                fitWordSize(): a font size that keeps a place name's longest word on one line (Fraunces is wide,
                           wider on iPhone: 0.74 × size per letter), and fitLines(): one line per word and shrink-to-fit on iPhone, so a
                           word never breaks. Use both wherever a place name is in big type (owner Nov 2026: "Singapore" looked funny)
@@ -748,7 +752,7 @@ From the owner's palette (Nov 2026; toned down slightly later that month: accent
 | `action` | `#636b51` | **Olive, for every filled control** (owner, Nov 2026: "not sure I love the orange boxes"; picked olive from four mocks): the raised + in the tab bar and the active tab, selected chips, segmented switches, filled buttons ("I've been", "Save trip", Follow), Trending rank badges, switches |
 | `accentText` | `#905640` | Small terracotta text: links, taglines, kickers |
 | `olive` | `#636b51` | Olive Grove, a shade deeper so small text passes: stay pins, Want to go / saved |
-| `blushSoft` / `sageSoft` / `skySoft` | `#f5e5de` / `#e8eadd` / `#e7eaeb` | Soft fills for cards and bands (`<Card tone="blush">`, `toneFill()`, `TONES` cycle) |
+| `blushSoft` / `sageSoft` / `skySoft` | `#f5e5de` / `#e8eadd` / `#e7eaeb` | Soft fills for cards and bands (`<Card tone="blush">`, `toneFill()`) |
 | `cream` | `#faf5eb` (same as `card`) | `<Card tone="cream">` (keeps its thin border): place pages' Your score, Add a trip's "How was it?", You's Trips tile, Saved's Want to go card, follow requests (owner Nov 2026: cream, not pink) |
 | `champagneSoft` | `#f3ecde` | Fourth soft card colour (place pages' hotel/restaurant cards) |
 | `skyDeep` | `#5b7389` | Misty sky deep enough for white initials (avatars) |

@@ -61,8 +61,6 @@ const DRAWINGS: Record<string, Drawing> = {
 /** The fallback: a compass. */
 const COMPASS: Drawing = { d: ['M15.5 8.5l-2 5-5 2 2-5z'], dots: [[12, 12, 9]] };
 
-export const hasTasteDrawing = (tag: string) => !!DRAWINGS[tag];
-
 export function TasteIcon({ tag, size = 24, color, strokeWidth = 1.6 }: { tag: string; size?: number; color: string; strokeWidth?: number }) {
   const g = DRAWINGS[tag] ?? COMPASS;
   const line = { stroke: color, strokeWidth, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, fill: 'none' };

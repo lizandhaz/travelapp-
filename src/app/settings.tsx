@@ -5,7 +5,7 @@ import { AccentTitle } from '@/components/AccentTitle';
 import { Text } from '@/components/Text';
 import { BackButton, Button, Card, PageTitle, Screen, Segmented } from '@/components/ui';
 import { APP_NAME } from '@/constants/brand';
-import { colors, GUTTER } from '@/constants/theme';
+import { colors, GUTTER, radius } from '@/constants/theme';
 import { useAuth } from '@/lib/auth';
 import { setDeparturePreference } from '@/lib/departurePreference';
 import { setProfilePicture } from '@/lib/trips';
@@ -333,7 +333,7 @@ function Row({ title, sub, value }: { title: string; sub: string; value: string 
         <Text variant="strong">{title}</Text>
         <Text variant="small">{sub}</Text>
       </View>
-      <View style={{ backgroundColor: colors.bg, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4, borderWidth: 1, borderColor: colors.line }}>
+      <View style={{ backgroundColor: colors.bg, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 4, borderWidth: 1, borderColor: colors.line }}>
         <Text variant="tiny" style={{ color: colors.ink }}>
           {value}
         </Text>

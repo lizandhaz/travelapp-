@@ -183,8 +183,8 @@ export function MapPins({
             importantForAccessibility="no-hide-descendants"
             style={{ position: 'absolute', left: box.x + dx, top: box.y + dy, width: box.w, height: box.h, alignItems: 'center', justifyContent: 'center' }}
           >
-            <View style={{ maxWidth: box.w, paddingHorizontal: 6, height: 18, borderRadius: 6, justifyContent: 'center', backgroundColor: on ? colors.ink : colors.bg, borderWidth: on ? 0 : StyleSheet.hairlineWidth, borderColor: colors.line }}>
-              <Text numberOfLines={1} style={{ fontFamily: fonts.sansSemiBold, fontSize: 11, lineHeight: 14, color: on ? colors.onDark : colors.ink }}>
+            <View style={{ maxWidth: box.w, paddingHorizontal: 6, minHeight: 18, borderRadius: 6, justifyContent: 'center', backgroundColor: on ? colors.ink : colors.bg, borderWidth: on ? 0 : StyleSheet.hairlineWidth, borderColor: colors.line }}>
+              <Text numberOfLines={1} maxFontSizeMultiplier={1.3} style={{ fontFamily: fonts.sansSemiBold, fontSize: 11, lineHeight: 14, color: on ? colors.onDark : colors.ink }}>
                 {s.n === stay ? `Your stay · ${s.name}` : s.name}
               </Text>
             </View>
@@ -292,7 +292,7 @@ export function ShowAllButton({ onPress }: { onPress: () => void }) {
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel="Show every place on the map"
-      hitSlop={6}
+      hitSlop={10}
       style={{ position: 'absolute', top: 10, right: 10, backgroundColor: colors.bg, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 6, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line, shadowColor: colors.ink, shadowOpacity: 0.15, shadowRadius: 3, shadowOffset: { width: 0, height: 1 }, elevation: 2 }}
     >
       <Text style={{ fontFamily: fonts.sansSemiBold, fontSize: 12, lineHeight: 16, color: colors.ink }}>Show all</Text>

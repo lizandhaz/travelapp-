@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { Pressable, ScrollView, View, type ViewStyle } from 'react-native';
 
 import { colors, fonts, GUTTER, radius } from '@/constants/theme';
+import { formatScore } from '@/lib/score';
 import { getPlace, type BoardItem, type RowItem, type TasteItem } from '@/lib/sample';
 import { useTaste } from '@/lib/taste';
 import { Avatar } from './Avatar';
@@ -35,7 +36,7 @@ export function Row({ children, gap = 12 }: { children: React.ReactNode; gap?: n
 /** Pill badge on a photo ("#1", "Eat"): white, or terracotta with `accent`. */
 export function PhotoBadge({ text, style, accent = false }: { text: string; style?: ViewStyle; accent?: boolean }) {
   return (
-    <View style={[{ backgroundColor: accent ? colors.action : 'rgba(255,255,255,0.94)', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3 }, style]}>
+    <View style={[{ backgroundColor: accent ? colors.action : 'rgba(255,255,255,0.94)', borderRadius: radius.pill, paddingHorizontal: 9, paddingVertical: 3 }, style]}>
       <Text style={{ fontFamily: fonts.sansSemiBold, fontSize: 11, color: accent ? colors.onDark : colors.ink }}>{text}</Text>
     </View>
   );
@@ -90,7 +91,7 @@ export function TasteCard({ item, width = 220 }: { item: TasteItem; width?: numb
   // not on places you've saved.
   const { score, note } = t.forItem(item);
   return (
-    <Pressable onPress={() => openPlace(item.slug)} accessibilityRole="link" accessibilityLabel={`${item.kind}: ${item.name}, ${score.toFixed(1)} out of 10. ${note}`} style={{ width }}>
+    <Pressable onPress={() => openPlace(item.slug)} accessibilityRole="link" accessibilityLabel={`${item.kind}: ${item.name}, ${formatScore(score)} out of 10. ${note}`} style={{ width }}>
       <PhotoTile photo={item.photo} style={{ width, height: 160 }} shade={false}>
         <PhotoBadge text={item.kind} style={{ position: 'absolute', top: 10, left: 10 }} />
         <View style={{ position: 'absolute', top: 8, right: 8 }}>
@@ -148,7 +149,7 @@ export function SavedTripCard({ id, width = 160, square = false }: { id: string;
   if (!trip) return null;
   const real = 'real' in trip && trip.real ? trip : null;
   const profile = real ? `/user/${real.ownerId}` : personHref(trip.who);
-  const label = `${trip.who}'s ${tripPlace(trip)} trip, ${trip.month}, ${trip.score.toFixed(1)} out of 10`;
+  const label = `${trip.who}'s ${tripPlace(trip)} trip, ${trip.month}, ${formatScore(trip.score)} out of 10`;
   if (square) {
     return (
       <Pressable onPress={() => router.push('/saved')} accessibilityRole="link" accessibilityLabel={`${label}. Open Saved`} style={{ width }}>

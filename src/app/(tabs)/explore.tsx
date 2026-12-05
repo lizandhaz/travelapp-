@@ -10,7 +10,7 @@ import { NoResults, openHit, RecentSearches, SearchResults } from '@/components/
 import { ChevronIcon, PinIcon, SearchIcon } from '@/components/Icons';
 import { Text } from '@/components/Text';
 import { Chip, Input, Screen, SectionHeader } from '@/components/ui';
-import { colors, GUTTER, appWidth } from '@/constants/theme';
+import { colors, GUTTER, appWidth, radius } from '@/constants/theme';
 import { collectionTiles, curateExploreFeed, exploreFeed, searchTrips, type FeedItem } from '@/lib/explore';
 import { searchNames, suggestNames, type NameHit } from '@/lib/placeSearch';
 import { clearRecentSearches, loadRecentSearches, rememberSearch } from '@/lib/recentSearches';
@@ -37,7 +37,7 @@ function CityPill({ name }: { name: string | null }) {
         paddingLeft: 9,
         paddingRight: 10,
         paddingVertical: 5,
-        borderRadius: 999,
+        borderRadius: radius.pill,
         borderWidth: 1,
         borderColor: colors.line,
         backgroundColor: pressed ? colors.sageSoft : colors.bg,

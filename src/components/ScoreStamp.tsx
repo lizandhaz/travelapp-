@@ -79,7 +79,7 @@ export function ScoreStamp({
           justifyContent: 'center',
         }}
       >
-        <Text style={{ fontFamily: fonts.display, fontSize: s * 0.36, color: colors.stampInk, fontVariant: ['tabular-nums'] }}>
+        <Text maxFontSizeMultiplier={1.3} style={{ fontFamily: fonts.display, fontSize: s * 0.36, color: colors.stampInk, fontVariant: ['tabular-nums'] }}>
           {shown}
         </Text>
       </View>

@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 
-import { colors } from '@/constants/theme';
+import { colors, radius } from '@/constants/theme';
 import { Text } from './Text';
 
 /** A trip month in a slightly tilted outline pill, like a postmark: "JUN 2026". */
@@ -12,7 +12,7 @@ export function MonthPill({ month, onPhoto = false, tilt = -4 }: { month: string
         alignSelf: 'flex-start',
         borderWidth: 1.5,
         borderColor: color,
-        borderRadius: 999,
+        borderRadius: radius.pill,
         paddingHorizontal: 9,
         paddingVertical: 3,
         transform: [{ rotate: `${tilt}deg` }],

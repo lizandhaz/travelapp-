@@ -7,6 +7,8 @@
  * people who follow you, then everyone else; within each, the best match first.
  */
 
+import { firstName } from './names';
+
 export type Invitee = { id: string; name: string; handle: string; avatarPath: string | null; iFollow: boolean; followsYou: boolean };
 
 /** Lower case, accents and a leading "@" gone: "@Zoë " → "zoe". */
@@ -93,8 +95,7 @@ export function canAdd(picked: Pick<Invitee, 'id'>[], id: string, me: string | n
 
 /** "Haz will get an invite…" / "Haz and Tom…" / "Haz and 4 others…". */
 export function invitedLine(names: string[]): string {
-  const first = (n: string) => n.trim().split(/\s+/)[0] || n;
   if (!names.length) return '';
-  const who = names.length === 1 ? first(names[0]) : names.length === 2 ? `${first(names[0])} and ${first(names[1])}` : `${first(names[0])} and ${names.length - 1} others`;
+  const who = names.length === 1 ? firstName(names[0]) : names.length === 2 ? `${firstName(names[0])} and ${firstName(names[1])}` : `${firstName(names[0])} and ${names.length - 1} others`;
   return `${who} will get an invite to add to this board with you.`;
 }

@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { Pressable, View } from 'react-native';
 
 import { colors, fonts, radius } from '@/constants/theme';
+import { formatScore } from '@/lib/score';
 import type { ExploreItem } from '@/lib/explore';
 import type { PhotoName } from '@/lib/photos';
 import type { RowItem } from '@/lib/sample';
@@ -35,7 +36,7 @@ export function ItemCard({ item, width = 210 }: { item: ExploreItem; width?: num
   const taste = useTaste();
   const { score, note } = taste.forItem({ slug: item.slug, kind: item.scoreKind, name: item.name, friends: '' });
   const open = () => (item.scoreKind === 'Stay' ? router.push({ pathname: '/stay/[slug]', params: { slug: item.slug, name: item.name } }) : router.push(`/place/${item.slug}`));
-  const a11y = `${item.kind}: ${item.name}, ${item.place}. ${score.toFixed(1)} out of 10. ${note}`;
+  const a11y = `${item.kind}: ${item.name}, ${item.place}. ${formatScore(score)} out of 10. ${note}`;
   // No photo of this very thing (photos must show what they're on): a soft coloured card led by its name, like the
   // restaurant cards on place pages, rather than a big empty blush square.
   if (!item.photo) {

@@ -39,7 +39,7 @@ export default function SignUp() {
 
   return (
     <AuthFrame>
-      <Text variant="title" style={{ marginTop: 36, textAlign: 'center' }}>
+      <Text variant="title" accessibilityRole="header" style={{ marginTop: 36, textAlign: 'center' }}>
         Join {APP_NAME}
       </Text>
       <Text variant="bodySoft" style={{ marginTop: 8, textAlign: 'center' }}>

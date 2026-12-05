@@ -68,7 +68,7 @@ export function ProfileTop({
     <View style={{ paddingHorizontal: GUTTER, paddingTop: 6, flexDirection: 'row', alignItems: 'center', gap: 16 }}>
       {picture}
       <View style={{ flex: 1, gap: 3 }}>
-        <Text variant="title" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ fontSize: 28, lineHeight: 32 }}>
+        <Text variant="title" accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ fontSize: 28, lineHeight: 32 }}>
           {name}
         </Text>
         <View accessible accessibilityLabel={`@${handle}${locked ? ', private account' : ''}${bits.length ? `, ${bits.join(', ')}` : ''}`} style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 5 }}>

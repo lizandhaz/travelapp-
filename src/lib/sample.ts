@@ -1445,51 +1445,6 @@ export const places: SamplePlace[] = [
   }
 ] as SamplePlace[];
 
-export const trendingThisMonth: RowItem[] = [
-  {
-    "slug": "puglia",
-    "rank": "#1 ↑3",
-    "name": "Polignano a Mare",
-    "sub": "+64% more postcards in October",
-    "photo": "own-polignano-cove"
-  },
-  {
-    "slug": "madeira",
-    "rank": "#2 ↑5",
-    "name": "Madeira",
-    "sub": "Most-saved for spring 2027",
-    "photo": "own-madeira-cliffs"
-  },
-  {
-    "slug": "sicily",
-    "rank": "#3 ↑1",
-    "name": "Palermo",
-    "sub": "+41% more postcards in October",
-    "photo": "own-palermo-cathedral"
-  },
-  {
-    "slug": "hydra",
-    "rank": "#4",
-    "name": "Hydra",
-    "sub": "Still the top-rated island this year",
-    "photo": "own-hydra-harbour"
-  },
-  {
-    "slug": "como",
-    "rank": "#5 ↑2",
-    "name": "Lake Como",
-    "sub": "Saved by 4 of your friends",
-    "photo": "como-1"
-  },
-  {
-    "slug": "kyoto",
-    "rank": "#6",
-    "name": "Kyoto",
-    "sub": "Top pick for autumn colours",
-    "photo": "own-kyoto-blossom"
-  }
-] as RowItem[];
-
 export const board: BoardItem[] = [
   {
     "photo": "own-maldives-kayak",

@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useRef, useState } from 'react';
+import { useRef, useState, type ComponentRef } from 'react';
 import { Dimensions, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, View, type GestureResponderEvent } from 'react-native';
 
 import { appWidth, colors, fonts, GUTTER, radius, MAX_WIDTH } from '@/constants/theme';
@@ -14,6 +14,7 @@ import { photoForActivity } from '@/lib/sample';
 import { goBackShort } from '@/lib/friendTrips';
 import { parseStaySub } from '@/lib/placeFeatures';
 import { PRICE_WORDS, priceLevelText } from '@/lib/currency';
+import { useKeyboardOverlap } from '@/lib/keyboard';
 import { PhotoFill, PhotoTile } from './Photo';
 import { Avatar } from './Avatar';
 import { Row } from './cards';
@@ -34,7 +35,7 @@ const tint = (hex: string, alpha: number) =>
 
 function Pill({ text, bg, color = colors.ink, style }: { text: string; bg: string; color?: string; style?: object }) {
   return (
-    <View style={[{ alignSelf: 'flex-start', backgroundColor: bg, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 }, style]}>
+    <View style={[{ alignSelf: 'flex-start', backgroundColor: bg, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 3 }, style]}>
       <Text style={{ fontFamily: fonts.sansSemiBold, fontSize: 10, lineHeight: 13, letterSpacing: 1.2, textTransform: 'uppercase', color }}>{text}</Text>
     </View>
   );
@@ -276,7 +277,7 @@ export function StayRow({
                   featured={s.featured}
                   loved={s.loved}
                   tall={i % 3 === 0}
-                  footer={s.custom ? null : 'Prices & details →'}
+                  footer={s.custom ? null : 'See the stay →'}
                   a11y={[s.name, s.loved ? 'You loved this' : null, s.type, s.sub, s.because, s.score != null ? `${formatScore(s.score)} out of 10` : null].filter(Boolean).join(', ')}
                 />
               </Pressable>
@@ -368,7 +369,7 @@ function SpotCard({
           </Text>
         </View>
       )}
-      <Text numberOfLines={2} style={{ fontFamily: fonts.display, fontSize: 19, lineHeight: 23, color: colors.ink, marginTop: featured || loved ? 8 : 14 }}>
+      <Text numberOfLines={3} style={{ fontFamily: fonts.display, fontSize: 19, lineHeight: 23, color: colors.ink, marginTop: featured || loved ? 8 : 14 }}>
         {name}
       </Text>
       {lines.filter(Boolean).map((l, k) => (
@@ -467,7 +468,7 @@ function PriceLevels({ present, chosen, onChange, shown, total }: { present: num
       accessibilityRole="checkbox"
       accessibilityState={{ checked: on }}
       accessibilityLabel={a11y}
-      hitSlop={4}
+      hitSlop={6}
       style={{ height: 32, minWidth: 44, paddingHorizontal: 12, borderRadius: radius.pill, borderWidth: 1, borderColor: on ? colors.action : colors.line, backgroundColor: on ? colors.action : colors.card, alignItems: 'center', justifyContent: 'center' }}
     >
       <Text style={{ fontFamily: fonts.sansMedium, fontSize: 13, lineHeight: 17, color: on ? colors.onDark : colors.ink }}>{text}</Text>
@@ -680,8 +681,8 @@ export function YourScore({ result, note, known = true, friends }: { result: Pla
   const b = result.breakdown;
   const from =
     b.base == null
-      ? `No ratings yet, so it starts at ${b.start.toFixed(1)}`
-      : `Travellers rate it ${b.base.toFixed(1)}, so it starts at ${b.start.toFixed(1)}`;
+      ? `No ratings yet, so it starts at ${formatScore(b.start)}`
+      : `Travellers rate it ${formatScore(b.base)}, so it starts at ${formatScore(b.start)}`;
   const been = result.yours != null;
   const title = been ? 'Your rating' : known ? 'Your score' : 'Traveller score';
   const people = friends?.people ?? [];
@@ -816,6 +817,10 @@ export function PlaceMapSection({ slug, name }: { slug: string; name: string }) 
   const width = Math.min(screen.width, MAX_WIDTH);
   const bigHeight = Math.round(Math.max(width * 0.8, screen.height * 0.5));
   const [open, setOpen] = useState(false);
+  // Full screen: typing "Where are you staying?" brings up the keyboard, which would cover the box under the big map, so
+  // the sheet makes room for it and the map shrinks while it's up (overnight audit 2, Dec 2026).
+  const sheetRoot = useRef<ComponentRef<typeof View>>(null);
+  const overlap = useKeyboardOverlap(sheetRoot);
   const [picked, setPicked] = useState<number | null>(null);
   const [filter, setFilter] = useState<MapFilter>('Stay');
   const [shownAll, setShownAll] = useState<Set<string>>(() => new Set());
@@ -889,7 +894,7 @@ export function PlaceMapSection({ slug, name }: { slug: string; name: string }) 
 
   // Stay / Eat / Do as one segmented control (owner, 1 Dec 2026): the chosen kind in olive, the others quiet.
   const chips = kinds.length > 1 && (
-    <View accessibilityRole="tablist" style={{ marginHorizontal: GUTTER, flexDirection: 'row', padding: 3, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line, backgroundColor: colors.card }}>
+    <View accessibilityRole="tablist" accessibilityLabel="What to show on the map" style={{ marginHorizontal: GUTTER, flexDirection: 'row', padding: 3, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line, backgroundColor: colors.card }}>
       {kinds.map((f) => {
         const count = spots.filter((s) => s.section === f).length;
         const on = cat === f;
@@ -901,6 +906,7 @@ export function PlaceMapSection({ slug, name }: { slug: string; name: string }) 
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
             accessibilityLabel={`${sec.label}, ${count}`}
+            hitSlop={{ top: 4, bottom: 4 }}
             style={({ pressed }) => ({ flex: 1, height: 36, borderRadius: radius.pill, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: on ? colors.action : 'transparent', opacity: pressed && !on ? 0.6 : 1 })}
           >
             <KindIcon kind={f} color={on ? colors.onDark : colors.olive} size={15} />
@@ -950,15 +956,19 @@ export function PlaceMapSection({ slug, name }: { slug: string; name: string }) 
           </Pressable>
         ) : null}
         {alsoHere.length > 0 && (
-          <Text variant="tiny" numberOfLines={1} style={{ color: colors.muted }}>
-            Same spot:{' '}
-            {alsoHere.map((s, i) => (
-              <Text key={s.n} variant="tiny" onPress={() => choose(s.n)} style={{ color: colors.accentText }}>
-                {i ? ', ' : ''}
-                {s.n}. {s.name}
-              </Text>
+          // Each one its own button, so they can be tapped (and read out) one by one, and none is cut off (overnight audit 2).
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 8, rowGap: 2 }}>
+            <Text variant="tiny" style={{ color: colors.muted }}>
+              Same spot:
+            </Text>
+            {alsoHere.map((s) => (
+              <Pressable key={s.n} onPress={() => choose(s.n)} accessibilityRole="button" accessibilityLabel={`Also here: ${s.name}`} hitSlop={8} style={{ maxWidth: '100%' }}>
+                <Text variant="tiny" numberOfLines={1} style={{ color: colors.accentText }}>
+                  {s.n}. {s.name}
+                </Text>
+              </Pressable>
             ))}
-          </Text>
+          </View>
         )}
       </View>
       <View style={{ alignSelf: 'stretch', alignItems: 'flex-end', justifyContent: 'space-between' }}>
@@ -1073,7 +1083,7 @@ export function PlaceMapSection({ slug, name }: { slug: string; name: string }) 
       </Card>
 
       <Modal visible={open} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setOpen(false)}>
-        <View style={{ flex: 1, backgroundColor: colors.bg }}>
+        <View ref={sheetRoot} style={{ flex: 1, backgroundColor: colors.bg, paddingBottom: overlap }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: GUTTER, paddingTop: 18, paddingBottom: 10 }}>
             <Text variant="heading" numberOfLines={1} style={{ flexShrink: 1 }}>
               {name}
@@ -1083,7 +1093,7 @@ export function PlaceMapSection({ slug, name }: { slug: string; name: string }) 
             </Pressable>
           </View>
           <View style={{ paddingBottom: 10 }}>{chips}</View>
-          {open && mapBox(width, bigHeight)}
+          {open && mapBox(width, overlap ? Math.max(140, bigHeight - overlap) : bigHeight)}
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: 14, paddingBottom: 40, gap: 12 }}>
             {stays.length > 0 && (
               <View style={{ gap: 8 }}>

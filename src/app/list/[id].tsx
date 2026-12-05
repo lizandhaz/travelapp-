@@ -1,12 +1,13 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, View, Modal } from 'react-native';
+import { ActivityIndicator, Pressable, RefreshControl, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BoardInviteSheet, Face, FaceStack, MembersSheet, NoteSheet } from '@/components/BoardSharing';
 import { AddPersonIcon, HeartIcon, LockIcon, PencilIcon, PlusIcon, SearchIcon, ShareIcon } from '@/components/Icons';
 import { photoForItem, placeSlugForItem, WishStar } from '@/components/lists';
+import { PageSheet } from '@/components/PageSheet';
 import { PhotoFill, Shade } from '@/components/Photo';
 import { ScoreStamp } from '@/components/ScoreStamp';
 import { Text } from '@/components/Text';
@@ -54,6 +55,10 @@ const Share = createContext<ShareCtx>({ shared: false, canEdit: true, people: []
  * Adding the destination again to a destination board just says so; adding a different place offers to make it a
  * collection.
  */
+/** Which board load is the newest (only the board page on screen loads, so one counter is enough; kept outside the
+ * component for the React Compiler). */
+let loadTicket = 0;
+
 export default function ListScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
@@ -83,21 +88,28 @@ export default function ListScreen() {
   const [loved, setLoved] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
-  /** `quiet`: a background refresh (every 15 s on a shared board) that doesn't show errors. */
+  /**
+   * `quiet`: a background refresh (every 15 s on a shared board) that doesn't show errors, and doesn't clear one either.
+   * Only the newest load's answer is used: a slow background refresh that started before you added or removed something
+   * used to land after it and briefly put the old board back (overnight audit 2).
+   */
   const load = useCallback(
-    (quiet = false) =>
-      fetchBoard(id)
+    (quiet = false) => {
+      const ticket = ++loadTicket;
+      return fetchBoard(id)
         .then(async (b) => {
-          if (b?.kind === 'list' && myId) {
-            const [p, h] = await Promise.all([fetchBoardPeople(b.id), fetchHearts(b.id, myId)]);
+          const [p, h] = b?.kind === 'list' && myId ? await Promise.all([fetchBoardPeople(b.id), fetchHearts(b.id, myId)]) : [null, null];
+          if (ticket !== loadTicket) return;
+          if (p && h) {
             setPeople(p);
             setHearts(h);
           }
           setBoard(b);
-          setError(null);
+          if (!quiet) setError(null);
           if (b?.kind === 'wish') fetchSharedWishes().then(setWishShares);
         })
-        .catch((e: Error) => !quiet && setError({ message: e.message })),
+        .catch((e: Error) => !quiet && ticket === loadTicket && setError({ message: e.message }));
+    },
     [id, myId],
   );
 
@@ -367,25 +379,28 @@ export default function ListScreen() {
         </View>
       </View>
 
-      {/* "+ Add to Crete" (destination) or "+ Add a place" (collection), small, at the top (owner, Nov 2026). */}
-      <View style={{ paddingHorizontal: GUTTER, marginTop: 16, flexDirection: 'row', justifyContent: shared ? 'space-between' : 'flex-end', alignItems: 'center', gap: 10, minHeight: 36 }}>
-        {/* On a shared board: newest first, or most loved (hearts) first. */}
-        {shared && (
-          <View style={{ flexDirection: 'row', gap: 14 }} accessibilityRole="tablist" accessibilityLabel="Order">
-            {([['newest', 'Newest'], ['loved', 'Most loved']] as const).map(([k, t]) => {
-              const on = (k === 'loved') === loved;
-              return (
-                <Pressable key={k} onPress={() => setLoved(k === 'loved')} accessibilityRole="tab" accessibilityState={{ selected: on }} hitSlop={8}>
-                  <Text variant="small" style={{ fontFamily: on ? fonts.sansSemiBold : fonts.sans, color: on ? colors.ink : colors.muted, borderBottomWidth: on ? 2 : 0, borderBottomColor: colors.action, paddingBottom: 2 }}>
-                    {t}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
-        )}
-        {editable && <AddPill label={isDest && dest ? `Add to ${dest.place.name}` : 'Add a place'} onPress={() => setSheet(isDest && dest ? 'spot' : 'place')} />}
-      </View>
+      {/* "+ Add to Crete" (destination) or "+ Add a place" (collection), small, at the top (owner, Nov 2026). Left out when
+          there's nothing to put in it (a board you can only look at), so there's no gap under the photo. */}
+      {(shared || editable) && (
+        <View style={{ paddingHorizontal: GUTTER, marginTop: 16, flexDirection: 'row', justifyContent: shared ? 'space-between' : 'flex-end', alignItems: 'center', gap: 10, minHeight: 36 }}>
+          {/* On a shared board: newest first, or most loved (hearts) first. */}
+          {shared && (
+            <View style={{ flexDirection: 'row', gap: 14 }} accessibilityRole="tablist" accessibilityLabel="Order">
+              {([['newest', 'Newest'], ['loved', 'Most loved']] as const).map(([k, t]) => {
+                const on = (k === 'loved') === loved;
+                return (
+                  <Pressable key={k} onPress={() => setLoved(k === 'loved')} accessibilityRole="tab" accessibilityState={{ selected: on }} hitSlop={8}>
+                    <Text variant="small" style={{ fontFamily: on ? fonts.sansSemiBold : fonts.sans, color: on ? colors.ink : colors.muted, borderBottomWidth: on ? 2 : 0, borderBottomColor: colors.action, paddingBottom: 2 }}>
+                      {t}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          )}
+          {editable && <AddPill label={isDest && dest ? `Add to ${dest.place.name}` : 'Add a place'} onPress={() => setSheet(isDest && dest ? 'spot' : 'place')} />}
+        </View>
+      )}
 
       {isDest ? (
         <View style={{ paddingHorizontal: GUTTER, marginTop: 12, gap: 26 }}>
@@ -517,46 +532,42 @@ export default function ListScreen() {
       )}
 
       {/* The add sheet: the search box at the top, so the keyboard never covers the suggestions. */}
-      <Modal visible={!!sheet} animationType="slide" presentationStyle="pageSheet" onRequestClose={closeSheet}>
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: colors.bg }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: GUTTER, paddingTop: 18, paddingBottom: 10 }}>
-            <Text variant="heading">{sheet === 'spot' && dest ? `Add to ${dest.place.name}` : isDest && dest ? 'Add another place' : 'Add a place'}</Text>
-            {/* "Cancel"/"Done", never adding anything by closing (owner, Nov 2026). */}
-            <Pressable onPress={closeSheet} accessibilityRole="button" accessibilityLabel={sheet === 'spot' ? 'Done' : 'Cancel without adding'} hitSlop={10}>
-              <Text variant="link">{sheet === 'spot' ? 'Done' : 'Cancel'}</Text>
+      <PageSheet
+        visible={!!sheet}
+        title={sheet === 'spot' && dest ? `Add to ${dest.place.name}` : isDest && dest ? 'Add another place' : 'Add a place'}
+        onClose={closeSheet}
+        closeLabel={sheet === 'spot' ? 'Done' : 'Cancel'}
+        closeAccessibilityLabel={sheet === 'spot' ? undefined : 'Cancel without adding'}
+        gap={12}
+      >
+        {sheet === 'spot' && dest ? (
+          <>
+            <Input value={spotQuery} onChangeText={setSpotQuery} placeholder="Hotels, food, things to do" accessibilityLabel={`Search ${dest.place.name}'s hotels, restaurants and things to do`} autoCorrect={false} autoFocus icon={<SearchIcon color={colors.muted} />} />
+            <SpotChoices options={spotOptions(destSlug, spotQuery)} saved={savedNames} busy={busy} onAdd={addSpot} />
+            <CustomSpot query={spotQuery} place={dest.place.name} saved={savedNames} busy={busy} onAdd={addSpot} />
+            <Pressable onPress={() => setSheet('place')} accessibilityRole="button" style={{ paddingVertical: 8 }}>
+              <Text variant="link">Add a different place instead</Text>
             </Pressable>
-          </View>
-          <ScrollView contentContainerStyle={{ paddingHorizontal: GUTTER, gap: 12, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
-            {sheet === 'spot' && dest ? (
-              <>
-                <Input value={spotQuery} onChangeText={setSpotQuery} placeholder="Hotels, food, things to do" accessibilityLabel={`Search ${dest.place.name}'s hotels, restaurants and things to do`} autoCorrect={false} autoFocus icon={<SearchIcon color={colors.muted} />} />
-                <SpotChoices options={spotOptions(destSlug, spotQuery)} saved={savedNames} busy={busy} onAdd={addSpot} />
-                <CustomSpot query={spotQuery} place={dest.place.name} saved={savedNames} busy={busy} onAdd={addSpot} />
-                <Pressable onPress={() => setSheet('place')} accessibilityRole="button" style={{ paddingVertical: 8 }}>
-                  <Text variant="link">Add a different place instead</Text>
-                </Pressable>
-              </>
-            ) : convert && dest ? (
-              <Card tone="sage" style={{ padding: 16, gap: 10 }}>
-                <Text variant="subheading">Make “{board.name}” a collection?</Text>
-                <Text variant="small" style={{ color: colors.ink }}>
-                  It’s a board for {dest.place.name}. As a collection it can hold {dest.place.name} and {convert.name}, each with its own section and saved spots.
-                </Text>
-                <View style={{ flexDirection: 'row', gap: 10 }}>
-                  <Button title="Make it a collection" kind="dark" size="sm" disabled={busy} onPress={makeCollection} style={{ flex: 1 }} />
-                  <Button title="Not now" kind="outline" size="sm" onPress={() => setConvert(null)} style={{ flex: 1 }} />
-                </View>
-              </Card>
-            ) : (
-              <>
-                <PlacePicker key={pickerKey} value={adding} onChange={(p) => { setAdding(p); setNote(null); }} places={places} accessibilityLabel="Search for a place to add" autoFocus />
-                {!!note && <Text variant="small">{note}</Text>}
-                <Button title="Add to board" kind="dark" disabled={busy || !adding?.name.trim()} onPress={addPlace} />
-              </>
-            )}
-          </ScrollView>
-        </KeyboardAvoidingView>
-      </Modal>
+          </>
+        ) : convert && dest ? (
+          <Card tone="sage" style={{ padding: 16, gap: 10 }}>
+            <Text variant="subheading">Make “{board.name}” a collection?</Text>
+            <Text variant="small" style={{ color: colors.ink }}>
+              It’s a board for {dest.place.name}. As a collection it can hold {dest.place.name} and {convert.name}, each with its own section and saved spots.
+            </Text>
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              <Button title="Make it a collection" kind="dark" size="sm" disabled={busy} onPress={makeCollection} style={{ flex: 1 }} />
+              <Button title="Not now" kind="outline" size="sm" onPress={() => setConvert(null)} style={{ flex: 1 }} />
+            </View>
+          </Card>
+        ) : (
+          <>
+            <PlacePicker key={pickerKey} value={adding} onChange={(p) => { setAdding(p); setNote(null); }} places={places} accessibilityLabel="Search for a place to add" autoFocus />
+            {!!note && <Text variant="small">{note}</Text>}
+            <Button title="Add to board" kind="dark" disabled={busy || !adding?.name.trim()} onPress={addPlace} />
+          </>
+        )}
+      </PageSheet>
 
       {!isWish && (
         <>

@@ -12,6 +12,7 @@ import { useKeyboardOverlap } from '@/lib/keyboard';
 import { appWidth, colors, fonts, GUTTER, radius } from '@/constants/theme';
 import { countWords, limitWords, TIP_WORDS } from '@/lib/tipLimit';
 import { currentMonth, dayRange, monthYear, nightsBetween, today } from '@/lib/months';
+import { firstName } from '@/lib/names';
 import {
   COMPANIONS,
   deleteTripPhotos,
@@ -366,7 +367,7 @@ export function TripForm({
             <SheetRow
               icon={<PeopleIcon color={colors.ink} />}
               title="Who did you go with?"
-              summary={companions ? [COMPANIONS.find(([id]) => id === companions)?.[1], people.length && companions !== 'solo' ? people.map((p) => p.name.split(' ')[0]).join(', ') : null].filter(Boolean).join(' · ') : undefined}
+              summary={companions ? [COMPANIONS.find(([id]) => id === companions)?.[1], people.length && companions !== 'solo' ? people.map((p) => firstName(p.name)).join(', ') : null].filter(Boolean).join(' · ') : undefined}
               saveLabel="Done"
               open={sheet === 'who'}
               onOpen={() => setSheet('who')}
@@ -810,7 +811,7 @@ function PhotoThumb({
         {uri && <Image source={{ uri }} style={{ width: '100%', height: '100%' }} contentFit="cover" pointerEvents="none" />}
       </View>
       {cover && !lifted && (
-        <View pointerEvents="none" style={{ position: 'absolute', left: 6, bottom: 6, backgroundColor: 'rgba(255,255,255,0.92)', borderRadius: 999, paddingHorizontal: 7, paddingVertical: 2 }}>
+        <View pointerEvents="none" style={{ position: 'absolute', left: 6, bottom: 6, backgroundColor: 'rgba(255,255,255,0.92)', borderRadius: radius.pill, paddingHorizontal: 7, paddingVertical: 2 }}>
           <Text style={{ fontFamily: fonts.sansSemiBold, fontSize: 10, color: colors.ink }}>Cover</Text>
         </View>
       )}
@@ -819,7 +820,7 @@ function PhotoThumb({
           onPress={onRemove}
           accessibilityRole="button"
           accessibilityLabel={`Remove photo ${index + 1}`}
-          hitSlop={8}
+          hitSlop={12}
           style={{ position: 'absolute', top: 6, right: 6, width: 26, height: 26, borderRadius: 13, backgroundColor: 'rgba(53,59,44,0.75)', alignItems: 'center', justifyContent: 'center' }}
         >
           <Text style={{ color: colors.onDark, fontFamily: fonts.sansBold, fontSize: 14, lineHeight: 16 }}>×</Text>

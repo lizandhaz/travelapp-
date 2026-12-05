@@ -4,6 +4,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 
 import { APP_NAME } from '@/constants/brand';
 import { colors, fonts, GUTTER, radius, appWidth } from '@/constants/theme';
+import { formatScore } from '@/lib/score';
 import { getTrip, tripPic } from '@/lib/friendTrips';
 import type { PhotoName } from '@/lib/photos';
 import { getPlace, type FeedItem } from '@/lib/sample';
@@ -91,8 +92,8 @@ export function FeedPost({ item, hint = false }: { item: FeedItem; hint?: boolea
   const cardH = Math.round(Math.min(380, cardW * (more.length ? 0.96 : 0.86)));
   const photoW = Math.round(cardH * 0.78);
 
-  const share = () => shareText(`${item.who}'s trip`, `${item.who} went to ${item.place} and gave it ${item.score.toFixed(1)} on ${APP_NAME}.`);
-  const who = `${item.who}, ${item.score.toFixed(1)} out of 10${fullDetails ? `, ${fullDetails}` : ''}${item.posted ? `, posted ${item.posted.toLowerCase()}` : ''}`;
+  const share = () => shareText(`${item.who}'s trip`, `${item.who} went to ${item.place} and gave it ${formatScore(item.score)} on ${APP_NAME}.`);
+  const who = `${item.who}, ${formatScore(item.score)} out of 10${fullDetails ? `, ${fullDetails}` : ''}${item.posted ? `, posted ${item.posted.toLowerCase()}` : ''}`;
 
   return (
     <View style={{ paddingTop: 20, paddingBottom: 18, gap: 14 }}>
@@ -115,7 +116,7 @@ export function FeedPost({ item, hint = false }: { item: FeedItem; hint?: boolea
             )}
           </View>
         </Pressable>
-        {!onPhoto && <ScoreStamp score={item.score} px={STAMP_HEADER} label={`${item.who} gave it ${item.score.toFixed(1)} out of 10`} />}
+        {!onPhoto && <ScoreStamp score={item.score} px={STAMP_HEADER} label={`${item.who} gave it ${formatScore(item.score)} out of 10`} />}
       </View>
 
       {/* The strip: the postcard first, then their other photos (just photos; they don't open anything). */}

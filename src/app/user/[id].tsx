@@ -20,6 +20,7 @@ import { fetchTripsOfPerson, type RealFriendTrip } from '@/lib/friendsFeed';
 import { isoMonth } from '@/lib/samplePeople';
 import { countryOf } from '@/lib/knownPlaces';
 import { placeHref } from '@/lib/travelMapData';
+import { firstName } from '@/lib/names';
 import { fetchProfileCard, type ProfileCard } from '@/lib/profiles';
 import { countriesOf, uniquePlaces, wishPlaces, type MapPlace } from '@/lib/travelPlaces';
 import { useTripPhoto } from '@/lib/useTripPhoto';
@@ -87,7 +88,7 @@ export default function UserProfile() {
       </Screen>
     );
 
-  const first = card.name.split(' ')[0];
+  const first = firstName(card.name);
   const isMe = card.status === 'me';
   // Their travel map, only what they share with you (lib/travelPlaces.ts loadUserMap has the same rules): Been from the
   // trips you can see, Want to go only if their Want to go board is visible to you.

@@ -30,4 +30,3 @@ export const postcards: Postcard[] = samplePostcards.map((p, i) => ({
   trip: p.who !== '{app}' && ABOUT_A_TRIP.test(p.text) ? getTrip(p.who, p.slug) : null,
 }));
 
-export const getPostcard = (id: string) => postcards.find((p) => p.id === id) ?? null;

@@ -50,6 +50,9 @@ export const fonts = {
 
 export const radius = { sm: 8, md: 16, lg: 20, xl: 24, pill: 999 } as const;
 
+/** A soft shadow under white text on a photo, so it stays readable on bright skies and sand. */
+export const PHOTO_TEXT_SHADOW = { textShadowColor: 'rgba(0, 0, 0, 0.35)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 10 } as const;
+
 /** Side padding for every screen. */
 export const GUTTER = 20;
 /** The tab bar's height above the phone's bottom safe area (TabBar.tsx: 1 border + 8 padding + 50 tab). Pages leave this much room. */

@@ -15,6 +15,8 @@ import { Text } from '@/components/Text';
 import { IconCircle, Screen, SectionHeader } from '@/components/ui';
 import { Wordmark } from '@/components/Wordmark';
 import { colors, fonts, GUTTER, appWidth } from '@/constants/theme';
+import { postcardPlace } from '@/lib/postcardPlace';
+import { formatScore } from '@/lib/score';
 import { collectionTiles } from '@/lib/explore';
 import { diversify, likeness, mainKind, rankValue } from '@/lib/match';
 import { REC } from '@/lib/recWeights';
@@ -131,22 +133,26 @@ export default function Home() {
             // The name shrinks so its longest word fits beside the score stamp (no "Zanziba / r").
             // Room beside the stamp: card minus frame and padding (about 44) minus the stamp and gap (68).
             const nameSize = fitWordSize(p.name, cardW - 44 - 68, 30, 18);
+            const label = postcardPlace({ place: p.name, region: p.sub }).label;
             return (
               <Pressable
                 key={p.slug}
                 onPress={() => router.push(`/place/${p.slug}`)}
                 accessibilityRole="link"
-                accessibilityLabel={`${p.name}, ${p.sub}${score != null ? `, ${score.toFixed(1)} out of 10` : ''}`}
+                accessibilityLabel={`${p.name}, ${p.sub}${score != null ? `, ${formatScore(score)} out of 10` : ''}`}
                 style={{ width: cardW }}
               >
                 <PhotoStamp photo={p.photo} width={cardW} height={cardH}>
                   <View style={{ position: 'absolute', left: 20, right: 20, bottom: 20, flexDirection: 'row', alignItems: 'flex-end', gap: 10 }}>
                     <View style={{ flex: 1 }}>
                       <Text {...fitLines(p.name)} style={{ fontFamily: fonts.displayBold, fontSize: nameSize, lineHeight: Math.round(nameSize * 1.12), color: colors.onDark }}>{p.name}</Text>
-                      {/* Two lines rather than "QUEENSLAND, AUS…". */}
-                      <Text variant="label" style={{ color: colors.onDark, marginTop: 4 }} numberOfLines={2}>
-                        {p.sub}
-                      </Text>
+                      {/* The country as the small label, as on every postcard (lib/postcardPlace.ts): "GREECE", nothing under
+                          "Tanzania" (it was "SERENGETI & KILIMANJARO, …", cut off and repeating the name; overnight audit 2). */}
+                      {!!label && (
+                        <Text variant="label" style={{ color: colors.onDark, marginTop: 4 }} numberOfLines={1}>
+                          {label}
+                        </Text>
+                      )}
                     </View>
                     {score != null && <ScoreStamp score={score} size="md" />}
                   </View>

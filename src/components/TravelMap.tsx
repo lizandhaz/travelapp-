@@ -167,6 +167,7 @@ function MapCanvas({
           <Pressable
             key={'t' + p.key}
             onPress={() => onPin(p)}
+            hitSlop={6}
             accessibilityRole="button"
             accessibilityLabel={`${p.place.name}${p.place.country && p.place.country !== p.place.name ? `, ${p.place.country}` : ''}, ${p.kind === 'wish' ? 'want to go' : 'been'}`}
             style={{ position: 'absolute', left: ((p.x - view.x) / view.w) * size.width - 16, top: ((p.y - view.y) / view.h) * size.height - 16, width: 32, height: 32, borderRadius: 16 }}
@@ -354,11 +355,12 @@ export function TravelMapFull({ been, wish, whose = null, mine = null }: { been:
       </View>
       {picked && pins.some((p) => p.key === picked.key) ? (
         <PinCard pin={picked} whose={whose} onClose={() => setPicked(null)} />
-      ) : (
+      ) : pins.length > 0 ? (
+        // Only when there's something to tap (an empty map already says how to add places, under Been and Want to go).
         <Text variant="tiny" style={{ paddingHorizontal: GUTTER }}>
           Pinch the map to zoom in. Tap a pin, or a place below, to open it.
         </Text>
-      )}
+      ) : null}
       {!!compare && !!whose && been.length > 0 && (
         <View style={{ marginHorizontal: GUTTER, gap: 6 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>

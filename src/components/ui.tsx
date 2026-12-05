@@ -173,7 +173,7 @@ export function IconCircle({
       {children}
       {badge > 0 && (
         <View style={styles.badge}>
-          <Text style={{ fontFamily: fonts.sansBold, fontSize: 10, color: colors.card }}>{badge}</Text>
+          <Text maxFontSizeMultiplier={1.3} style={{ fontFamily: fonts.sansBold, fontSize: 10, color: colors.bg }}>{badge}</Text>
         </View>
       )}
     </Pressable>
@@ -334,7 +334,6 @@ export function Segmented<T extends string>({
 
 /** Soft colour fills from the palette, for cards and bands. */
 export type Tone = 'white' | 'cream' | 'blush' | 'sage' | 'sky';
-export const TONES: Tone[] = ['blush', 'sage', 'sky'];
 export const toneFill = (tone: Tone) =>
   tone === 'cream' ? colors.cream : tone === 'blush' ? colors.blushSoft : tone === 'sage' ? colors.sageSoft : tone === 'sky' ? colors.skySoft : colors.card;
 
@@ -349,8 +348,8 @@ export function Notice({ tone = 'error', children }: { tone?: 'error' | 'info'; 
       style={{
         borderRadius: radius.md,
         borderWidth: 1,
-        borderColor: tone === 'error' ? 'rgba(196,122,92,0.4)' : colors.line,
-        backgroundColor: tone === 'error' ? 'rgba(231,185,178,0.22)' : colors.card,
+        borderColor: tone === 'error' ? colors.stamp : colors.line,
+        backgroundColor: tone === 'error' ? colors.blushSoft : colors.card,
         padding: 14,
         gap: 2,
       }}
@@ -462,7 +461,7 @@ export function ExampleTag({ onPhoto = false }: { onPhoto?: boolean }) {
       accessibilityLabel="Example"
       style={{ alignSelf: 'center', borderRadius: radius.pill, paddingHorizontal: 7, paddingVertical: 1, backgroundColor: onPhoto ? 'rgba(255,255,255,0.22)' : colors.sand }}
     >
-      <Text style={{ fontFamily: fonts.sansSemiBold, fontSize: 10, letterSpacing: 0.6, color: onPhoto ? colors.onDark : colors.muted }}>EXAMPLE</Text>
+      <Text maxFontSizeMultiplier={1.4} style={{ fontFamily: fonts.sansSemiBold, fontSize: 10, letterSpacing: 0.6, color: onPhoto ? colors.onDark : colors.stampInk }}>EXAMPLE</Text>
     </View>
   );
 }

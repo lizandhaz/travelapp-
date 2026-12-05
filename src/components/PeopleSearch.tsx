@@ -6,8 +6,7 @@ import { appWidth, colors, fonts, GUTTER } from '@/constants/theme';
 import { useAuth } from '@/lib/auth';
 import { fetchKnownInvitees, searchInvitees } from '@/lib/boardSharing';
 import { canAdd, MIN_REMOTE, plainQuery, rankInvitees, type Invitee } from '@/lib/inviteSearch';
-import { useTripPhoto } from '@/lib/useTripPhoto';
-import { Avatar } from './Avatar';
+import { PersonFace } from './Avatar';
 import { SearchIcon } from './Icons';
 import { Text } from './Text';
 import { Input } from './ui';
@@ -128,7 +127,7 @@ export function PeopleSearch({
                 accessibilityHint={disabled ? undefined : 'Adds them to the invite'}
                 style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, paddingHorizontal: 4, borderBottomWidth: 1, borderBottomColor: colors.line, backgroundColor: pressed ? colors.sageSoft : undefined, opacity: disabled && !on && !added ? 0.5 : 1 })}
               >
-                <PersonFace person={p} size={36} />
+                <PersonFace name={p.name} avatarPath={p.avatarPath} size={36} />
                 <View style={{ flex: 1 }}>
                   <Text variant="strong" numberOfLines={1}>
                     {p.name}
@@ -162,17 +161,11 @@ export function PeopleSearch({
   );
 }
 
-/** Their picture (when you're allowed to see it), else initials. */
-function PersonFace({ person, size }: { person: Pick<Invitee, 'name' | 'avatarPath'>; size: number }) {
-  const uri = useTripPhoto(person.avatarPath);
-  return <Avatar name={person.name} uri={uri} size={size} />;
-}
-
 /** Someone you've added: face, name and ×. */
 function PersonChip({ person, onRemove }: { person: Invitee; onRemove: () => void }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingLeft: 3, paddingRight: 4, height: 34, borderRadius: 17, backgroundColor: colors.sageSoft, borderWidth: 1, borderColor: colors.line, maxWidth: appWidth() - GUTTER * 2 }}>
-      <PersonFace person={person} size={26} />
+      <PersonFace name={person.name} avatarPath={person.avatarPath} size={26} />
       <Text variant="small" numberOfLines={1} style={{ color: colors.ink, flexShrink: 1, maxWidth: appWidth() - GUTTER * 2 - 70 }}>
         {person.name}
       </Text>

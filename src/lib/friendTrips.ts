@@ -7,7 +7,7 @@ import { friendsFeed, getPlace } from './sample';
  * A friend's trip summary (sample content for now): what they rated it, who they went with, how
  * long they stayed, where they stayed, where they ate, what they did and their tips. Built from the
  * Friends feed, or from the place's details where that friend is named. Used by the friend's trip
- * page and by Postcards. Real friends' trips arrive with friends (plan Step 3).
+ * page. Real friends' trips arrive with friends (plan Step 3).
  */
 export type FriendTrip = {
   id: string;

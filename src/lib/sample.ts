@@ -3,7 +3,7 @@ import type { PhotoName } from './photos';
 
 /**
  * Sample content, taken from the design prototype (the "… without planning" artifact).
- * It fills Home, Explore, Saved, Postcards and place pages until those parts
+ * It fills Home, Explore, Saved and place pages until those parts
  * become real (see docs/plan.md, Steps C–H). Your own trips are real (lib/trips.ts).
  * Scores are out of 10 with one decimal place.
  */
@@ -30,7 +30,6 @@ export type FeedItem = {
   ownerId?: string;
 };
 export type Board = { name: string; meta: string; photos: PhotoName[] };
-export type SamplePostcard = { who: string; text: string; when: string; photo: PhotoName | null; slug: string };
 export type Collection = { name: string; photo: PhotoName | null; filter: string };
 
 export const hero = {
@@ -2028,58 +2027,6 @@ export const boards: Board[] = [
     ]
   }
 ] as Board[];
-
-export const samplePostcards: SamplePostcard[] = [
-  {
-    "who": "Tom",
-    "text": "rated Kyoto 9.5. It's on your Want to go board ★",
-    "when": "1h",
-    "photo": null,
-    "slug": "kyoto"
-  },
-  {
-    "who": "Tom",
-    "text": "sent you a postcard from Kyoto",
-    "when": "2h",
-    "photo": null,
-    "slug": "kyoto"
-  },
-  {
-    "who": "Priya",
-    "text": "rated Villa Limone 9.0, a villa you saved",
-    "when": "Yesterday",
-    "photo": null,
-    "slug": "positano"
-  },
-  {
-    "who": "Maya",
-    "text": "rated the Maldives 9.4. It's on your Want to go board ★",
-    "when": "Wed",
-    "photo": "own-maldives-kayak",
-    "slug": "maldives"
-  },
-  {
-    "who": "{app}",
-    "text": "Polignano a Mare is trending. Two friends went this autumn",
-    "when": "Tue",
-    "photo": null,
-    "slug": "puglia"
-  },
-  {
-    "who": "Maya",
-    "text": "and 3 friends have been to Hydra. It's 9.1 for you",
-    "when": "Mon",
-    "photo": null,
-    "slug": "hydra"
-  },
-  {
-    "who": "Jonah",
-    "text": "joined {app}. You're both now sharing ratings",
-    "when": "Last week",
-    "photo": null,
-    "slug": "deia"
-  }
-] as SamplePostcard[];
 
 export const collections: Collection[] = [
   {

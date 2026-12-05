@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { addedByLine, boardPostcardLine, byLoved, canEdit, cleanCode, faceStack, inviteLink, inviteMessage, isShared, looksLikeCode, sharedLabel } from '../src/lib/boardPeople.ts';
+import { addedByLine, byLoved, canEdit, cleanCode, faceStack, inviteLink, inviteMessage, isShared, looksLikeCode, sharedLabel } from '../src/lib/boardPeople.ts';
 
 const person = (id, name, role = 'editor', status = 'member', joinedAt = `2026-12-0${id.length}`) => ({ userId: id, name, handle: name.toLowerCase(), avatarPath: null, role, status, joinedAt });
 const liz = person('liz', 'Liz Green', 'owner');
@@ -72,9 +72,3 @@ test('invite links carry the join code, tidied; nobody types it', () => {
   assert.doesNotMatch(msg, /Join a board with a code|enter/i, 'no code to type in');
 });
 
-test('board Postcards read naturally', () => {
-  assert.equal(boardPostcardLine('board_added', 'Trips with Haz', 3), 'added 3 places to Trips with Haz');
-  assert.equal(boardPostcardLine('board_added', 'Trips with Haz', 1), 'added a place to Trips with Haz');
-  assert.equal(boardPostcardLine('board_invite', 'Trips with Haz'), 'invited you to Trips with Haz');
-  assert.equal(boardPostcardLine('board_deleted', 'Trips with Haz'), 'deleted Trips with Haz');
-});

@@ -3,7 +3,7 @@ import { TabList, TabSlot, TabTrigger, Tabs } from 'expo-router/ui';
 
 import { TabButton, TABS, useTabBarStyle } from '@/components/TabBar';
 
-// Tabs: Home, Explore, the "+" (Add a trip), Saved, You. Postcards open from the
+// Tabs: Home, Explore, the "+" (Add a trip), Saved, You. Notifications open from the
 // paper-plane button on Home; settings from the button on You.
 // The <TabTrigger>s must sit directly inside <TabList> here so Expo Router can find them.
 export default function TabsLayout() {

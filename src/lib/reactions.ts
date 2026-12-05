@@ -7,7 +7,7 @@ import { myUserId, supabase } from './supabase';
 /**
  * Likes, comments and saves on trips. Real trips (a uuid id: yours, or a friend's you can see) keep likes
  * and comments in the database (plan Step H: trip_likes, trip_comments, trip_reactions()), so the trip's
- * owner sees them in Postcards. Sample friends' trips ("maya-hydra") keep yours on the phone, on top of
+ * owner sees them in Notifications. Sample friends' trips ("maya-hydra") keep yours on the phone, on top of
  * sample counts. Saving a friend's trip stays on the phone, for each account (lib/accountStore.ts).
  */
 export type TripComment = { who: string; text: string; when: string; mine?: boolean; /** Real comments only (for reporting). */ id?: string };

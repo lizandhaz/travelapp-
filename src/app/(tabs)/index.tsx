@@ -113,7 +113,7 @@ export default function Home() {
         {/* On a 320-wide phone the tagline doesn't fit beside the two buttons, so it's left off there. */}
         <Wordmark tagline={width >= 360} />
         <View style={{ flexDirection: 'row', gap: 10, marginTop: 2 }}>
-          <IconCircle label="Find friends" onPress={() => router.push('/people')}>
+          <IconCircle label="Find friends" onPress={() => router.push('/find-friends')}>
             <AddPersonIcon color={colors.ink} />
           </IconCircle>
           <IconCircle label="Notifications" badge={unread} onPress={() => router.push('/notifications')}>

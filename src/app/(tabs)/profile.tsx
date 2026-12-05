@@ -98,7 +98,7 @@ export default function You() {
         {/* Two quiet links, not two big buttons: adding a trip is the + in the tab bar. */}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 18 }}>
           <QuietLink title="Edit profile" onPress={() => router.push('/edit-profile')} />
-          <QuietLink title="Find friends" onPress={() => router.push('/people')} />
+          <QuietLink title="Find friends" onPress={() => router.push('/find-friends')} />
         </View>
       </ProfileTop>
 

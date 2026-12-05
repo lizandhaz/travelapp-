@@ -154,23 +154,29 @@ export function IconCircle({
   onPress,
   label,
   badge = 0,
+  dot = false,
+  dotLabel,
   style,
 }: {
   children: React.ReactNode;
   onPress: () => void;
   label: string;
   badge?: number;
+  /** A small terracotta dot instead of a number (something's waiting, e.g. follow requests); `dotLabel` says what. */
+  dot?: boolean;
+  dotLabel?: string;
   style?: ViewStyle;
 }) {
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={badge ? `${label}, ${badge} new` : label}
+      accessibilityLabel={badge ? `${label}, ${badge} new` : dot ? `${label}, ${dotLabel ?? 'something new'}` : label}
       hitSlop={6}
-      style={({ pressed }) => [styles.iconCircle, pressed && { opacity: 0.8 }, style]}
+      style={({ pressed }) => [styles.iconCircle, pressed && { opacity: 0.7, transform: [{ scale: 0.94 }] }, style]}
     >
       {children}
+      {dot && !badge && <View style={styles.dot} />}
       {badge > 0 && (
         <View style={styles.badge}>
           <Text maxFontSizeMultiplier={1.3} style={{ fontFamily: fonts.sansBold, fontSize: 10, color: colors.bg }}>{badge}</Text>
@@ -438,6 +444,17 @@ export const styles = StyleSheet.create({
     borderColor: colors.line,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  dot: {
+    position: 'absolute',
+    top: 1,
+    right: 1,
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: colors.accentDeep,
+    borderWidth: 1.5,
+    borderColor: colors.bg,
   },
   badge: {
     position: 'absolute',

@@ -192,10 +192,13 @@ src/
     (tabs)/profile.tsx    You (built from components/profile.tsx). **Every profile is laid out like a clean travel journal** (owner, Nov 2026: "too
                           many boxes, chips and buttons competing"): white space and hairlines instead of bordered cards, at most one clear action
                           a section, nothing repeated, nothing cut off with "…". Top to bottom:
-                          1. ProfileBar: one small plain icon alone in the top right (settings; other profiles: back left, ••• right).
+                          1. ProfileBar: on You, three round cream buttons with olive icons in the top right (owner, 5 Dec 2026: the text links
+                             were fiddly): Find friends (person +, a small terracotta dot while follow requests wait), Edit profile (pencil),
+                             Settings (sliders); IconCircle (ui.tsx: 42 + hitSlop, pressed = fade and shrink a touch, `dot`). Other profiles:
+                             back left, ••• right.
                           2. ProfileTop: picture (tap to change), name, "@handle" + a small lock when private (+ home town on sample friends),
-                             followers / following (tap → people.tsx), then two quiet text links, "Edit profile" (edit-profile.tsx) and
-                             "Find friends" (no "Add a trip" button: that's the tab bar's +). Other profiles: FollowRow, one compact Follow / Following button with "Follows you" as small text.
+                             followers / following (tap → people.tsx); the picture's + badge changes your photo (no "Add a trip" button:
+                             that's the tab bar's +). Other profiles: FollowRow, one compact Follow / Following button with "Follows you" as small text.
                           3. Stats and map as one section: ProfileStats (one serif line with thin dividers, no boxes; Countries and % "Of the
                              world" open CountriesSheet on You) with TravelMapCard directly under it (no heading of its own; a light key line
                              "9 been · 7 want to go · Open map"; hidden when there are no places at all).
@@ -356,7 +359,7 @@ src/
                           the overlap wrong in an iOS page sheet; the main Add a trip page relies on Screen's automaticallyAdjustKeyboardInsets
                           alone (the extra KeyboardAvoidingView was removed). Screen (+ `useScrollLock()`: sliders call it while dragging so the page holds still, owner Nov 2026), PageTitle, SectionHeader, IconCircle, BackButton, Button (dark/accent/outline, optional icon),
                           Input (optional icon), Field, Chip, Segmented, Card (tone: white/blush/sage/sky), Notice, ErrorNotice
-    profile.tsx           Shared by every profile (see (tabs)/profile.tsx): ProfileBar + BarIcon, ProfileTop, QuietLink, FollowRow, ProfileStats,
+    profile.tsx           Shared by every profile (see (tabs)/profile.tsx): ProfileBar + BarIcon, ProfileTop, FollowRow, ProfileStats,
                           TasteLine, BoardCard (BOARD_TILE), LovedHotelsBoard / LovedHotelsCover, TripsSection (one menu for order + year, the
                           grid), useTripsWindow, TripTile / FriendTripTile, friendTripItem, worldShare
     Text.tsx              All text goes through <Text variant="…"> (fonts + colours). A bigger fontSize without a

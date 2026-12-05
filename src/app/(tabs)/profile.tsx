@@ -6,12 +6,12 @@ import { ActivityIndicator, Alert, Pressable, View } from 'react-native';
 import { AccentTitle } from '@/components/AccentTitle';
 import { CountriesSheet } from '@/components/CountriesSheet';
 import { Avatar } from '@/components/Avatar';
-import { PlusIcon, SlidersIcon } from '@/components/Icons';
+import { AddPersonIcon, PencilIcon, PlusIcon, SlidersIcon } from '@/components/Icons';
 import { Text } from '@/components/Text';
-import { BarIcon, BOARD_TILE, BoardCard, LovedHotelsBoard, ProfileBar, ProfileStats, ProfileTop, QuietLink, TasteLine, TripsSection, useTripsWindow } from '@/components/profile';
+import { BOARD_TILE, BoardCard, LovedHotelsBoard, ProfileBar, ProfileStats, ProfileTop, TasteLine, TripsSection, useTripsWindow } from '@/components/profile';
 import { TravelMapCard } from '@/components/TravelMap';
 import { TripCard } from '@/components/trip/TripCard';
-import { Button, Screen, SectionHeader } from '@/components/ui';
+import { Button, IconCircle, Screen, SectionHeader } from '@/components/ui';
 import { Row, SavedTripCard } from '@/components/cards';
 import { ListCover } from '@/components/lists';
 import { useSavedTrips } from '@/lib/reactions';
@@ -77,12 +77,21 @@ export default function You() {
 
   return (
     <Screen tabBar onScroll={more.onScroll} scrollEventThrottle={64}>
-      {/* Settings: a small icon alone in the corner, away from your name (owner, Nov 2026). */}
+      {/* Find friends, Edit profile and Settings as three round buttons in the corner (owner, 5 Dec 2026: the text links were
+          small and fiddly to tap). Find friends gets a dot while follow requests wait. */}
       <ProfileBar
         right={
-          <BarIcon label="Settings" onPress={() => router.push('/settings')}>
-            <SlidersIcon color={colors.ink} size={21} />
-          </BarIcon>
+          <>
+            <IconCircle label="Find friends" dot={!!follows?.requests.length} dotLabel="follow requests waiting" onPress={() => router.push('/find-friends')}>
+              <AddPersonIcon color={colors.olive} />
+            </IconCircle>
+            <IconCircle label="Edit profile" onPress={() => router.push('/edit-profile')}>
+              <PencilIcon color={colors.olive} size={19} />
+            </IconCircle>
+            <IconCircle label="Settings" onPress={() => router.push('/settings')}>
+              <SlidersIcon color={colors.olive} size={20} />
+            </IconCircle>
+          </>
         }
       />
       <ProfileTop
@@ -94,13 +103,7 @@ export default function You() {
           { label: 'Followers', n: follows?.followers.length, onPress: () => router.push({ pathname: '/people', params: { tab: 'followers' } }) },
           { label: 'Following', n: follows?.following.length, onPress: () => router.push({ pathname: '/people', params: { tab: 'following' } }) },
         ]}
-      >
-        {/* Two quiet links, not two big buttons: adding a trip is the + in the tab bar. */}
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 18 }}>
-          <QuietLink title="Edit profile" onPress={() => router.push('/edit-profile')} />
-          <QuietLink title="Find friends" onPress={() => router.push('/find-friends')} />
-        </View>
-      </ProfileTop>
+      />
 
       {/* Stats and the map are one section: the line of numbers, then where they are. */}
       <ProfileStats trips={list.length} countries={countries.length} known={!!trips} onCountries={() => setShowCountries(true)} />

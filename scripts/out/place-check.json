@@ -1,7 +1,7 @@
 {
- "made": "2026-12-01T16:49:07.647Z",
+ "made": "2026-12-05T10:09:31.117Z",
  "note": "Data © OpenStreetMap contributors, ODbL",
- "total": 1780,
+ "total": 1747,
  "results": [
   {
    "slug": "bath",
@@ -77099,6 +77099,2250 @@
      "stars": "5",
      "closed": null,
      "display": "Hilton Moorea Lagoon Resort & Spa, RT 91, Pao Pao, Moorea-Maiao, Windward Islands, French Polynesia, 98728, France"
+    }
+   ]
+  },
+  {
+   "slug": "borabora",
+   "place": "Bora Bora",
+   "country": "French Polynesia",
+   "centre": [
+    -16.5,
+    -151.74
+   ],
+   "source": "page",
+   "kind": "stay",
+   "name": "The St. Regis Bora Bora Resort",
+   "ourType": "Hotel",
+   "sub": "from £1400 a night · Overwater villas with their own plunge pool.",
+   "how": "near",
+   "found": {
+    "q": "The St. Regis Bora Bora Resort",
+    "name": "The St. Regis Bora Bora Resort",
+    "type": "tourism/hotel",
+    "at": [
+     -16.48691,
+     -151.69832
+    ],
+    "website": "https://www.marriott.com/en-us/hotels/bobxr-the-st-regis-bora-bora-resort",
+    "stars": "5",
+    "closed": null,
+    "display": "The St. Regis Bora Bora Resort, East Pontoon, French Polynesia, 98730, France",
+    "kmFromPlace": 4.7
+   },
+   "candidates": [
+    {
+     "q": "The St. Regis Bora Bora Resort",
+     "how": "near",
+     "name": "The St. Regis Bora Bora Resort",
+     "type": "tourism/hotel",
+     "at": [
+      -16.48691,
+      -151.69832
+     ],
+     "website": "https://www.marriott.com/en-us/hotels/bobxr-the-st-regis-bora-bora-resort",
+     "stars": "5",
+     "closed": null,
+     "display": "The St. Regis Bora Bora Resort, East Pontoon, French Polynesia, 98730, France"
+    }
+   ]
+  },
+  {
+   "slug": "brighton",
+   "place": "Brighton",
+   "country": "England",
+   "centre": [
+    50.822,
+    -0.137
+   ],
+   "source": "page",
+   "kind": "eat",
+   "name": "Riddle & Finns The Beach",
+   "priceLevel": 2,
+   "what": "Seafood platter on the seafront",
+   "how": "near",
+   "found": {
+    "q": "Riddle & Finns The Beach",
+    "name": "Riddle & Finns The Beach",
+    "type": "amenity/restaurant",
+    "at": [
+     50.82032,
+     -0.14497
+    ],
+    "website": "https://www.riddleandfinns.co.uk/restaurant-brighton-beach/",
+    "stars": null,
+    "closed": null,
+    "display": "Riddle & Finns The Beach, 65, Kings Road, Southwick, Brighton, West Sussex, England, BN1 1NA, United Kingdom",
+    "kmFromPlace": 0.6
+   },
+   "candidates": [
+    {
+     "q": "Riddle & Finns The Beach",
+     "how": "near",
+     "name": "Riddle & Finns The Beach",
+     "type": "amenity/restaurant",
+     "at": [
+      50.82032,
+      -0.14497
+     ],
+     "website": "https://www.riddleandfinns.co.uk/restaurant-brighton-beach/",
+     "stars": null,
+     "closed": null,
+     "display": "Riddle & Finns The Beach, 65, Kings Road, Southwick, Brighton, West Sussex, England, BN1 1NA, United Kingdom"
+    }
+   ]
+  },
+  {
+   "slug": "cotswolds",
+   "place": "The Cotswolds",
+   "country": "England",
+   "centre": [
+    51.85,
+    -1.8
+   ],
+   "source": "page",
+   "kind": "eat",
+   "name": "The Café at Daylesford",
+   "priceLevel": 2,
+   "what": "Farm breakfast",
+   "how": null,
+   "found": null,
+   "candidates": []
+  },
+  {
+   "slug": "crete",
+   "place": "Crete",
+   "country": "Greece",
+   "centre": [
+    35.3,
+    24.6
+   ],
+   "source": "page",
+   "kind": "eat",
+   "name": "Tamam",
+   "priceLevel": 2,
+   "what": "Dakos salad and lamb with stamnagathi",
+   "how": "near",
+   "found": {
+    "q": "Tamam",
+    "name": "Tamam",
+    "type": "amenity/restaurant",
+    "at": [
+     35.51652,
+     24.0163
+    ],
+    "website": "https://www.tamamrestaurant.com/",
+    "stars": null,
+    "closed": null,
+    "display": "Tamam, 49, Zampeliou Spyridonos, Εβραϊκή, Άη Γιάννης, Chania, Municipality of Chania, Chania Regional Unit, Region of Crete, 731 00, Greece",
+    "kmFromPlace": 58.1
+   },
+   "candidates": [
+    {
+     "q": "Tamam",
+     "how": "near",
+     "name": "Tamam",
+     "type": "amenity/restaurant",
+     "at": [
+      35.51652,
+      24.0163
+     ],
+     "website": "https://www.tamamrestaurant.com/",
+     "stars": null,
+     "closed": null,
+     "display": "Tamam, 49, Zampeliou Spyridonos, Εβραϊκή, Άη Γιάννης, Chania, Municipality of Chania, Chania Regional Unit, Region of Crete, 731 00, Greece"
+    }
+   ]
+  },
+  {
+   "slug": "crete",
+   "place": "Crete",
+   "country": "Greece",
+   "centre": [
+    35.3,
+    24.6
+   ],
+   "source": "catalog",
+   "kind": "stay",
+   "name": "Minos Palace Resort",
+   "ourType": "Hotel",
+   "area": "Agios Nikolaos",
+   "how": null,
+   "found": null,
+   "candidates": []
+  },
+  {
+   "slug": "crete",
+   "place": "Crete",
+   "country": "Greece",
+   "centre": [
+    35.3,
+    24.6
+   ],
+   "source": "catalog",
+   "kind": "stay",
+   "name": "Aspros Potamos",
+   "ourType": "Other",
+   "area": "Makrygialos",
+   "how": "near",
+   "found": {
+    "q": "Aspros Potamos",
+    "name": "Aspros Potamos",
+    "type": "place/hamlet",
+    "at": [
+     35.04859,
+     25.98639
+    ],
+    "website": null,
+    "stars": null,
+    "closed": null,
+    "display": "Aspros Potamos, Community of Pefki, Analipsi Municipal Unit, Municipality of Sitia, Lasithi Regional Unit, Region of Crete, 720 55, Greece",
+    "kmFromPlace": 129.1
+   },
+   "candidates": [
+    {
+     "q": "Aspros Potamos",
+     "how": "near",
+     "name": "Aspros Potamos",
+     "type": "place/hamlet",
+     "at": [
+      35.04859,
+      25.98639
+     ],
+     "website": null,
+     "stars": null,
+     "closed": null,
+     "display": "Aspros Potamos, Community of Pefki, Analipsi Municipal Unit, Municipality of Sitia, Lasithi Regional Unit, Region of Crete, 720 55, Greece"
+    },
+    {
+     "q": "Aspros Potamos",
+     "how": "near",
+     "name": "Aspros Potamos",
+     "type": "tourism/hotel",
+     "at": [
+      35.04845,
+      25.98763
+     ],
+     "website": "https://www.asprospotamos.gr/",
+     "stars": null,
+     "closed": null,
+     "display": "Aspros Potamos, E4, Aspros Potamos, Community of Pefki, Analipsi Municipal Unit, Municipality of Sitia, Lasithi Regional Unit, Region of Crete, 720 55, Greece"
+    }
+   ]
+  },
+  {
+   "slug": "crete",
+   "place": "Crete",
+   "country": "Greece",
+   "centre": [
+    35.3,
+    24.6
+   ],
+   "source": "catalog",
+   "kind": "stay",
+   "name": "Mitsis Selection Laguna",
+   "ourType": "Hotel",
+   "area": "Hersonissos",
+   "how": "near",
+   "found": {
+    "q": "Mitsis Selection Laguna",
+    "name": "Mitsis Selection Laguna",
+    "type": "tourism/hotel",
+    "at": [
+     35.33831,
+     25.37466
+    ],
+    "website": "https://www.mitsis.com/en/hotels/laguna-resort",
+    "stars": "5",
+    "closed": null,
+    "display": "Mitsis Selection Laguna, Μακεδονίας, Anissaras, Community of Limin Chersonisou, Chersonisos Municipal Unit, Municipality of Chersonissos, Heraklion Regional Uni",
+    "kmFromPlace": 70.4
+   },
+   "candidates": [
+    {
+     "q": "Mitsis Selection Laguna",
+     "how": "near",
+     "name": "Mitsis Selection Laguna",
+     "type": "tourism/hotel",
+     "at": [
+      35.33831,
+      25.37466
+     ],
+     "website": "https://www.mitsis.com/en/hotels/laguna-resort",
+     "stars": "5",
+     "closed": null,
+     "display": "Mitsis Selection Laguna, Μακεδονίας, Anissaras, Community of Limin Chersonisou, Chersonisos Municipal Unit, Municipality of Chersonissos, Heraklion Regional Uni"
+    }
+   ]
+  },
+  {
+   "slug": "crete",
+   "place": "Crete",
+   "country": "Greece",
+   "centre": [
+    35.3,
+    24.6
+   ],
+   "source": "catalog",
+   "kind": "stay",
+   "name": "Nana Princess Suites, Villas & Spa",
+   "ourType": "Hotel",
+   "area": "Hersonissos",
+   "how": null,
+   "found": null,
+   "candidates": []
+  },
+  {
+   "slug": "crete",
+   "place": "Crete",
+   "country": "Greece",
+   "centre": [
+    35.3,
+    24.6
+   ],
+   "source": "catalog",
+   "kind": "stay",
+   "name": "The Royal Blue Resort",
+   "ourType": "Hotel",
+   "area": "Panormo",
+   "how": null,
+   "found": null,
+   "candidates": []
+  },
+  {
+   "slug": "deia",
+   "place": "Deià",
+   "country": "Spain",
+   "centre": [
+    39.748,
+    2.649
+   ],
+   "source": "page",
+   "kind": "stay",
+   "name": "Hotel Es Molí",
+   "ourType": "Hotel",
+   "sub": "from £160 a night · Jonah stayed",
+   "how": "near",
+   "found": {
+    "q": "Hotel Es Molí",
+    "name": "Es Molí",
+    "type": "tourism/hotel",
+    "at": [
+     39.74693,
+     2.64329
+    ],
+    "website": null,
+    "stars": null,
+    "closed": null,
+    "display": "Es Molí, camí des Molí, es Clot, Deià, Serra de Tramuntana, Balearic Islands, 07179, Spain",
+    "kmFromPlace": 0.5
+   },
+   "candidates": [
+    {
+     "q": "Hotel Es Molí",
+     "how": "near",
+     "name": "Es Molí",
+     "type": "tourism/hotel",
+     "at": [
+      39.74693,
+      2.64329
+     ],
+     "website": null,
+     "stars": null,
+     "closed": null,
+     "display": "Es Molí, camí des Molí, es Clot, Deià, Serra de Tramuntana, Balearic Islands, 07179, Spain"
+    }
+   ]
+  },
+  {
+   "slug": "deia",
+   "place": "Deià",
+   "country": "Spain",
+   "centre": [
+    39.748,
+    2.649
+   ],
+   "source": "page",
+   "kind": "eat",
+   "name": "Ca Ses Sauerschell's",
+   "priceLevel": 3,
+   "what": "Tasting menu on the terrace",
+   "how": null,
+   "found": null,
+   "candidates": []
+  },
+  {
+   "slug": "heidelberg",
+   "place": "Heidelberg",
+   "country": "Germany",
+   "centre": [
+    49.398,
+    8.672
+   ],
+   "source": "page",
+   "kind": "stay",
+   "name": "Die Hirschgasse",
+   "ourType": "Hotel",
+   "sub": "from £230 a night · Sophie stayed",
+   "how": "near",
+   "found": {
+    "q": "Die Hirschgasse",
+    "name": "Die Hirschgasse Heidelberg",
+    "type": "historic/building",
+    "at": [
+     49.41688,
+     8.71494
+    ],
+    "website": "https://www.hirschgasse.de",
+    "stars": "4",
+    "closed": "disused:tourism",
+    "display": "Die Hirschgasse Heidelberg, 3, Hirschgasse, Neuenheim, Heidelberg, Baden-Württemberg, 69120, Germany",
+    "kmFromPlace": 3.7
+   },
+   "candidates": [
+    {
+     "q": "Die Hirschgasse",
+     "how": "near",
+     "name": "Die Hirschgasse Heidelberg",
+     "type": "historic/building",
+     "at": [
+      49.41688,
+      8.71494
+     ],
+     "website": "https://www.hirschgasse.de",
+     "stars": "4",
+     "closed": "disused:tourism",
+     "display": "Die Hirschgasse Heidelberg, 3, Hirschgasse, Neuenheim, Heidelberg, Baden-Württemberg, 69120, Germany"
+    }
+   ]
+  },
+  {
+   "slug": "heidelberg",
+   "place": "Heidelberg",
+   "country": "Germany",
+   "centre": [
+    49.398,
+    8.672
+   ],
+   "source": "page",
+   "kind": "stay",
+   "name": "Hotel Europäischer Hof",
+   "ourType": "Hotel",
+   "sub": "from £260 a night · Mum stayed",
+   "how": "near",
+   "found": {
+    "q": "Hotel Europäischer Hof",
+    "name": "Europäischer Hof",
+    "type": "tourism/hotel",
+    "at": [
+     49.40804,
+     8.69541
+    ],
+    "website": "https://www.europaeischerhof.com/",
+    "stars": "5",
+    "closed": null,
+    "display": "Europäischer Hof, 1, Friedrich-Ebert-Anlage, Altstadt, Heidelberg, Baden-Württemberg, 69117, Germany",
+    "kmFromPlace": 2
+   },
+   "candidates": [
+    {
+     "q": "Hotel Europäischer Hof",
+     "how": "near",
+     "name": "Europäischer Hof",
+     "type": "tourism/hotel",
+     "at": [
+      49.40804,
+      8.69541
+     ],
+     "website": "https://www.europaeischerhof.com/",
+     "stars": "5",
+     "closed": null,
+     "display": "Europäischer Hof, 1, Friedrich-Ebert-Anlage, Altstadt, Heidelberg, Baden-Württemberg, 69117, Germany"
+    }
+   ]
+  },
+  {
+   "slug": "hydra",
+   "place": "Hydra",
+   "country": "Greece",
+   "centre": [
+    37.349,
+    23.466
+   ],
+   "source": "page",
+   "kind": "stay",
+   "name": "Orloff Boutique Hotel",
+   "ourType": "Hotel",
+   "sub": "from £240 a night · Maya stayed",
+   "how": "near",
+   "found": {
+    "q": "Orloff Boutique Hotel",
+    "name": "Orloff Boutique Hotel",
+    "type": "tourism/hotel",
+    "at": [
+     37.34825,
+     23.46541
+    ],
+    "website": null,
+    "stars": null,
+    "closed": null,
+    "display": "Orloff Boutique Hotel, Ναυάρχου Μιαούλη, Hydra, Municipality of Hydra, Regional Unit of Islands, Attica, 180 40, Greece",
+    "kmFromPlace": 0.1
+   },
+   "candidates": [
+    {
+     "q": "Orloff Boutique Hotel",
+     "how": "near",
+     "name": "Orloff Boutique Hotel",
+     "type": "tourism/hotel",
+     "at": [
+      37.34825,
+      23.46541
+     ],
+     "website": null,
+     "stars": null,
+     "closed": null,
+     "display": "Orloff Boutique Hotel, Ναυάρχου Μιαούλη, Hydra, Municipality of Hydra, Regional Unit of Islands, Attica, 180 40, Greece"
+    }
+   ]
+  },
+  {
+   "slug": "hydra",
+   "place": "Hydra",
+   "country": "Greece",
+   "centre": [
+    37.349,
+    23.466
+   ],
+   "source": "page",
+   "kind": "eat",
+   "name": "Ostria",
+   "priceLevel": 2,
+   "what": "Grilled octopus and fava",
+   "how": "near",
+   "found": {
+    "q": "Ostria",
+    "name": "Ostria Restaurant",
+    "type": "amenity/restaurant",
+    "at": [
+     37.34932,
+     23.46524
+    ],
+    "website": null,
+    "stars": null,
+    "closed": null,
+    "display": "Ostria Restaurant, Α. Λιγνού, Hydra, Municipality of Hydra, Regional Unit of Islands, Attica, 180 40, Greece",
+    "kmFromPlace": 0.1
+   },
+   "candidates": [
+    {
+     "q": "Ostria",
+     "how": "near",
+     "name": "Ostria Restaurant",
+     "type": "amenity/restaurant",
+     "at": [
+      37.34932,
+      23.46524
+     ],
+     "website": null,
+     "stars": null,
+     "closed": null,
+     "display": "Ostria Restaurant, Α. Λιγνού, Hydra, Municipality of Hydra, Regional Unit of Islands, Attica, 180 40, Greece"
+    }
+   ]
+  },
+  {
+   "slug": "hydra",
+   "place": "Hydra",
+   "country": "Greece",
+   "centre": [
+    37.349,
+    23.466
+   ],
+   "source": "page",
+   "kind": "eat",
+   "name": "Sunset Restaurant",
+   "priceLevel": 2,
+   "what": "Ouzo at sunset",
+   "how": "near",
+   "found": {
+    "q": "Sunset Restaurant",
+    "name": "Sunset Restaurant",
+    "type": "amenity/restaurant",
+    "at": [
+     37.3517,
+     23.46269
+    ],
+    "website": null,
+    "stars": null,
+    "closed": null,
+    "display": "Sunset Restaurant, Οδός Ν. Μπουντούρη, Hydra, Municipality of Hydra, Regional Unit of Islands, Attica, 180 40, Greece",
+    "kmFromPlace": 0.4
+   },
+   "candidates": [
+    {
+     "q": "Sunset Restaurant",
+     "how": "near",
+     "name": "Sunset Restaurant",
+     "type": "amenity/restaurant",
+     "at": [
+      37.3517,
+      23.46269
+     ],
+     "website": null,
+     "stars": null,
+     "closed": null,
+     "display": "Sunset Restaurant, Οδός Ν. Μπουντούρη, Hydra, Municipality of Hydra, Regional Unit of Islands, Attica, 180 40, Greece"
+    }
+   ]
+  },
+  {
+   "slug": "seychelles",
+   "place": "La Digue",
+   "country": "Seychelles",
+   "centre": [
+    -4.36,
+    55.84
+   ],
+   "source": "page",
+   "kind": "eat",
+   "name": "Takamaka Café",
+   "priceLevel": 1,
+   "what": "A beach café by Anse Sévère",
+   "how": "near",
+   "found": {
+    "q": "Takamaka Café",
+    "name": "Takamaka Cafe",
+    "type": "amenity/cafe",
+    "at": [
+     -4.33957,
+     55.8316
+    ],
+    "website": null,
+    "stars": null,
+    "closed": null,
+    "display": "Takamaka Cafe, Secret Garden Trail, La Passe, La Digue, La Digue Group, Seychelles",
+    "kmFromPlace": 2.5
+   },
+   "candidates": [
+    {
+     "q": "Takamaka Café",
+     "how": "near",
+     "name": "Takamaka Cafe",
+     "type": "amenity/cafe",
+     "at": [
+      -4.33957,
+      55.8316
+     ],
+     "website": null,
+     "stars": null,
+     "closed": null,
+     "display": "Takamaka Cafe, Secret Garden Trail, La Passe, La Digue, La Digue Group, Seychelles"
+    }
+   ]
+  },
+  {
+   "slug": "stives",
+   "place": "St Ives",
+   "country": "England",
+   "centre": [
+    50.211,
+    -5.48
+   ],
+   "source": "page",
+   "kind": "eat",
+   "name": "Hub St Ives",
+   "priceLevel": 1,
+   "what": "Fish and chips on the harbour",
+   "how": "near",
+   "found": {
+    "q": "Hub St Ives",
+    "name": "Hub",
+    "type": "amenity/restaurant",
+    "at": [
+     50.21314,
+     -5.47986
+    ],
+    "website": "https://www.hub-stives.co.uk/",
+    "stars": null,
+    "closed": null,
+    "display": "Hub, 4, Wharf Road, Penbeagle, Carbis Bay, St. Ives, Cornwall, England, TR26 1LF, United Kingdom",
+    "kmFromPlace": 0.2
+   },
+   "candidates": [
+    {
+     "q": "Hub St Ives",
+     "how": "near",
+     "name": "Hub",
+     "type": "amenity/restaurant",
+     "at": [
+      50.21314,
+      -5.47986
+     ],
+     "website": "https://www.hub-stives.co.uk/",
+     "stars": null,
+     "closed": null,
+     "display": "Hub, 4, Wharf Road, Penbeagle, Carbis Bay, St. Ives, Cornwall, England, TR26 1LF, United Kingdom"
+    }
+   ]
+  },
+  {
+   "slug": "stratford",
+   "place": "Stratford-upon-Avon",
+   "country": "England",
+   "centre": [
+    52.192,
+    -1.707
+   ],
+   "source": "page",
+   "kind": "stay",
+   "name": "Ettington Park Hotel",
+   "ourType": "Hotel",
+   "sub": "from £190 a night · Mum stayed",
+   "how": "near",
+   "found": {
+    "q": "Ettington Park Hotel",
+    "name": "Ettington Park Hotel",
+    "type": "tourism/hotel",
+    "at": [
+     52.12387,
+     -1.63998
+    ],
+    "website": null,
+    "stars": null,
+    "closed": null,
+    "display": "Ettington Park Hotel, Stratford Road, Tredington CP, Newbold on Stour, Stratford-on-Avon, Warwickshire, England, CV37 8BY, United Kingdom",
+    "kmFromPlace": 8.8
+   },
+   "candidates": [
+    {
+     "q": "Ettington Park Hotel",
+     "how": "near",
+     "name": "Ettington Park Hotel",
+     "type": "tourism/hotel",
+     "at": [
+      52.12387,
+      -1.63998
+     ],
+     "website": null,
+     "stars": null,
+     "closed": null,
+     "display": "Ettington Park Hotel, Stratford Road, Tredington CP, Newbold on Stour, Stratford-on-Avon, Warwickshire, England, CV37 8BY, United Kingdom"
+    }
+   ]
+  },
+  {
+   "slug": "turks",
+   "place": "Turks and Caicos",
+   "country": "Caribbean",
+   "centre": [
+    21.78,
+    -72.27
+   ],
+   "source": "page",
+   "kind": "eat",
+   "name": "Hemingway's on the Beach",
+   "priceLevel": 2,
+   "what": "Fish tacos on the beach",
+   "how": null,
+   "found": null,
+   "candidates": []
+  },
+  {
+   "slug": "warwick",
+   "place": "Warwick Castle",
+   "country": "England",
+   "centre": [
+    52.279,
+    -1.585
+   ],
+   "source": "page",
+   "kind": "stay",
+   "name": "Warwick Castle Medieval Glamping",
+   "ourType": "Glamping",
+   "sub": "from £160 a night · Sam stayed",
+   "how": null,
+   "found": null,
+   "candidates": []
+  },
+  {
+   "slug": "warwick",
+   "place": "Warwick Castle",
+   "country": "England",
+   "centre": [
+    52.279,
+    -1.585
+   ],
+   "source": "page",
+   "kind": "eat",
+   "name": "Hem",
+   "priceLevel": 2,
+   "what": "Seasonal cooking from the Tailors team, on Market Place",
+   "how": "near",
+   "found": {
+    "q": "Hem",
+    "name": "HEM",
+    "type": "amenity/restaurant",
+    "at": [
+     52.28222,
+     -1.59093
+    ],
+    "website": null,
+    "stars": null,
+    "closed": null,
+    "display": "HEM, 22, Market Place, Woodloes Park, Warwick, Warwickshire, England, CV34 4SL, United Kingdom",
+    "kmFromPlace": 0.5
+   },
+   "candidates": [
+    {
+     "q": "Hem",
+     "how": "near",
+     "name": "HEM",
+     "type": "amenity/restaurant",
+     "at": [
+      52.28222,
+      -1.59093
+     ],
+     "website": null,
+     "stars": null,
+     "closed": null,
+     "display": "HEM, 22, Market Place, Woodloes Park, Warwick, Warwickshire, England, CV34 4SL, United Kingdom"
+    }
+   ]
+  },
+  {
+   "slug": "york",
+   "place": "York",
+   "country": "England",
+   "centre": [
+    53.96,
+    -1.08
+   ],
+   "source": "page",
+   "kind": "eat",
+   "name": "Bettys Café Tea Rooms",
+   "priceLevel": 2,
+   "what": "Afternoon tea and a Fat Rascal scone",
+   "how": "country",
+   "found": {
+    "q": "Bettys Café Tea Rooms",
+    "name": "Bettys Café Tea Rooms",
+    "type": "amenity/restaurant",
+    "at": [
+     53.99286,
+     -1.54266
+    ],
+    "website": "https://www.bettys.co.uk/",
+    "stars": null,
+    "closed": null,
+    "display": "Bettys Café Tea Rooms, 1, Parliament Street, Low Harrogate, Harrogate, North Yorkshire, York and North Yorkshire, England, HG1 2QU, United Kingdom",
+    "kmFromPlace": 30.5
+   },
+   "candidates": [
+    {
+     "q": "Bettys Café Tea Rooms",
+     "how": "country",
+     "name": "Bettys Café Tea Rooms",
+     "type": "amenity/restaurant",
+     "at": [
+      53.99286,
+      -1.54266
+     ],
+     "website": "https://www.bettys.co.uk/",
+     "stars": null,
+     "closed": null,
+     "display": "Bettys Café Tea Rooms, 1, Parliament Street, Low Harrogate, Harrogate, North Yorkshire, York and North Yorkshire, England, HG1 2QU, United Kingdom"
+    },
+    {
+     "q": "Bettys Café Tea Rooms",
+     "how": "country",
+     "name": "Bettys Cafe Tea Rooms",
+     "type": "amenity/cafe",
+     "at": [
+      53.92467,
+      -1.82542
+     ],
+     "website": "https://www.bettys.co.uk/cafe-tea-rooms/our-locations/bettys-ilkley",
+     "stars": null,
+     "closed": null,
+     "display": "Bettys Cafe Tea Rooms, 32, The Grove, Middleton Estate, Ilkley, Bradford, West Yorkshire, England, LS29 9EE, United Kingdom"
+    },
+    {
+     "q": "Bettys Café Tea Rooms",
+     "how": "country",
+     "name": "Bettys Cafe Tea Rooms",
+     "type": "amenity/cafe",
+     "at": [
+      54.33921,
+      -1.4343
+     ],
+     "website": "https://www.bettys.co.uk/cafe-tea-rooms/our-locations/bettys-northallerton",
+     "stars": null,
+     "closed": null,
+     "display": "Bettys Cafe Tea Rooms, 189, High Street, Northallerton, North Yorkshire, York and North Yorkshire, England, DL7 8LF, United Kingdom"
+    }
+   ]
+  },
+  {
+   "slug": "zanzibar",
+   "place": "Zanzibar",
+   "country": "Tanzania",
+   "centre": [
+    -6.16,
+    39.19
+   ],
+   "source": "page",
+   "kind": "eat",
+   "name": "Emerson Spice Rooftop Tea House",
+   "priceLevel": 2,
+   "what": "Swahili dinner at sunset",
+   "how": null,
+   "found": null,
+   "candidates": []
+  },
+  {
+   "slug": "zanzibar",
+   "place": "Zanzibar",
+   "country": "Tanzania",
+   "centre": [
+    -6.16,
+    39.19
+   ],
+   "source": "page",
+   "kind": "eat",
+   "name": "Forodhani Gardens night market",
+   "priceLevel": 1,
+   "what": "Zanzibar pizza at the night market",
+   "how": null,
+   "found": null,
+   "candidates": []
+  },
+  {
+   "slug": "comporta",
+   "place": "Comporta",
+   "country": "Portugal",
+   "centre": [
+    38.381,
+    -8.786
+   ],
+   "source": "page",
+   "kind": "stay",
+   "name": "Casa do Arrozal",
+   "ourType": "Villa",
+   "sub": "from £280 a night · You stayed",
+   "how": null,
+   "found": null,
+   "candidates": []
+  },
+  {
+   "slug": "chamonix",
+   "place": "Chamonix",
+   "country": "French Alps",
+   "centre": [
+    45.924,
+    6.869
+   ],
+   "source": "page",
+   "kind": "stay",
+   "name": "Le Hameau Albert 1er",
+   "ourType": "Hotel",
+   "sub": "from £420 a night · Sophie stayed",
+   "how": null,
+   "found": null,
+   "candidates": []
+  },
+  {
+   "slug": "courchevel",
+   "place": "Courchevel",
+   "country": "French Alps",
+   "centre": [
+    45.415,
+    6.634
+   ],
+   "source": "page",
+   "kind": "stay",
+   "name": "Hôtel Le Lana",
+   "ourType": "Hotel",
+   "sub": "from £560 a night · Mum stayed",
+   "how": null,
+   "found": null,
+   "candidates": []
+  },
+  {
+   "slug": "courchevel",
+   "place": "Courchevel",
+   "country": "French Alps",
+   "centre": [
+    45.415,
+    6.634
+   ],
+   "source": "page",
+   "kind": "stay",
+   "name": "Les Trois Vallées",
+   "ourType": "Hotel",
+   "sub": "from £690 a night · Maya stayed",
+   "how": "near",
+   "found": {
+    "q": "Les Trois Vallées",
+    "name": "Les Trois Vallées",
+    "type": "tourism/hotel",
+    "at": [
+     45.29675,
+     6.58385
+    ],
+    "website": null,
+    "stars": null,
+    "closed": null,
+    "display": "Les Trois Vallées, Grande Rue, Lombarde, Val Thorens, Saint-Martin-de-Belleville, Les Belleville, Albertville, Savoy, Auvergne-Rhône-Alpes, Metropolitan France,",
+    "kmFromPlace": 13.7
+   },
+   "candidates": [
+    {
+     "q": "Les Trois Vallées",
+     "how": "near",
+     "name": "Les Trois Vallées",
+     "type": "tourism/hotel",
+     "at": [
+      45.29675,
+      6.58385
+     ],
+     "website": null,
+     "stars": null,
+     "closed": null,
+     "display": "Les Trois Vallées, Grande Rue, Lombarde, Val Thorens, Saint-Martin-de-Belleville, Les Belleville, Albertville, Savoy, Auvergne-Rhône-Alpes, Metropolitan France,"
+    }
+   ]
+  },
+  {
+   "slug": "avoriaz",
+   "place": "Avoriaz",
+   "country": "French Alps",
+   "centre": [
+    46.19,
+    6.775
+   ],
+   "source": "page",
+   "kind": "stay",
+   "name": "L'Amara",
+   "ourType": "Apartment",
+   "sub": "from £180 a night · Sam stayed",
+   "how": "near",
+   "found": {
+    "q": "L'Amara",
+    "name": "Garderie de l'Amara",
+    "type": "amenity/kindergarten",
+    "at": [
+     46.19319,
+     6.76901
+    ],
+    "website": null,
+    "stars": null,
+    "closed": null,
+    "display": "Garderie de l'Amara, Route des Grolets, Amara, Le Crot aux Chiens, Avoriaz, Morzine, Thonon-les-Bains, Upper Savoy, Auvergne-Rhône-Alpes, Metropolitan France, 7",
+    "kmFromPlace": 0.6
+   },
+   "candidates": [
+    {
+     "q": "L'Amara",
+     "how": "near",
+     "name": "Garderie de l'Amara",
+     "type": "amenity/kindergarten",
+     "at": [
+      46.19319,
+      6.76901
+     ],
+     "website": null,
+     "stars": null,
+     "closed": null,
+     "display": "Garderie de l'Amara, Route des Grolets, Amara, Le Crot aux Chiens, Avoriaz, Morzine, Thonon-les-Bains, Upper Savoy, Auvergne-Rhône-Alpes, Metropolitan France, 7"
+    },
+    {
+     "q": "L'Amara",
+     "how": "near",
+     "name": "Amenda",
+     "type": "tourism/apartment",
+     "at": [
+      46.19398,
+      6.76823
+     ],
+     "website": null,
+     "stars": null,
+     "closed": null,
+     "display": "Amenda, 323, Route des Grolets, Amara, Le Crot aux Chiens, Avoriaz, Morzine, Thonon-les-Bains, Upper Savoy, Auvergne-Rhône-Alpes, Metropolitan France, 74110, Fr"
+    }
+   ]
+  },
+  {
+   "slug": "avoriaz",
+   "place": "Avoriaz",
+   "country": "French Alps",
+   "centre": [
+    46.19,
+    6.775
+   ],
+   "source": "page",
+   "kind": "eat",
+   "name": "La Crémaillère",
+   "priceLevel": 2,
+   "what": "Lunch in the hamlet of Les Lindarets",
+   "how": "near",
+   "found": {
+    "q": "La Crémaillère",
+    "name": "La Crémaillère",
+    "type": "amenity/restaurant",
+    "at": [
+     46.2107,
+     6.77409
+    ],
+    "website": null,
+    "stars": null,
+    "closed": null,
+    "display": "La Crémaillère, Route des Lindarets, Les Lindarets, Montriond, Thonon-les-Bains, Upper Savoy, Auvergne-Rhône-Alpes, Metropolitan France, 74110, France",
+    "kmFromPlace": 2.3
+   },
+   "candidates": [
+    {
+     "q": "La Crémaillère",
+     "how": "near",
+     "name": "La Crémaillère",
+     "type": "amenity/restaurant",
+     "at": [
+      46.2107,
+      6.77409
+     ],
+     "website": null,
+     "stars": null,
+     "closed": null,
+     "display": "La Crémaillère, Route des Lindarets, Les Lindarets, Montriond, Thonon-les-Bains, Upper Savoy, Auvergne-Rhône-Alpes, Metropolitan France, 74110, France"
+    },
+    {
+     "q": "La Crémaillère",
+     "how": "near",
+     "name": "La Cremaillere",
+     "type": "building/apartments",
+     "at": [
+      46.26638,
+      6.84239
+     ],
+     "website": null,
+     "stars": null,
+     "closed": null,
+     "display": "La Cremaillere, 127, Chemin de Sous le Crêt, Sur le Chemin, Le Clos du Tour, Châtel, Thonon-les-Bains, Upper Savoy, Auvergne-Rhône-Alpes, Metropolitan France, 7"
+    }
+   ]
+  },
+  {
+   "slug": "tanzania",
+   "place": "Tanzania",
+   "country": "Tanzania",
+   "centre": [
+    -2.33,
+    34.83
+   ],
+   "source": "page",
+   "kind": "stay",
+   "name": "Four Seasons Safari Lodge Serengeti",
+   "ourType": "Lodge",
+   "sub": "from £1200 a night · A waterhole in front of the pool.",
+   "how": "near",
+   "found": {
+    "q": "Four Seasons Safari Lodge Serengeti",
+    "name": "Four Seasons Safari Lodge Serengeti",
+    "type": "tourism/hotel",
+    "at": [
+     -2.23443,
+     34.91908
+    ],
+    "website": "https://www.fourseasons.com/serengeti/",
+    "stars": null,
+    "closed": null,
+    "display": "Four Seasons Safari Lodge Serengeti, Buggy road, Ikoma, Serengeti, Mara Region, Lake Zone, Tanzania",
+    "kmFromPlace": 14.5
+   },
+   "candidates": [
+    {
+     "q": "Four Seasons Safari Lodge Serengeti",
+     "how": "near",
+     "name": "Four Seasons Safari Lodge Serengeti",
+     "type": "tourism/hotel",
+     "at": [
+      -2.23443,
+      34.91908
+     ],
+     "website": "https://www.fourseasons.com/serengeti/",
+     "stars": null,
+     "closed": null,
+     "display": "Four Seasons Safari Lodge Serengeti, Buggy road, Ikoma, Serengeti, Mara Region, Lake Zone, Tanzania"
+    }
+   ]
+  },
+  {
+   "slug": "lakelouise",
+   "place": "Lake Louise",
+   "country": "Canada",
+   "centre": [
+    51.42,
+    -116.2
+   ],
+   "source": "page",
+   "kind": "eat",
+   "name": "Fairview Bar & Restaurant",
+   "priceLevel": 3,
+   "what": "Dinner looking at the glacier",
+   "how": "near",
+   "found": {
+    "q": "Fairview Bar & Restaurant",
+    "name": "Fairview Bar & Restaurant",
+    "type": "amenity/restaurant",
+    "at": [
+     51.41749,
+     -116.21713
+    ],
+    "website": null,
+    "stars": null,
+    "closed": null,
+    "display": "Fairview Bar & Restaurant, 111, Lake Louise Drive, Improvement District No. 9, Alberta, T0L 1E0, Canada",
+    "kmFromPlace": 1.2
+   },
+   "candidates": [
+    {
+     "q": "Fairview Bar & Restaurant",
+     "how": "near",
+     "name": "Fairview Bar & Restaurant",
+     "type": "amenity/restaurant",
+     "at": [
+      51.41749,
+      -116.21713
+     ],
+     "website": null,
+     "stars": null,
+     "closed": null,
+     "display": "Fairview Bar & Restaurant, 111, Lake Louise Drive, Improvement District No. 9, Alberta, T0L 1E0, Canada"
+    }
+   ]
+  },
+  {
+   "slug": "hamiltonisland",
+   "place": "Hamilton Island",
+   "country": "Australia",
+   "centre": [
+    -20.35,
+    148.95
+   ],
+   "source": "page",
+   "kind": "eat",
+   "name": "Manta Ray",
+   "priceLevel": 1,
+   "what": "Wood-fired pizza in the marina",
+   "how": "near",
+   "found": {
+    "q": "Manta Ray",
+    "name": "Manta Ray",
+    "type": "amenity/restaurant",
+    "at": [
+     -20.34502,
+     148.95093
+    ],
+    "website": null,
+    "stars": null,
+    "closed": null,
+    "display": "Manta Ray, Front Street, Whitsundays, Hamilton Island, Queensland, 4802, Australia",
+    "kmFromPlace": 0.6
+   },
+   "candidates": [
+    {
+     "q": "Manta Ray",
+     "how": "near",
+     "name": "Manta Ray",
+     "type": "amenity/restaurant",
+     "at": [
+      -20.34502,
+      148.95093
+     ],
+     "website": null,
+     "stars": null,
+     "closed": null,
+     "display": "Manta Ray, Front Street, Whitsundays, Hamilton Island, Queensland, 4802, Australia"
+    }
+   ]
+  },
+  {
+   "slug": "rottnest",
+   "place": "Rottnest Island",
+   "country": "Australia",
+   "centre": [
+    -32,
+    115.52
+   ],
+   "source": "page",
+   "kind": "stay",
+   "name": "Discovery Resorts Rottnest Island",
+   "ourType": "Glamping",
+   "sub": "from £200 a night · Safari tents behind Pinky Beach.",
+   "how": null,
+   "found": null,
+   "candidates": []
+  },
+  {
+   "slug": "mykonos",
+   "place": "Mykonos",
+   "country": "Greece",
+   "centre": [
+    37.445,
+    25.33
+   ],
+   "source": "page",
+   "kind": "stay",
+   "name": "Bill & Coo Mykonos",
+   "ourType": "Hotel",
+   "sub": "from £450 a night · Sophie stayed",
+   "how": "near",
+   "found": {
+    "q": "Bill & Coo Mykonos",
+    "name": "Bill & Coo Coast",
+    "type": "tourism/hotel",
+    "at": [
+     37.42338,
+     25.3086
+    ],
+    "website": null,
+    "stars": null,
+    "closed": null,
+    "display": "Bill & Coo Coast, Όρμου Αγίου Ιωάννου - Μυκόνου, Mykonos 2, Mykonos Community, Agios Ioannis Diakoftis, Municipality of Mykonos, Mykonos Regional Unit, South Ae",
+    "kmFromPlace": 3.1
+   },
+   "candidates": [
+    {
+     "q": "Bill & Coo Mykonos",
+     "how": "near",
+     "name": "Bill & Coo Coast",
+     "type": "tourism/hotel",
+     "at": [
+      37.42338,
+      25.3086
+     ],
+     "website": null,
+     "stars": null,
+     "closed": null,
+     "display": "Bill & Coo Coast, Όρμου Αγίου Ιωάννου - Μυκόνου, Mykonos 2, Mykonos Community, Agios Ioannis Diakoftis, Municipality of Mykonos, Mykonos Regional Unit, South Ae"
+    }
+   ]
+  },
+  {
+   "slug": "zakynthos",
+   "place": "Zakynthos",
+   "country": "Greece",
+   "centre": [
+    37.78,
+    20.8
+   ],
+   "source": "page",
+   "kind": "stay",
+   "name": "Porto Zante Villas & Spa",
+   "ourType": "Villa",
+   "sub": "from £700 a night · Villas on a private beach near Tragaki.",
+   "how": null,
+   "found": null,
+   "candidates": []
+  },
+  {
+   "slug": "menorca",
+   "place": "Menorca",
+   "country": "Spain",
+   "centre": [
+    39.95,
+    4.05
+   ],
+   "source": "page",
+   "kind": "stay",
+   "name": "Faustino Gran Relais & Châteaux",
+   "ourType": "Hotel",
+   "sub": "from £300 a night · Harriet stayed",
+   "how": null,
+   "found": null,
+   "candidates": []
+  },
+  {
+   "slug": "sardinia",
+   "place": "Sardinia",
+   "country": "Italy",
+   "centre": [
+    41.12,
+    9.45
+   ],
+   "source": "page",
+   "kind": "eat",
+   "name": "Quattropassi al Pescatore",
+   "priceLevel": 3,
+   "what": "Grilled fish by the old marina",
+   "how": null,
+   "found": null,
+   "candidates": []
+  },
+  {
+   "slug": null,
+   "place": "Seville",
+   "country": "Spain",
+   "towns": [
+    "Sevilla",
+    "Seville"
+   ],
+   "source": "guide",
+   "kind": "stay",
+   "name": "EME Catedral Mercer Hotel",
+   "ourType": "Hotel",
+   "how": null,
+   "found": null,
+   "candidates": []
+  },
+  {
+   "slug": null,
+   "place": "Sintra",
+   "country": "Portugal",
+   "towns": [
+    "Sintra"
+   ],
+   "source": "guide",
+   "kind": "stay",
+   "name": "Palácio de Seteais",
+   "ourType": "Hotel",
+   "how": "area",
+   "found": {
+    "q": "Palácio de Seteais, Sintra",
+    "name": "Palácio de Seteais",
+    "type": "tourism/hotel",
+    "at": [
+     38.79671,
+     -9.39987
+    ],
+    "website": null,
+    "stars": null,
+    "closed": null,
+    "display": "Palácio de Seteais, Caminho da Fonte dos Amores, Sintra - São Martinho, Galamares, Sintra, Sintra (Santa Maria e São Miguel, São Martinho e São Pedro de Penafer"
+   },
+   "candidates": [
+    {
+     "q": "Palácio de Seteais, Sintra",
+     "how": "area",
+     "name": "Palácio de Seteais",
+     "type": "tourism/hotel",
+     "at": [
+      38.79671,
+      -9.39987
+     ],
+     "website": null,
+     "stars": null,
+     "closed": null,
+     "display": "Palácio de Seteais, Caminho da Fonte dos Amores, Sintra - São Martinho, Galamares, Sintra, Sintra (Santa Maria e São Miguel, São Martinho e São Pedro de Penafer"
+    },
+    {
+     "q": "Palácio de Seteais, Sintra",
+     "how": "area",
+     "name": "R Barbosa Du Bocage (Palácio Seteais)",
+     "type": "highway/bus_stop",
+     "at": [
+      38.79604,
+      -9.3984
+     ],
+     "website": null,
+     "stars": null,
+     "closed": null,
+     "display": "R Barbosa Du Bocage (Palácio Seteais), Rua Barbosa du Bocage, Sintra - São Martinho, Sintra - Santa Maria, Sintra, Sintra (Santa Maria e São Miguel, São Martinh"
+    }
+   ]
+  },
+  {
+   "slug": null,
+   "place": "Azores",
+   "country": "Portugal",
+   "towns": [
+    "São Miguel",
+    "Sao Miguel",
+    "Ponta Delgada",
+    "Furnas"
+   ],
+   "source": "guide",
+   "kind": "stay",
+   "name": "Octant Furnas",
+   "ourType": "Hotel",
+   "how": "area",
+   "found": {
+    "q": "Octant Furnas, Azores",
+    "name": "Octant Hotels Furnas",
+    "type": "tourism/hotel",
+    "at": [
+     37.77097,
+     -25.30424
+    ],
+    "website": "https://furnas.octanthotels.com/",
+    "stars": null,
+    "closed": null,
+    "display": "Octant Hotels Furnas, Av. Dr. Manuel de Arriaga, Avenida Doutor Manuel de Arriaga, Furnas, Povoação, Azores, 9675-022, Portugal"
+   },
+   "candidates": [
+    {
+     "q": "Octant Furnas, Azores",
+     "how": "area",
+     "name": "Octant Hotels Furnas",
+     "type": "tourism/hotel",
+     "at": [
+      37.77097,
+      -25.30424
+     ],
+     "website": "https://furnas.octanthotels.com/",
+     "stars": null,
+     "closed": null,
+     "display": "Octant Hotels Furnas, Av. Dr. Manuel de Arriaga, Avenida Doutor Manuel de Arriaga, Furnas, Povoação, Azores, 9675-022, Portugal"
+    }
+   ]
+  },
+  {
+   "slug": null,
+   "place": "Val d'Isère",
+   "country": "France",
+   "towns": [
+    "Val d'Isere",
+    "Tignes"
+   ],
+   "source": "guide",
+   "kind": "stay",
+   "name": "Les Barmes de l'Ours",
+   "ourType": "Hotel",
+   "how": "area",
+   "found": {
+    "q": "Les Barmes de l'Ours, Val d'Isère",
+    "name": "Les Barmes de l'Ours",
+    "type": "tourism/hotel",
+    "at": [
+     45.4476,
+     6.9743
+    ],
+    "website": null,
+    "stars": null,
+    "closed": null,
+    "display": "Les Barmes de l'Ours, Montée de Bellevarde, La Balme, La Daille, Val-d'Isère, Albertville, Savoy, Auvergne-Rhône-Alpes, Metropolitan France, 73150, France"
+   },
+   "candidates": [
+    {
+     "q": "Les Barmes de l'Ours, Val d'Isère",
+     "how": "area",
+     "name": "Les Barmes de l'Ours",
+     "type": "tourism/hotel",
+     "at": [
+      45.4476,
+      6.9743
+     ],
+     "website": null,
+     "stars": null,
+     "closed": null,
+     "display": "Les Barmes de l'Ours, Montée de Bellevarde, La Balme, La Daille, Val-d'Isère, Albertville, Savoy, Auvergne-Rhône-Alpes, Metropolitan France, 73150, France"
+    }
+   ]
+  },
+  {
+   "slug": null,
+   "place": "Venice",
+   "country": "Italy",
+   "towns": [
+    "Venezia",
+    "Venice",
+    "Lido",
+    "Murano",
+    "Burano"
+   ],
+   "source": "guide",
+   "kind": "stay",
+   "name": "Hotel Cipriani, A Belmond Hotel",
+   "ourType": "Hotel",
+   "how": "area",
+   "found": {
+    "q": "Hotel Cipriani, Venice",
+    "name": "Hotel Cipriani",
+    "type": "tourism/hotel",
+    "at": [
+     45.42746,
+     12.34054
+    ],
+    "website": "http://www.hotelcipriani.com/",
+    "stars": null,
+    "closed": null,
+    "display": "Hotel Cipriani, Campo Nani o Barbaro, Giudecca, Venezia-Murano-Burano, Lido, Venice, Venezia, Veneto, 30133, Italy"
+   },
+   "candidates": [
+    {
+     "q": "Hotel Cipriani, Venice",
+     "how": "area",
+     "name": "Hotel Cipriani",
+     "type": "tourism/hotel",
+     "at": [
+      45.42746,
+      12.34054
+     ],
+     "website": "http://www.hotelcipriani.com/",
+     "stars": null,
+     "closed": null,
+     "display": "Hotel Cipriani, Campo Nani o Barbaro, Giudecca, Venezia-Murano-Burano, Lido, Venice, Venezia, Veneto, 30133, Italy"
+    }
+   ]
+  },
+  {
+   "slug": null,
+   "place": "Lake Garda",
+   "country": "Italy",
+   "towns": [
+    "Garda",
+    "Sirmione",
+    "Riva del Garda",
+    "Gardone Riviera",
+    "Malcesine",
+    "Limone sul Garda",
+    "Lago di Garda"
+   ],
+   "source": "guide",
+   "kind": "stay",
+   "name": "Lido Palace",
+   "ourType": "Hotel",
+   "how": "country",
+   "found": {
+    "q": "Lido Palace",
+    "name": "Lido Palace",
+    "type": "tourism/hotel",
+    "at": [
+     44.33515,
+     9.2139
+    ],
+    "website": null,
+    "stars": "4",
+    "closed": null,
+    "display": "Lido Palace, Via dell'Arco, Santa Margherita Ligure, Genoa, Liguria, 16038, Italy"
+   },
+   "candidates": [
+    {
+     "q": "Lido Palace",
+     "how": "country",
+     "name": "Lido Palace",
+     "type": "tourism/hotel",
+     "at": [
+      44.33515,
+      9.2139
+     ],
+     "website": null,
+     "stars": "4",
+     "closed": null,
+     "display": "Lido Palace, Via dell'Arco, Santa Margherita Ligure, Genoa, Liguria, 16038, Italy"
+    },
+    {
+     "q": "Lido Palace",
+     "how": "country",
+     "name": "Lido Palace",
+     "type": "tourism/hotel",
+     "at": [
+      45.90253,
+      8.5077
+     ],
+     "website": null,
+     "stars": null,
+     "closed": null,
+     "display": "Lido Palace, Via Sempione, Roncaro, Baveno, Verbano-Cusio-Ossola, Piedmont, 28831, Italy"
+    }
+   ]
+  },
+  {
+   "slug": null,
+   "place": "Dolomites",
+   "country": "Italy",
+   "towns": [
+    "Cortina d'Ampezzo",
+    "Cortina",
+    "Val Gardena",
+    "Ortisei",
+    "Alta Badia",
+    "San Cassiano",
+    "Bolzano",
+    "Selva",
+    "Dolomiti"
+   ],
+   "source": "guide",
+   "kind": "stay",
+   "name": "Aman Rosa Alpina",
+   "ourType": "Hotel",
+   "how": null,
+   "found": null,
+   "candidates": []
+  },
+  {
+   "slug": null,
+   "place": "Mykonos",
+   "country": "Greece",
+   "towns": [
+    "Mykonos",
+    "Mykonos Town",
+    "Ornos",
+    "Psarou",
+    "Platis Gialos"
+   ],
+   "source": "guide",
+   "kind": "stay",
+   "name": "Kenshō Ornos",
+   "ourType": "Hotel",
+   "how": "area",
+   "found": {
+    "q": "Kenshō Ornos, Mykonos",
+    "name": "KENSHŌ Butique Hotel",
+    "type": "tourism/hotel",
+    "at": [
+     37.4237,
+     25.326
+    ],
+    "website": "https://www.kenshomykonos.com/kensho-ornos/",
+    "stars": null,
+    "closed": null,
+    "display": "KENSHŌ Butique Hotel, Agios Ioannis - Mykonos - Agios Stefanos, Mykonos 2, Mykonos Community, Ornos, Municipality of Mykonos, Mykonos Regional Unit, South Aegea"
+   },
+   "candidates": [
+    {
+     "q": "Kenshō Ornos, Mykonos",
+     "how": "area",
+     "name": "KENSHŌ Butique Hotel",
+     "type": "tourism/hotel",
+     "at": [
+      37.4237,
+      25.326
+     ],
+     "website": "https://www.kenshomykonos.com/kensho-ornos/",
+     "stars": null,
+     "closed": null,
+     "display": "KENSHŌ Butique Hotel, Agios Ioannis - Mykonos - Agios Stefanos, Mykonos 2, Mykonos Community, Ornos, Municipality of Mykonos, Mykonos Regional Unit, South Aegea"
+    }
+   ]
+  },
+  {
+   "slug": null,
+   "place": "Hydra",
+   "country": "Greece",
+   "towns": [
+    "Hydra",
+    "Ydra"
+   ],
+   "source": "guide",
+   "kind": "stay",
+   "name": "Hydrea",
+   "ourType": "Hotel",
+   "how": null,
+   "found": null,
+   "candidates": []
+  },
+  {
+   "slug": null,
+   "place": "Cotswolds",
+   "country": "United Kingdom",
+   "towns": [
+    "The Cotswolds",
+    "Burford",
+    "Bibury",
+    "Broadway",
+    "Chipping Norton",
+    "Bourton-on-the-Water",
+    "Stow-on-the-Wold",
+    "Tetbury"
+   ],
+   "source": "guide",
+   "kind": "stay",
+   "name": "Calcot Manor & Spa",
+   "ourType": "Hotel",
+   "how": null,
+   "found": null,
+   "candidates": []
+  },
+  {
+   "slug": null,
+   "place": "Malta",
+   "country": "Malta",
+   "towns": [
+    "Valletta",
+    "Gozo",
+    "Mdina",
+    "St Julian's",
+    "Sliema"
+   ],
+   "source": "guide",
+   "kind": "stay",
+   "name": "Corinthia St George's Bay",
+   "ourType": "Hotel",
+   "how": "area",
+   "found": {
+    "q": "Corinthia St George's Bay, Malta",
+    "name": "Corinthia (Saint George's Bay)",
+    "type": "tourism/hotel",
+    "at": [
+     35.92877,
+     14.49095
+    ],
+    "website": "https://www.corinthia.com/en/Malta_StGeorgesBay/home/",
+    "stars": "5",
+    "closed": null,
+    "display": "Corinthia (Saint George's Bay), Ix-Xatt ta' San Ġorġ, Saint Julian's, Eastern Region, STJ 3301, Malta"
+   },
+   "candidates": [
+    {
+     "q": "Corinthia St George's Bay, Malta",
+     "how": "area",
+     "name": "Corinthia (Saint George's Bay)",
+     "type": "tourism/hotel",
+     "at": [
+      35.92877,
+      14.49095
+     ],
+     "website": "https://www.corinthia.com/en/Malta_StGeorgesBay/home/",
+     "stars": "5",
+     "closed": null,
+     "display": "Corinthia (Saint George's Bay), Ix-Xatt ta' San Ġorġ, Saint Julian's, Eastern Region, STJ 3301, Malta"
+    }
+   ]
+  },
+  {
+   "slug": null,
+   "place": "Dubai",
+   "country": "United Arab Emirates",
+   "towns": [
+    "Dubai",
+    "UAE"
+   ],
+   "source": "guide",
+   "kind": "stay",
+   "name": "Bvlgari Resort Dubai",
+   "ourType": "Hotel",
+   "how": null,
+   "found": null,
+   "candidates": []
+  },
+  {
+   "slug": null,
+   "place": "Abu Dhabi",
+   "country": "United Arab Emirates",
+   "towns": [
+    "Abu Dhabi",
+    "Saadiyat"
+   ],
+   "source": "guide",
+   "kind": "stay",
+   "name": "Anantara Qasr Al Sarab Desert Resort",
+   "ourType": "Hotel",
+   "how": null,
+   "found": null,
+   "candidates": []
+  },
+  {
+   "slug": null,
+   "place": "Bangkok",
+   "country": "Thailand",
+   "towns": [
+    "Bangkok",
+    "Krung Thep"
+   ],
+   "source": "guide",
+   "kind": "stay",
+   "name": "Ariyasomvilla",
+   "ourType": "Hotel",
+   "how": "area",
+   "found": {
+    "q": "Ariyasomvilla, Bangkok",
+    "name": "Ariyasomvilla",
+    "type": "tourism/hotel",
+    "at": [
+     13.74788,
+     100.55159
+    ],
+    "website": "https://www.ariyasom.com/",
+    "stars": null,
+    "closed": null,
+    "display": "Ariyasomvilla, 65, Soi Sukhumvit 1, ชุมชนรื่นฤดี, Khlong Toei Nuea Subdistrict, Vadhana District, Bangkok, 10110, Thailand"
+   },
+   "candidates": [
+    {
+     "q": "Ariyasomvilla, Bangkok",
+     "how": "area",
+     "name": "Ariyasomvilla",
+     "type": "tourism/hotel",
+     "at": [
+      13.74788,
+      100.55159
+     ],
+     "website": "https://www.ariyasom.com/",
+     "stars": null,
+     "closed": null,
+     "display": "Ariyasomvilla, 65, Soi Sukhumvit 1, ชุมชนรื่นฤดี, Khlong Toei Nuea Subdistrict, Vadhana District, Bangkok, 10110, Thailand"
+    }
+   ]
+  },
+  {
+   "slug": null,
+   "place": "Shanghai",
+   "country": "China",
+   "towns": [
+    "Shanghai"
+   ],
+   "source": "guide",
+   "kind": "stay",
+   "name": "The PuLi Shanghai",
+   "ourType": "Hotel",
+   "how": "area",
+   "found": {
+    "q": "PuLi Shanghai, Shanghai",
+    "name": "PuLi Hotel",
+    "type": "tourism/hotel",
+    "at": [
+     31.22411,
+     121.44368
+    ],
+    "website": null,
+    "stars": null,
+    "closed": null,
+    "display": "PuLi Hotel, Changde Road, Jing'ansi, Jing'an District, Shanghai, 200040, China"
+   },
+   "candidates": [
+    {
+     "q": "PuLi Shanghai, Shanghai",
+     "how": "area",
+     "name": "PuLi Hotel",
+     "type": "tourism/hotel",
+     "at": [
+      31.22411,
+      121.44368
+     ],
+     "website": null,
+     "stars": null,
+     "closed": null,
+     "display": "PuLi Hotel, Changde Road, Jing'ansi, Jing'an District, Shanghai, 200040, China"
+    }
+   ]
+  },
+  {
+   "slug": null,
+   "place": "Beijing",
+   "country": "China",
+   "towns": [
+    "Beijing",
+    "Peking"
+   ],
+   "source": "guide",
+   "kind": "stay",
+   "name": "Beijing Yihe Hotel",
+   "ourType": "Hotel",
+   "how": null,
+   "found": null,
+   "candidates": []
+  },
+  {
+   "slug": null,
+   "place": "Cape Town",
+   "country": "South Africa",
+   "towns": [
+    "Cape Town",
+    "Camps Bay",
+    "Clifton",
+    "Green Point",
+    "Sea Point",
+    "V&A Waterfront"
+   ],
+   "source": "guide",
+   "kind": "stay",
+   "name": "Mount Nelson, A Belmond Hotel",
+   "ourType": "Hotel",
+   "how": "area",
+   "found": {
+    "q": "Mount Nelson, Cape Town",
+    "name": "Mount Nelson Hotel",
+    "type": "tourism/hotel",
+    "at": [
+     -33.93182,
+     18.41139
+    ],
+    "website": null,
+    "stars": "5",
+    "closed": null,
+    "display": "Mount Nelson Hotel, Wilkinson Street, Cape Town Ward 115, Cape Town, City of Cape Town, Western Cape, 8001, South Africa"
+   },
+   "candidates": [
+    {
+     "q": "Mount Nelson, Cape Town",
+     "how": "area",
+     "name": "Mount Nelson Hotel",
+     "type": "tourism/hotel",
+     "at": [
+      -33.93182,
+      18.41139
+     ],
+     "website": null,
+     "stars": "5",
+     "closed": null,
+     "display": "Mount Nelson Hotel, Wilkinson Street, Cape Town Ward 115, Cape Town, City of Cape Town, Western Cape, 8001, South Africa"
+    },
+    {
+     "q": "Mount Nelson, Cape Town",
+     "how": "area",
+     "name": "Mount Nelson Road Park",
+     "type": "leisure/park",
+     "at": [
+      -33.91267,
+      18.39448
+     ],
+     "website": null,
+     "stars": null,
+     "closed": null,
+     "display": "Mount Nelson Road Park, Cape Town Ward 54, Cape Town, City of Cape Town, Western Cape, South Africa"
+    },
+    {
+     "q": "Mount Nelson, Cape Town",
+     "how": "area",
+     "name": "Mount Nelson Road",
+     "type": "highway/residential",
+     "at": [
+      -33.9122,
+      18.39421
+     ],
+     "website": null,
+     "stars": null,
+     "closed": null,
+     "display": "Mount Nelson Road, Cape Town Ward 54, Cape Town, City of Cape Town, Western Cape, 8005, South Africa"
+    }
+   ]
+  },
+  {
+   "slug": null,
+   "place": "Anguilla",
+   "country": "Anguilla",
+   "towns": [
+    "Anguilla",
+    "Meads Bay",
+    "Shoal Bay"
+   ],
+   "source": "guide",
+   "kind": "stay",
+   "name": "Cap Juluca, A Belmond Hotel",
+   "ourType": "Hotel",
+   "how": "area",
+   "found": {
+    "q": "Cap Juluca, Anguilla",
+    "name": "Cap Juluca",
+    "type": "tourism/hotel",
+    "at": [
+     18.16465,
+     -63.14161
+    ],
+    "website": "http://www.capjuluca.com/",
+    "stars": null,
+    "closed": null,
+    "display": "Cap Juluca, Maunday's Bay Road, West End Village, Anguilla"
+   },
+   "candidates": [
+    {
+     "q": "Cap Juluca, Anguilla",
+     "how": "area",
+     "name": "Cap Juluca",
+     "type": "tourism/hotel",
+     "at": [
+      18.16465,
+      -63.14161
+     ],
+     "website": "http://www.capjuluca.com/",
+     "stars": null,
+     "closed": null,
+     "display": "Cap Juluca, Maunday's Bay Road, West End Village, Anguilla"
+    }
+   ]
+  },
+  {
+   "slug": null,
+   "place": "Mustique",
+   "country": "Saint Vincent and the Grenadines",
+   "towns": [
+    "Mustique",
+    "Grenadines",
+    "Bequia"
+   ],
+   "source": "guide",
+   "kind": "stay",
+   "name": "The Cotton House",
+   "ourType": "Hotel",
+   "how": null,
+   "found": null,
+   "candidates": []
+  },
+  {
+   "slug": null,
+   "place": "Argentine Patagonia",
+   "country": "Argentina",
+   "towns": [
+    "El Calafate",
+    "El Chaltén",
+    "Bariloche",
+    "Ushuaia"
+   ],
+   "source": "guide",
+   "kind": "stay",
+   "name": "Eolo - Patagonia's Spirit",
+   "ourType": "Hotel",
+   "how": "country",
+   "found": {
+    "q": "Eolo - Patagonia's Spirit",
+    "name": "EOLO Patagonia´s Spirit",
+    "type": "tourism/hotel",
+    "at": [
+     -50.36594,
+     -72.57539
+    ],
+    "website": null,
+    "stars": null,
+    "closed": null,
+    "display": "EOLO Patagonia´s Spirit, Parque Nacional Los Glaciares, Lago Argentino, Santa Cruz, Argentina"
+   },
+   "candidates": [
+    {
+     "q": "Eolo - Patagonia's Spirit",
+     "how": "country",
+     "name": "EOLO Patagonia´s Spirit",
+     "type": "tourism/hotel",
+     "at": [
+      -50.36594,
+      -72.57539
+     ],
+     "website": null,
+     "stars": null,
+     "closed": null,
+     "display": "EOLO Patagonia´s Spirit, Parque Nacional Los Glaciares, Lago Argentino, Santa Cruz, Argentina"
+    }
+   ]
+  },
+  {
+   "slug": null,
+   "place": "Mendoza",
+   "country": "Argentina",
+   "towns": [
+    "Mendoza",
+    "Uco Valley"
+   ],
+   "source": "guide",
+   "kind": "stay",
+   "name": "Awasi Mendoza",
+   "ourType": "Hotel",
+   "how": null,
+   "found": null,
+   "candidates": []
+  },
+  {
+   "slug": null,
+   "place": "Cartagena",
+   "country": "Colombia",
+   "towns": [
+    "Cartagena",
+    "Cartagena de Indias"
+   ],
+   "source": "guide",
+   "kind": "stay",
+   "name": "Casa Pestagua",
+   "ourType": "Hotel",
+   "how": null,
+   "found": null,
+   "candidates": []
+  },
+  {
+   "slug": null,
+   "place": "Byron Bay",
+   "country": "Australia",
+   "towns": [
+    "Byron Bay",
+    "Byron"
+   ],
+   "source": "guide",
+   "kind": "stay",
+   "name": "Raes on Wategos",
+   "ourType": "Hotel",
+   "how": null,
+   "found": null,
+   "candidates": []
+  },
+  {
+   "slug": null,
+   "place": "Tasmania",
+   "country": "Australia",
+   "towns": [
+    "Hobart",
+    "Freycinet",
+    "Cradle Mountain",
+    "Launceston"
+   ],
+   "source": "guide",
+   "kind": "stay",
+   "name": "The Pavilions at MONA",
+   "ourType": "Hotel",
+   "how": null,
+   "found": null,
+   "candidates": []
+  },
+  {
+   "slug": null,
+   "place": "Queenstown",
+   "country": "New Zealand",
+   "towns": [
+    "Queenstown",
+    "Wanaka",
+    "Glenorchy",
+    "Fiordland",
+    "Milford Sound"
+   ],
+   "source": "guide",
+   "kind": "stay",
+   "name": "Rosewood Matakauri",
+   "ourType": "Hotel",
+   "how": null,
+   "found": null,
+   "candidates": []
+  },
+  {
+   "slug": null,
+   "place": "North Island",
+   "country": "New Zealand",
+   "towns": [
+    "Auckland",
+    "Bay of Islands",
+    "Rotorua",
+    "Waiheke",
+    "Waiheke Island",
+    "Taupo"
+   ],
+   "source": "guide",
+   "kind": "stay",
+   "name": "Rosewood Kauri Cliffs",
+   "ourType": "Hotel",
+   "how": "country",
+   "found": {
+    "q": "Rosewood Kauri Cliffs",
+    "name": "Rosewood Kauri Cliffs",
+    "type": "tourism/hotel",
+    "at": [
+     -35.07666,
+     173.92255
+    ],
+    "website": "https://www.rosewoodhotels.com/en/kauri-cliffs",
+    "stars": null,
+    "closed": null,
+    "display": "Rosewood Kauri Cliffs, Tepene Tablelands Road, Bay of Islands, Far North District, Northland, New Zealand"
+   },
+   "candidates": [
+    {
+     "q": "Rosewood Kauri Cliffs",
+     "how": "country",
+     "name": "Rosewood Kauri Cliffs",
+     "type": "tourism/hotel",
+     "at": [
+      -35.07666,
+      173.92255
+     ],
+     "website": "https://www.rosewoodhotels.com/en/kauri-cliffs",
+     "stars": null,
+     "closed": null,
+     "display": "Rosewood Kauri Cliffs, Tepene Tablelands Road, Bay of Islands, Far North District, Northland, New Zealand"
     }
    ]
   }

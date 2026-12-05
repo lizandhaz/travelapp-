@@ -2,9 +2,9 @@
 
 Postcard is a holiday-rating **phone app**. Friends rate holiday **destinations** and **where they stayed** (hotel, Airbnb, villa and so on) out of 10, and add photos, food picks and top tips.
 
-**Status:** an **Expo (React Native)** app. **Followers see each other's "Followers" trips** (Step C, Nov 2026), and Home's friends feed shows them. It switched from a Next.js website in Nov 2026, and the website is still in git history before that change. Real accounts work through Supabase (6-digit email code + age check). **Trips are real:** "Add a trip" (the **+** in the tab bar) saves to Supabase, and You and the trip page show your own trips with edit and delete. **Lists are real too:** Saved holds your "Want to go" list and lists you make, and You has a travel map of where you've been and want to go. **Boards can be shared** (owner, 4 Dec 2026): invite friends to edit a board with you (see "Shared boards" under Accounts and database). **The look and layout follow the owner's design prototype** (Claude artifact "XYZX without planning", https://claude.ai/artifact/3BfDhqqSC7Dp16yq5iR8vc) and the build plan made from it ("XYZX: build plan from the preview", https://claude.ai/artifact/PyyNwD1ztjQaUSEZhujhgQ). Everything except your own trips and lists (Home's picks and Friends feed, Explore, place pages, Postcards) is **sample content from that prototype** in `src/lib/sample.ts` (91 places, each with details: the prototype's 40, 26 more added for the owner's "photo ready" places on 25 Nov 2026, then Santorini, Mykonos, Rhodes, Zakynthos, Athens, Barcelona, Seville, Marbella, Menorca, Porto, Lanzarote, Madrid, Rome, Gran Canaria, Ibiza, Sardinia, Lake Garda, Cinque Terre, Florence, Nice, Provence, Monaco, Bordeaux, Malta and Croatia; all but South Africa have a map). The roadmap is in `docs/plan.md`.
+**Status:** an **Expo (React Native)** app. **Followers see each other's "Followers" trips** (Step C, Nov 2026), and Home's friends feed shows them. It switched from a Next.js website in Nov 2026, and the website is still in git history before that change. Real accounts work through Supabase (6-digit email code + age check). **Trips are real:** "Add a trip" (the **+** in the tab bar) saves to Supabase, and You and the trip page show your own trips with edit and delete. **Lists are real too:** Saved holds your "Want to go" list and lists you make, and You has a travel map of where you've been and want to go. **Boards can be shared** (owner, 4 Dec 2026): invite friends to edit a board with you (see "Shared boards" under Accounts and database). **The look and layout follow the owner's design prototype** (Claude artifact "XYZX without planning", https://claude.ai/artifact/3BfDhqqSC7Dp16yq5iR8vc) and the build plan made from it ("XYZX: build plan from the preview", https://claude.ai/artifact/PyyNwD1ztjQaUSEZhujhgQ). Everything except your own trips and lists (Home's picks and Friends feed, Explore, place pages) is **sample content from that prototype** in `src/lib/sample.ts` (91 places, each with details: the prototype's 40, 26 more added for the owner's "photo ready" places on 25 Nov 2026, then Santorini, Mykonos, Rhodes, Zakynthos, Athens, Barcelona, Seville, Marbella, Menorca, Porto, Lanzarote, Madrid, Rome, Gran Canaria, Ibiza, Sardinia, Lake Garda, Cinque Terre, Florence, Nice, Provence, Monaco, Bordeaux, Malta and Croatia; all but South Africa have a map). The roadmap is in `docs/plan.md`.
 
-**App name:** **COVARA** ("Covara" in sentences; owner, 3 Dec 2026; before that COVA (23 Nov 2026), ATLO, and the placeholder XYZX). It lives in **one place**, `src/constants/brand.json` (`appName`). Code uses `APP_NAME` from `src/constants/brand.ts`, and `app.config.ts` reads the same JSON for the name under the icon. Never type the app's name anywhere else. (The project was originally called "Postcard"; that's still the Expo `slug` and the repo's history, and the notifications feature is still called "Postcards".)
+**App name:** **COVARA** ("Covara" in sentences; owner, 3 Dec 2026; before that COVA (23 Nov 2026), ATLO, and the placeholder XYZX). It lives in **one place**, `src/constants/brand.json` (`appName`). Code uses `APP_NAME` from `src/constants/brand.ts`, and `app.config.ts` reads the same JSON for the name under the icon. Never type the app's name anywhere else. (The project was originally called "Postcard"; that's still the Expo `slug` and the repo's history; notifications were called "Postcards" until 5 Dec 2026, and the database still uses that name.)
 
 ## Working with the owner
 
@@ -22,7 +22,7 @@ Postcard is a holiday-rating **phone app**. Friends rate holiday **destinations*
 1. **Scores are out of 10 with one decimal place (8.8)** (owner's decision, Nov 2026): the trip's own score ("How was it?", a slider with a word like "Loved it") and, optionally, where you stayed. Always shown with one decimal (`formatScore`: 9.0, not 9). Words come from `scoreWord()` in `src/lib/score.ts`.
 2. *(Removed by the owner, 25 Nov 2026: "post when home, never live location" is no longer a rule. Numbering kept so references to rules 3–6 still match.)* Future trip months stay blocked because of rule 6. **Privacy defaults that stay (safety, not rule 2):** photos are picked with `exif: false` and re-encoded so GPS is stripped before anything is stored, and the app never shows other people where someone is right now. Ask the owner before changing either; under-18s use the app.
 3. **Ages: 13+ to join, 18+ to go public.** (Owner's decision, Nov 2026.) Everyone gives a date of birth at sign-up, and anyone under 13 is refused. 13–17s get a private, friends-only profile: they can never switch it to public, and they don't appear in search or suggestions to people who aren't already their friends. This is enforced in the database (see below), not just in the app. Date of birth is private to its owner.
-4. **Notifications are called "Postcards"** everywhere in the UI, never "notifications" or "alerts". They open from the paper-plane button at the top of Home (with the unread count), not a tab.
+4. **Notifications are called "Notifications"** everywhere in the UI (owner, 5 Dec 2026; they were "Postcards" until then, and the database still says `my_postcards` / `postcards_seen`). They open from the paper-plane button at the top of Home (with the unread count), not a tab, and show only real things from real people: never sample content.
 5. **Home is top picks, collections, then friends** (owner, 22 Nov 2026; the For you / Friends switch is gone): "Top picks for you" (your best matches you haven't been to or saved), "Dip into collections", then "Your feed" (what friends rated, newest first; called "From your friends" until 29 Nov 2026). Everything else lives in Explore.
 6. **No trip planning.** The app is for rating trips you've been on, not planning future ones. Don't add itineraries, planning lists, bookings or future dates.
 
@@ -151,7 +151,7 @@ src/
                           Like/Comment/Save sit under the card. No friends: a slim "Follow friends to see their trips here. [Find friends]"
                           banner, and EXAMPLE once beside "Meanwhile, some example trips". (Photo-front, pinboard and other no-photo fronts
                           were tried and removed.)
-                          Home: wordmark + Find friends and Postcards buttons; "Top picks for you" (big photo stamps with your score, sideways;
+                          Home: wordmark + Find friends and Notifications buttons; "Top picks for you" (big photo stamps with your score, sideways;
                           no text under them); "Dip into collections" (Explore's collection tiles); "From your friends" (no "Find friends" link beside it: that's the header button; like/comment counts hidden at 0; was FeedCard: big photo
                           with who, when they posted, month, place and score, or for a post without photos a mini postcard on cream (owner's pick, Nov 2026: the place in italic, no "Greetings from" (owner: too cheesy)
                           with their score as a tilted stamp, then their words left of a middle line and the stay on the right), then Like / Comment / Save. Feed cards and place pages' "What friends said" show only the trip's score, never the stay's (owner Nov 2026: two ratings were confusing; the stay score shows on the postcard back and the friend's trip page); opens as a postcard (postcard/[id] with the friend's trip id), owner Nov 2026. Real trips from people
@@ -254,20 +254,24 @@ src/
                           all your places whatever the tab, so switching tabs only changes which pins show (owner Nov 2026: it used to squash)
     save.tsx              "Save to a board" from a place page (or a hotel/restaurant/thing to do's bookmark: ?kind=stay|eat|do|gem
                           &parent=<place>&parentSlug=): tick boards (Want to go first), then "Shared with you" boards you can edit, + New board
-    postcards.tsx         Postcards, opened from Home's paper-plane button (badge = lib/postcardsLive unread: newer than when you last
-                          opened Postcards, plus follow requests and board invites). **Board invites** (Accept → the board / Decline), and in
-                          "Your trips, boards and followers" "Haz joined …", "Haz added 3 places to …" (one per person, board and day), "Sam
-                          deleted …" (lib/boardSharing.ts fetchBoardPostcards). Follow requests (Accept / Decline right there), then "Your trips and
-                          followers" (real, Step H: likes and comments on your trips → your trip; new followers → People), new ones dotted;
-                          then "From friends": the sample postcards (ones about a friend's trip open the friend's profile, the rest the place).
-                          Requests are no longer shown on You (owner, Nov 2026)
+    notifications.tsx     **Notifications** (owner, 5 Dec 2026: "simplify it"; was Postcards, "Love from friends", with sections and sample
+                          postcards), opened from Home's paper-plane button (badge = lib/notificationsLive unread rows). Title "Notifications"
+                          in serif, then one list, real people only: follow requests at the top with Accept / Decline (accepted → "Harriet
+                          started following you" in place; declined → gone), then everything else newest first: new followers, likes and
+                          comments on your trips, board invites (Accept / Decline; accepted → "… You joined."), joins, adds and deleted boards,
+                          and friends rating places on your Want to go or boards. Similar ones grouped (lib/notifications.ts): likes on one
+                          trip, new followers, joins of one board, one person's adds to one board, one friend's ratings, each within a day
+                          ("Harriet and 2 others liked your Corfu trip", "Harriet added 3 places to …"). Row: face + small action icon, name in
+                          bold, what happened, when; new = a small terracotta dot and the time in terracotta; opening the page marks all read
+                          (requests and invites count until answered). Tap → their profile (several new followers → People), your trip or the
+                          board. Empty: "No notifications yet". Requests are no longer shown on You (owner, Nov 2026)
     people.tsx            People (real; followers & following, owner Nov 2026): search by name or @username with Follow / Follow back /
                           Requested / Following; tabs Followers / Following / Requests (?tab=); remove a follower, unfollow, accept or
                           decline (each asks once); Invite friends (share sheet with your @username)
     (retired)             **A friend's trip has no page of its own** (owner, 1 Dec 2026: postcard/[id], friend-trip/[id] and FriendTripPage were
                           removed). It lives on the feed's postcard and on their profile: profile grid tiles (FriendTripTile) and Saved's
                           friends' trips (SavedTripCard) are FlipCards that turn over where they are (small tiles: two details at most, the tip
-                          on two lines); Postcards about a friend's trip open the friend's profile; place pages have no "See Tom's trip →" (the
+                          on two lines); place pages have no "See Tom's trip →" (the
                           friend's name opens their profile); someone's travel map opens the place. Report this trip or block: the ••• beside
                           when a real person's post was posted (FeedPost)
     person/[who]/         A sample friend's profile, laid out like You (owner Nov 2026: "everyone's profile the same as mine"; lib/samplePeople.ts):
@@ -354,7 +358,7 @@ src/
     Photo.tsx             PhotoFill, Shade, PhotoTile (rounded photo), PhotoStamp (photo in a perforated frame)
     MonthPill.tsx         Tilted outline pill with a trip month ("JUN 2026")
     Avatar.tsx            Face photo or initials. `PersonFace` (overnight audit 2): a real person's face from storage (avatarPath), "?" for
-                          a name the database hides ("Someone" / "A member"); used by boards, invites, Postcards, Popular on COVA, Went with
+                          a name the database hides ("Someone" / "A member"); used by boards, invites, Notifications, Popular on COVA, Went with
     PageSheet.tsx         The one page sheet (heading + one close link + scrolling content) for board sheets, "Add a place" and Report or
                           block: measures the keyboard itself (useKeyboardOverlap) and scrolls a focused box under the heading (useFieldReveal)
     cards.tsx             Row, TrendCard, PlaceCard, TasteCard (kept for when "Made for your taste" returns), BoardTile, PhotoBadge, SavedTripCard
@@ -423,7 +427,7 @@ src/
                           you're on"): filled icon in `action` green on a soft sageSoft pill, label green + semibold; inactive: outline icons
                           in `tabIdle` taupe, labels `muted`. Switching cross-fades the icons and fades/widens the pill (~0.2 s, Animated,
                           no bounce) and gives a light haptic tap (expo-haptics selectionAsync, not on web). `isFocused` comes from the
-                          router, so links, Postcards and back keep it right. Role tab + selected (and aria-selected for web) inside a
+                          router, so links, Notifications and back keep it right. Role tab + selected (and aria-selected for web) inside a
                           tablist; the + is a plain button, never active; tabs ≥ 50 points tall
     PlaceMap.tsx          A trip's place on the map in the profile travel map's style (sage land, cream-to-white sea, the terracotta pin):
                           zoomed to the region around a town (~28° across) or to a whole country for a country-only trip; lib/placeMapView.ts
@@ -459,7 +463,7 @@ src/
     trip/ScorePicker.tsx  "Slide to rate out of 10": 1.0–10.0 in 0.1 steps; accessibilityRole "adjustable"
     trip/TripCard.tsx     One of your trips in You's grid (TripTile: cover photo, else the place's photo, else the travel map; month, place, score)
   constants/theme.ts      Colours, fonts, radius, GUTTER, PHOTO_TEXT_SHADOW (white text on photos) (the only place for raw hex values)
-  constants/brand.json    The app name ("COVARA"); brand.ts exports APP_NAME. Sample text writes {app} for it (postcards.ts fills it in)
+  constants/brand.json    The app name ("COVARA"); brand.ts exports APP_NAME. Sample text writes {app} for it
   lib/
     sample.ts             Sample content from the prototype: hero, rows, places, feed, board, boards, postcards
     photos.ts             Sample photo names → files
@@ -578,7 +582,6 @@ src/
                           a board themed on the holidays they take most), followers worked out from who follows whom
     friendTrips.ts        Sample friends' trips from the Friends feed or the place details naming that friend (getTrip, getFriendTrip,
                           tripId, companionsLabel); who-with and nights are sample values and may be null (not filled in)
-    postcards.ts          Sample Postcards, each linked to the friend's trip it's about (postcards, getPostcard)
     friends.ts            Followers & following: searchPeople, fetchFollows (followers / following / requests / sent), mutuals,
                           follow, unfollow, acceptFollower, removeFollower, inviteFriends
     InviteSheet.tsx       (components) "Who do you want to go with?": pick mutual follows → share_wish_item
@@ -588,7 +591,11 @@ src/
                           Real trips (uuid) use the database (trip_likes, trip_comments, trip_reactions()); sample trips keep yours on the
                           phone on top of sample counts. Saving a friend's trip stays on the phone. Kept per account (accountStore) and
                           reloaded when someone signs in or out
-    postcardsLive.ts      Real Postcards: fetchMyPostcards (my_postcards()), fetchSeenAt, markPostcardsSeen, useUnreadPostcards/refreshUnread
+    notifications.ts      Notifications as rows (pure; tests/notifications.test.mjs): groupNotices (newest first, similar ones within a day
+                          grouped), whoLine / actionLine / noticeHref, isUnread / isWaiting, ratingNotices (friends' trips to places on your boards)
+    notificationsLive.ts  Loads them: my_postcards() (likes, comments, followers), my_board_postcards() (board invites, joins, adds, deleted),
+                          friends' trips you can see (90 days) matched to your boards; fetchSeenAt, markNotificationsSeen, useUnreadNotifications /
+                          refreshUnread
     share.ts              shareText() (phone share sheet; copies on web) and tripShareText(); boards.ts shareBoard uses it
     knownStays.ts         Stays for suggestions: the stay guide + the sample place details; searchStays(query, tripPlace, limit, tripCountry)
     stayGuide.ts          Hand-picked well-known stays (~1,280 hotels, villas, B&Bs, hostels, lodges) in ~250 holiday areas, each with
@@ -783,11 +790,11 @@ Trips without photos use soft blush (`blushSoft`) with dark text (saved-trip til
 
 ### Voice
 
-Warm, short and British English ("holiday", "favourite"). No description lines under headings (owner's preference). Postal touches sparingly: "Postcards", "Lost in the post", "Check your inbox".
+Warm, short and British English ("holiday", "favourite"). No description lines under headings (owner's preference). Postal touches sparingly: "Lost in the post", "Check your inbox".
 
 ### Layout
 
-Single column, 20px side padding (`GUTTER`), at most `MAX_WIDTH` (600) wide and centred, on iPad and the web too (owner tests on an iPad, Nov 2026). Size photos and grids from `appWidth()` (theme.ts), never the raw screen width. **Photo headers** (a trip, a friend's trip, a place, a board) stack the back button and the title in normal flow with a `minHeight`, never `position: 'absolute'` at the bottom of a fixed height: a long title then grows the header instead of running into the back button (owner, Nov 2026). The tab bar is **Home, Explore, a raised terracotta + (Add a trip), Saved, You**. Postcards open from Home's paper-plane button, and settings from You. Rows scroll sideways (`Row`). Screens use `<Screen tabBar>` so content clears the tab bar. **Pages end 32 points after their last thing** (owner, 4 Dec 2026: a huge empty space under You's trips): `Screen` pads the bottom by `PAGE_END` (32) + the safe area, plus `TAB_BAR_HEIGHT` (theme.ts, 59) on tab pages, as the tab bar floats over the page. Only pages with text boxes pass `<Screen keyboard>` (or `revealFields`) to make room for the iPhone keyboard: iOS tells every open page about the keyboard, and a page left open behind another (You behind Add a trip) kept the keyboard's room (~400 points) after it went.  Light theme only.
+Single column, 20px side padding (`GUTTER`), at most `MAX_WIDTH` (600) wide and centred, on iPad and the web too (owner tests on an iPad, Nov 2026). Size photos and grids from `appWidth()` (theme.ts), never the raw screen width. **Photo headers** (a trip, a friend's trip, a place, a board) stack the back button and the title in normal flow with a `minHeight`, never `position: 'absolute'` at the bottom of a fixed height: a long title then grows the header instead of running into the back button (owner, Nov 2026). The tab bar is **Home, Explore, a raised terracotta + (Add a trip), Saved, You**. Notifications open from Home's paper-plane button, and settings from You. Rows scroll sideways (`Row`). Screens use `<Screen tabBar>` so content clears the tab bar. **Pages end 32 points after their last thing** (owner, 4 Dec 2026: a huge empty space under You's trips): `Screen` pads the bottom by `PAGE_END` (32) + the safe area, plus `TAB_BAR_HEIGHT` (theme.ts, 59) on tab pages, as the tab bar floats over the page. Only pages with text boxes pass `<Screen keyboard>` (or `revealFields`) to make room for the iPhone keyboard: iOS tells every open page about the keyboard, and a page left open behind another (You behind Add a trip) kept the keyboard's room (~400 points) after it went.  Light theme only.
 
 ## Conventions
 

@@ -41,7 +41,7 @@ export const AddPersonIcon = ({ color, size = 20, strokeWidth = 1.8 }: P) => (
 export const SearchIcon = ({ color, size = 20, strokeWidth = 1.8 }: P) => (
   <Svg {...base(size)}><Circle cx={11} cy={11} r={7} {...line(color, strokeWidth)} /><Path d="m20 20-3.5-3.5" {...line(color, strokeWidth)} /></Svg>
 );
-/** Paper plane: Postcards. */
+/** Paper plane: Notifications (Home's top right). */
 export const SendIcon = ({ color, size = 20, strokeWidth = 1.8 }: P) => (
   <Svg {...base(size)}><Path d="M21 3 10 14M21 3l-7 18-4-7-7-4z" {...line(color, strokeWidth)} /></Svg>
 );

@@ -76,16 +76,3 @@ export function inviteMessage(boardName: string, link: string, appName: string, 
 }
 
 export type BoardPostcardKind = 'board_invite' | 'board_joined' | 'board_added' | 'board_deleted';
-/** "invited you to Trips with Haz", "added 3 places to Trips with Haz". */
-export function boardPostcardLine(kind: BoardPostcardKind, board: string, count = 1): string {
-  switch (kind) {
-    case 'board_invite':
-      return `invited you to ${board}`;
-    case 'board_joined':
-      return `joined ${board}`;
-    case 'board_added':
-      return count > 1 ? `added ${count} places to ${board}` : `added a place to ${board}`;
-    case 'board_deleted':
-      return `deleted ${board}`;
-  }
-}

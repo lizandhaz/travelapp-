@@ -36,7 +36,7 @@ export function useTabBarStyle() {
  * One tab (owner, Nov 2026: "clearly show which tab you're on"). Active: the icon fills in deep green (the + button's
  * green) on a soft sage pill, and the label turns green and bolder. Inactive: outline icons in soft taupe with muted
  * labels. Switching cross-fades the icons and fades/widens the pill in about 0.2 s (no bounce), with a light haptic tap
- * on phones. `isFocused` comes from the router, so the highlight follows links, Postcards and the back button too.
+ * on phones. `isFocused` comes from the router, so the highlight follows links, Notifications and the back button too.
  * The "+" (`primary`) keeps its own raised button and is never shown as active.
  */
 export const TabButton = forwardRef<ComponentRef<typeof Pressable>, TabTriggerSlotProps & { label: string; Icon: Icon; primary?: boolean }>(

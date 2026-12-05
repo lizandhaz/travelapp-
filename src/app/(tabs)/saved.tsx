@@ -16,7 +16,7 @@ import { boardMeta, ensureWishList, fetchBoards, fetchBoardsById, WISH_LIST_NAME
 import { firstName } from '@/lib/boardPeople';
 import { boardCounts } from '@/lib/boardShape';
 import { answerBoardInvite, fetchMemberships, type Membership } from '@/lib/boardSharing';
-import { refreshUnread } from '@/lib/postcardsLive';
+import { refreshUnread } from '@/lib/notificationsLive';
 
 /**
  * Saved: your "Want to go" list, the lists you've made, boards friends have shared with you (and invites to answer;

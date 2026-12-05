@@ -43,7 +43,7 @@ export function postedAgo(iso: string, now = Date.now()): string {
 }
 
 /** The sample place page for a place name, if there is one ("Lake Como" → "como"). */
-function slugFor(name: string): string {
+export function slugFor(name: string): string {
   const n = name.trim().toLowerCase().replace(/^the /, '');
   return places.find((p) => p.name.toLowerCase().replace(/^the /, '') === n)?.slug ?? '';
 }

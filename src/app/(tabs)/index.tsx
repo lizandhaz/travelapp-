@@ -22,7 +22,7 @@ import { diversify, likeness, mainKind, rankValue } from '@/lib/match';
 import { REC } from '@/lib/recWeights';
 import { featuresForSlug } from '@/lib/placeFeatures';
 import { friendsFeed, places, rows, type FeedItem } from '@/lib/sample';
-import { refreshUnread, useUnreadPostcards } from '@/lib/postcardsLive';
+import { refreshUnread, useUnreadNotifications } from '@/lib/notificationsLive';
 import { useTaste } from '@/lib/taste';
 import { feedItemFor, fetchFriendsTrips, type RealFriendTrip } from '@/lib/friendsFeed';
 import { fitLines, fitWordSize } from '@/lib/fit';
@@ -37,7 +37,7 @@ import { fetchFollows } from '@/lib/friends';
 export default function Home() {
   const width = appWidth();
   const t = useTaste();
-  const unreadPostcards = useUnreadPostcards();
+  const unread = useUnreadNotifications();
   const personal = t.profile.evidence > 0;
   // Friends' real trips, refreshed each time Home comes back into view.
   const [realFeed, setRealFeed] = useState<RealFriendTrip[] | null>(null);
@@ -52,7 +52,7 @@ export default function Home() {
       fetchFollows()
         .then((f) => live && setFollowsNobody(f.following.length + f.sent.length === 0))
         .catch(() => {});
-      refreshUnread().catch(() => {}); // the paper plane's count
+      refreshUnread().catch(() => {}); // the unread count on the Notifications button
       return () => {
         live = false;
       };
@@ -116,7 +116,7 @@ export default function Home() {
           <IconCircle label="Find friends" onPress={() => router.push('/people')}>
             <AddPersonIcon color={colors.ink} />
           </IconCircle>
-          <IconCircle label="Postcards" badge={unreadPostcards} onPress={() => router.push('/postcards')}>
+          <IconCircle label="Notifications" badge={unread} onPress={() => router.push('/notifications')}>
             <SendIcon color={colors.ink} />
           </IconCircle>
         </View>

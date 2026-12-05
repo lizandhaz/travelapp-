@@ -148,7 +148,7 @@ export function SectionHeader({ children, action, onAction }: { children: React.
   );
 }
 
-/** Round white icon button (search, postcards, settings, back). */
+/** Round white icon button (search, notifications, settings, back). */
 export function IconCircle({
   children,
   onPress,

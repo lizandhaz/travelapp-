@@ -34,7 +34,7 @@ export function Avatar({ face, uri, name, size = 40 }: { face?: PhotoName | null
 /**
  * A real person's face: their profile picture from storage (when you're allowed to see it), else their initials. Someone
  * the database won't name to you ("Someone", "A member": a block, or an under-18 you don't know) shows "?" rather than
- * an initial. Used everywhere a real person appears (boards, invites, Postcards, suggestions, "Went with").
+ * an initial. Used everywhere a real person appears (boards, invites, Notifications, suggestions, "Went with").
  */
 export function PersonFace({ name, avatarPath, size = 40, ring = false }: { name: string; avatarPath: string | null | undefined; size?: number; ring?: boolean }) {
   const uri = useTripPhoto(avatarPath ?? null);

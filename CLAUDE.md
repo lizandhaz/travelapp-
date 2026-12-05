@@ -265,9 +265,18 @@ src/
                           bold, what happened, when; new = a small terracotta dot and the time in terracotta; opening the page marks all read
                           (requests and invites count until answered). Tap → their profile (several new followers → People), your trip or the
                           board. Empty: "No notifications yet". Requests are no longer shown on You (owner, Nov 2026)
-    people.tsx            People (real; followers & following, owner Nov 2026): search by name or @username with Follow / Follow back /
-                          Requested / Following; tabs Followers / Following / Requests (?tab=); remove a follower, unfollow, accept or
-                          decline (each asks once); Invite friends (share sheet with your @username)
+    find-friends.tsx      **Find friends** (owner, 5 Dec 2026: "a simple search-first screen", Instagram's structure, our look): back + one
+                          search box ("Search by name or username", ready to type, sticky at the top; the keyboard closes as you scroll).
+                          Empty: Recent (people you opened, × each, Clear all; lib/findPeople.ts, 15, per account on the phone), or "Find
+                          friends by their name or username." + Invite friends (share sheet with a link to the app, lib/links.ts SITE).
+                          Typing: people you know match on the phone straight away (lib/peopleSearch.ts, tests/peopleSearch.test.mjs), then
+                          the database's find_people() after a 180 ms pause takes over (names, @usernames, accents, slips, ranked; see
+                          Accounts and database). Row: face, name, @handle, a hint on its own line ("Follows you" / "Followed by Harriet +
+                          2 more"), Follow / Following / Requested (components/FollowButton.tsx; undoing asks once). Tap → user/[id] and onto
+                          Recent. Nothing: "No one found for “…”" + Invite them by link. Opened from Home's and You's "Find friends"
+    people.tsx            People (real; followers & following, owner Nov 2026): "Your people", tabs Followers / Following / Requests (?tab=);
+                          remove a follower, unfollow, accept or decline (each asks once); "Find friends" top right (the search moved there,
+                          5 Dec 2026)
     (retired)             **A friend's trip has no page of its own** (owner, 1 Dec 2026: postcard/[id], friend-trip/[id] and FriendTripPage were
                           removed). It lives on the feed's postcard and on their profile: profile grid tiles (FriendTripTile) and Saved's
                           friends' trips (SavedTripCard) are FlipCards that turn over where they are (small tiles: two details at most, the tip
@@ -582,7 +591,7 @@ src/
                           a board themed on the holidays they take most), followers worked out from who follows whom
     friendTrips.ts        Sample friends' trips from the Friends feed or the place details naming that friend (getTrip, getFriendTrip,
                           tripId, companionsLabel); who-with and nights are sample values and may be null (not filled in)
-    friends.ts            Followers & following: searchPeople, fetchFollows (followers / following / requests / sent), mutuals,
+    friends.ts            Followers & following: fetchFollows (followers / following / requests / sent), mutuals,
                           follow, unfollow, acceptFollower, removeFollower, inviteFriends
     InviteSheet.tsx       (components) "Who do you want to go with?": pick mutual follows → share_wish_item
     friendsFeed.ts        Real trips from people you follow (Step C): fetchMyPeople (my_people()), fetchFriendsTrips, feedItemFor,
@@ -683,6 +692,17 @@ docs/plan.md              Step-by-step plan
   Names are saved directly (the `name` column was always editable).
 - **Popular on COVA** (`20261209120000_suggested_people.sql`, owner 1 Dec 2026; tested on local Postgres incl. refusals): `suggested_people(p_limit)` (security definer, signed in only) gives public adults (rule 3: under-18s are never suggested), most followed first, never you, anyone you follow or asked to follow, or anyone blocked either way; with name, handle, avatar path, accepted followers, and only if they share trips with everyone, their shared trip count and main places (30 at most; "Just me" trips never). The app ranks them (lib/suggest.ts).
 - **Trending** (`20261211120000_trending.sql`, owner 3 Dec 2026; tested on local Postgres incl. refusals): `trending_counts()` (security definer, signed in only) returns per place how many different people posted a shared trip there (starting-list place names only, never "Just me" or private names), added it to Want to go or another board, or viewed its page, in the last 30 days and the 30 before; places with fewer than 3 people are left out; plus `active_people`. Worked out once a day into `trending_daily` (nobody reads it directly; 60 days kept), also returning the day 7 days ago for the ↑ arrows. The app ranks (lib/trending.ts).
+- **Find friends search** (`20261215120000_find_friends_search.sql`, owner 5 Dec 2026; tested on local Postgres incl. refusals and
+  with 20,000 extra people, 27–110 ms): `find_people(q)` (signed in only) matches first, last and full names and @usernames from the
+  first letter, capitals and accents ignored; from 3 letters slips are forgiven (a missing/extra letter via pg_trgm word similarity,
+  "hariet"; two letters swapped, "jhon"; from 4 letters one wrong letter, two from 7, via fuzzystrmatch, only when few people match as
+  typed). Order: whole name/username or a whole first/last name, then starts with it, then the rest; within each, follow each other >
+  you follow > follows you > friends in common > spelling. Returns follow status, follows_you, mutuals and one of them for "Followed by
+  Harriet" (blocked people never named). Never you or anyone blocked either way; under-18s only with a follow either way (rule 3);
+  private accounts can be found (name and handle only; their content stays behind profile_card); pictures only for people you know or
+  public profiles. Speed: `profiles.name_plain` (stored, generated from plain_name(name)) with GIN trigram indexes on it and handle;
+  pg_trgm and fuzzystrmatch live in schema `extensions`. `plain_name()` is now executable by `authenticated`, as the generated column
+  runs it whenever someone renames themselves. The app falls back to search_people_follows before the update.
 - **Waitlist** (`20261129120000_waitlist.sql`): `waitlist` (email, unique ignoring case/spaces; source; created_at). RLS on with no grants or policies, so nobody can read or write it directly; signed-out visitors and users add an email only via `join_waitlist(p_email, p_source)` (security definer, checks the email, ignores repeats, at most 30 new sign-ups a minute). The owner reads it in the Supabase dashboard → Table Editor → waitlist.
 - **Loved hotels** (`20261206120000_loved_hotels.sql`, owner Nov 2026; tested on local Postgres incl. refusals): `loved_hotels` (owner_id,
   name 1–120, place_name, country, place_slug, custom, review_status, created_at), once per person per hotel and place (ignoring case/spaces),

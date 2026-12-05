@@ -1,6 +1,7 @@
 import { Platform, Share } from 'react-native';
 
 import { APP_NAME } from '@/constants/brand';
+import { SITE } from './links';
 import { supabase } from './supabase';
 import { friendlyError } from './trips';
 
@@ -10,7 +11,6 @@ import { friendlyError } from './trips';
  * Under-18s only show up for people they already follow or who follow them (product rule 3).
  */
 export type FollowStatus = 'following' | 'requested' | 'none';
-export type Person = { id: string; handle: string; name: string; status: FollowStatus; followsYou: boolean };
 export type FollowRow = { userId: string; handle: string; name: string; relation: 'follower' | 'following'; status: 'pending' | 'accepted'; createdAt: string };
 export type Follows = {
   /** People who follow you (accepted). */
@@ -27,20 +27,6 @@ function fail(error: { message?: string }): never {
   const m = error.message ?? '';
   if (/can't follow|can’t follow|isn't on the app|isn’t there any more|Too many requests/i.test(m)) throw new Error(m);
   throw new Error(friendlyError(error));
-}
-
-/** People whose name or handle matches (2+ letters). */
-export async function searchPeople(query: string): Promise<Person[]> {
-  if (query.replace(/^@/, '').trim().length < 2) return [];
-  const { data, error } = await supabase.rpc('search_people_follows', { p_query: query });
-  if (error) fail(error);
-  return ((data ?? []) as { id: string; handle: string; name: string; status: FollowStatus; follows_you: boolean }[]).map((r) => ({
-    id: r.id,
-    handle: r.handle,
-    name: r.name,
-    status: r.status,
-    followsYou: r.follows_you,
-  }));
 }
 
 /** Your followers, who you follow, and waiting requests both ways. */
@@ -86,9 +72,12 @@ export async function removeFollower(userId: string, myId: string): Promise<void
   if (error) fail(error);
 }
 
+/** The invite people share with friends who aren't on the app yet: your username and a link to the app. */
+export const inviteMessage = (handle: string | null | undefined) => `Come and rate holidays with me on ${APP_NAME}!${handle ? ` Find me as @${handle}.` : ''} ${SITE}`;
+
 /** Shares an invite through the phone's share sheet (copied to the clipboard on web). */
 export async function inviteFriends(handle: string | null | undefined): Promise<boolean> {
-  const message = `Come and rate holidays with me on ${APP_NAME}!${handle ? ` Find me as @${handle}.` : ''}`;
+  const message = inviteMessage(handle);
   try {
     if (Platform.OS === 'web' && typeof navigator !== 'undefined' && !navigator.share) {
       if (!navigator.clipboard) return false;

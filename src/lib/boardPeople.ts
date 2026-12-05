@@ -1,4 +1,5 @@
 import { firstName, isHiddenName } from './names';
+import { SITE } from './links';
 
 /**
  * Shared boards, the parts that are only sums and words (owner, 4 Dec 2026: "invite friends to join a board and edit it
@@ -66,7 +67,7 @@ export function byLoved<T extends { id: string }>(items: T[], hearts: Hearts): T
 export const cleanCode = (typed: string) => typed.toUpperCase().replace(/[^A-Z0-9]/g, '');
 export const looksLikeCode = (typed: string) => /^[A-HJ-NP-Z2-9]{8}$/.test(cleanCode(typed));
 /** The website's join page (website/join.html), which opens the app at /join/<code>: a link every messaging app can tap. */
-export const INVITE_PAGE = 'https://lizandhaz.github.io/travelapp-/join/';
+export const INVITE_PAGE = `${SITE}join/`;
 /** The link a board's owner shares (lib/boardInviteLink.ts has the rest). */
 export const inviteLink = (code: string) => `${INVITE_PAGE}?c=${encodeURIComponent(cleanCode(code))}`;
 

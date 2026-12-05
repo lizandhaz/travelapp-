@@ -61,7 +61,7 @@ export function InviteSheet({ itemId, place, visible, onClose, onDone, already =
                 kind="dark"
                 onPress={() => {
                   onClose();
-                  router.push('/people');
+                  router.push('/find-friends');
                 }}
               />
             </View>

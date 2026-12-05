@@ -1,5 +1,5 @@
 {
- "made": "2026-12-01T14:46:05.448Z",
+ "made": "2026-12-05T10:09:18.351Z",
  "note": "Data © OpenStreetMap contributors, ODbL",
  "results": [
   {
@@ -7,8 +7,11 @@
    "n": 9,
    "name": "Bath Skyline walk",
    "kind": "Hidden gem",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    51.3748,
+    -2.3606
+   ],
    "found": {
     "q": "Bath Skyline",
     "at": [
@@ -17,7 +20,7 @@
     ],
     "osm": "Alexandra Park on the Bath skyline, Alexandra Park, Beechen Cliff, Bath, Bath and North East Somerset, West of England, England, BA2 4FD, Un",
     "type": "information/board",
-    "km": null
+    "km": 0
    }
   },
   {
@@ -52,8 +55,11 @@
    "n": 2,
    "name": "The Grand Brighton",
    "kind": "Stay",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    50.8217,
+    -0.1474
+   ],
    "found": {
     "q": "The Grand",
     "at": [
@@ -62,16 +68,19 @@
     ],
     "osm": "The Grand Hotel, 97-99, King's Road, Brunswick, Brighton, Brighton and Hove, England, BN1 2FW, United Kingdom",
     "type": "tourism/hotel",
-    "km": null
+    "km": 0
    }
   },
   {
    "slug": "brighton",
    "n": 5,
-   "name": "Riddle & Finns on the Beach",
+   "name": "Riddle & Finns The Beach",
    "kind": "Eat",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    50.8203,
+    -0.145
+   ],
    "found": {
     "q": "Riddle & Finns",
     "at": [
@@ -80,7 +89,7 @@
     ],
     "osm": "Riddle & Finns The Beach, 65, Kings Road, Southwick, Brighton, West Sussex, England, BN1 1NA, United Kingdom",
     "type": "amenity/restaurant",
-    "km": null
+    "km": 0
    }
   },
   {
@@ -88,8 +97,11 @@
    "n": 6,
    "name": "Punting on the Backs",
    "kind": "Do",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    52.2042,
+    0.1128
+   ],
    "found": {
     "q": "The Backs",
     "at": [
@@ -98,7 +110,7 @@
     ],
     "osm": "The Backs, Newnham, Cambridge, Cambridgeshire, Cambridgeshire and Peterborough, England, United Kingdom",
     "type": "leisure/park",
-    "km": null
+    "km": 0
    }
   },
   {
@@ -133,8 +145,11 @@
    "n": 6,
    "name": "The Ivy Montpellier Brasserie",
    "kind": "Eat",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    51.8951,
+    -2.0827
+   ],
    "found": {
     "q": "The Ivy",
     "at": [
@@ -143,7 +158,7 @@
     ],
     "osm": "The Ivy, Montpellier Walk, Ewens Farm, Montpellier, Cheltenham, Gloucestershire, England, GL50 1SD, United Kingdom",
     "type": "amenity/restaurant",
-    "km": null
+    "km": 0
    }
   },
   {
@@ -169,8 +184,11 @@
    "n": 6,
    "name": "Ferry hop to Bellagio",
    "kind": "Do",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    45.9873,
+    9.2613
+   ],
    "found": {
     "q": "Bellagio",
     "at": [
@@ -179,25 +197,7 @@
     ],
     "osm": "Bellagio, Como, Lombardy, 22021, Italy",
     "type": "boundary/administrative",
-    "km": null
-   }
-  },
-  {
-   "slug": "copenhagen",
-   "n": 1,
-   "name": "Nyhavn Canal Flat",
-   "kind": "Stay",
-   "source": "drawing",
-   "old": null,
-   "found": {
-    "q": "Nyhavn",
-    "at": [
-     55.67974,
-     12.59089
-    ],
-    "osm": "Nyhavn, Toldbodgade, Gammelholm, Christianshavn, Copenhagen, Copenhagen Municipality, Capital Region of Denmark, 1250, Denmark",
-    "type": "natural/water",
-    "km": null
+    "km": 0.01
    }
   },
   {
@@ -205,8 +205,11 @@
    "n": 6,
    "name": "Harbour swim",
    "kind": "Do",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    55.6685,
+    12.5775
+   ],
    "found": {
     "q": "Havnebadet Islands Brygge",
     "at": [
@@ -215,7 +218,7 @@
     ],
     "osm": "Islands Brygge Harbor Bath, Islands Brygge, Ballonparken, Copenhagen, Copenhagen Municipality, Capital Region of Denmark, 1559, Denmark",
     "type": "amenity/public_bath",
-    "km": null
+    "km": 0
    }
   },
   {
@@ -232,8 +235,11 @@
    "n": 8,
    "name": "Assistens Cemetery",
    "kind": "Hidden gem",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    55.6909,
+    12.5494
+   ],
    "found": {
     "q": "Assistens Kirkegård",
     "at": [
@@ -242,7 +248,7 @@
     ],
     "osm": "Assistens Cemetery, Nørrebro, Copenhagen, Copenhagen Municipality, Capital Region of Denmark, Denmark",
     "type": "landuse/cemetery",
-    "km": null
+    "km": 0
    }
   },
   {
@@ -266,10 +272,13 @@
   {
    "slug": "cotswolds",
    "n": 2,
-   "name": "The Wild Rabbit Cottage",
+   "name": "The Wild Rabbit",
    "kind": "Stay",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    51.9127,
+    -1.6248
+   ],
    "found": {
     "q": "The Wild Rabbit",
     "at": [
@@ -278,16 +287,19 @@
     ],
     "osm": "The Wild Rabbit, Cozens Lane, Kingham, Oxfordshire, England, OX7 6YA, United Kingdom",
     "type": "amenity/restaurant",
-    "km": null
+    "km": 0
    }
   },
   {
    "slug": "cotswolds",
    "n": 6,
-   "name": "Daylesford Farm Café",
+   "name": "The Café at Daylesford",
    "kind": "Eat",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    51.9288,
+    -1.6424
+   ],
    "found": {
     "q": "Daylesford Organic",
     "at": [
@@ -296,7 +308,7 @@
     ],
     "osm": "Daylesford Organic, Kingham Road, Adlestrop, Daylesford, Cotswold District, Gloucestershire, England, GL56 0YQ, United Kingdom",
     "type": "shop/supermarket",
-    "km": null
+    "km": 0.01
    }
   },
   {
@@ -304,8 +316,11 @@
    "n": 7,
    "name": "Bibury to Coln St Aldwyns",
    "kind": "Do",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    51.7584,
+    -1.8321
+   ],
    "found": {
     "q": "Bibury",
     "at": [
@@ -314,7 +329,7 @@
     ],
     "osm": "Bibury, Cotswold District, Gloucestershire, England, United Kingdom",
     "type": "boundary/administrative",
-    "km": null
+    "km": 0
    }
   },
   {
@@ -322,8 +337,11 @@
    "n": 8,
    "name": "Daylesford farm shop",
    "kind": "Do",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    51.9288,
+    -1.6424
+   ],
    "found": {
     "q": "Daylesford Organic",
     "at": [
@@ -332,16 +350,19 @@
     ],
     "osm": "Daylesford Organic, Kingham Road, Adlestrop, Daylesford, Cotswold District, Gloucestershire, England, GL56 0YQ, United Kingdom",
     "type": "shop/supermarket",
-    "km": null
+    "km": 0.01
    }
   },
   {
    "slug": "crete",
    "n": 5,
-   "name": "Taverna Tamam",
+   "name": "Tamam",
    "kind": "Eat",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    35.5165,
+    24.0163
+   ],
    "found": {
     "q": "Tamam",
     "at": [
@@ -350,25 +371,7 @@
     ],
     "osm": "Tamam, 49, Zampeliou Spyridonos, Εβραϊκή, Άη Γιάννης, Chania, Municipality of Chania, Chania Regional Unit, Region of Crete, 731 00, Greece",
     "type": "amenity/restaurant",
-    "km": null
-   }
-  },
-  {
-   "slug": "crete",
-   "n": 6,
-   "name": "Raki at the harbour",
-   "kind": "Eat",
-   "source": "drawing",
-   "old": null,
-   "found": {
-    "q": "Chania Lighthouse",
-    "at": [
-     35.51952,
-     24.0167
-    ],
-    "osm": "Venetian Lighthouse, Ακτή Κουντουριώτη, Εβραϊκή, Άη Γιάννης, Chania, Municipality of Chania, Chania Regional Unit, Region of Crete, 731 32, ",
-    "type": "man_made/lighthouse",
-    "km": null
+    "km": 0
    }
   },
   {
@@ -376,8 +379,11 @@
    "n": 7,
    "name": "Balos lagoon",
    "kind": "Do",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    35.5814,
+    23.589
+   ],
    "found": {
     "q": "Balos",
     "at": [
@@ -386,7 +392,7 @@
     ],
     "osm": "Balos, Chania Regional Unit, Region of Crete, Greece",
     "type": "water/lagoon",
-    "km": null
+    "km": 0.01
    }
   },
   {
@@ -394,8 +400,11 @@
    "n": 8,
    "name": "Samaria Gorge hike",
    "kind": "Do",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    35.2913,
+    23.9585
+   ],
    "found": {
     "q": "Samaria Gorge",
     "at": [
@@ -404,13 +413,13 @@
     ],
     "osm": "Samaria Gorge, Municipality of Sfakia, Chania Regional Unit, Region of Crete, Greece",
     "type": "highway/path",
-    "km": null
+    "km": 0.01
    }
   },
   {
    "slug": "deia",
    "n": 1,
-   "name": "Es Molí House",
+   "name": "Hotel Es Molí",
    "kind": "Stay",
    "source": "drawing",
    "old": null,
@@ -428,7 +437,7 @@
   {
    "slug": "deia",
    "n": 4,
-   "name": "Es Racó d'es Teix",
+   "name": "Ca Ses Sauerschell's",
    "kind": "Eat",
    "source": "drawing",
    "old": null,
@@ -448,8 +457,11 @@
    "n": 7,
    "name": "Robert Graves' house",
    "kind": "Do",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    39.7534,
+    2.6474
+   ],
    "found": {
     "q": "Ca n'Alluny",
     "at": [
@@ -458,7 +470,7 @@
     ],
     "osm": "Ca n'Alluny, Ma-10, Urbanització s'Empeltada, Deià, Serra de Tramuntana, Balearic Islands, 07179, Spain",
     "type": "building/yes",
-    "km": null
+    "km": 0
    }
   },
   {
@@ -466,8 +478,11 @@
    "n": 8,
    "name": "Sa Foradada",
    "kind": "Hidden gem",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    39.7511,
+    2.63
+   ],
    "found": {
     "q": "Sa Foradada",
     "at": [
@@ -476,7 +491,7 @@
     ],
     "osm": "Sa Foradada, camí de sa Foradada, Deià, Serra de Tramuntana, Balearic Islands, 07179, Spain",
     "type": "amenity/parking",
-    "km": null
+    "km": 0
    }
   },
   {
@@ -484,8 +499,11 @@
    "n": 2,
    "name": "Hotel Zum Ritter St. Georg",
    "kind": "Stay",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    49.4116,
+    8.7093
+   ],
    "found": {
     "q": "Zum Ritter",
     "at": [
@@ -494,16 +512,19 @@
     ],
     "osm": "Haus zum Ritter, 178, Hauptstraße, Altstadt, Heidelberg, Baden-Württemberg, 69117, Germany",
     "type": "building/residential",
-    "km": null
+    "km": 0
    }
   },
   {
    "slug": "heidelberg",
    "n": 3,
-   "name": "Der Europäische Hof",
+   "name": "Hotel Europäischer Hof",
    "kind": "Stay",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    49.408,
+    8.6954
+   ],
    "found": {
     "q": "Europäischer Hof",
     "at": [
@@ -512,7 +533,7 @@
     ],
     "osm": "Europäischer Hof, 1, Friedrich-Ebert-Anlage, Altstadt, Heidelberg, Baden-Württemberg, 69117, Germany",
     "type": "tourism/hotel",
-    "km": null
+    "km": 0
    }
   },
   {
@@ -520,8 +541,11 @@
    "n": 8,
    "name": "Philosophers' Walk",
    "kind": "Do",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    49.4208,
+    8.7195
+   ],
    "found": {
     "q": "Philosophenweg",
     "at": [
@@ -530,7 +554,7 @@
     ],
     "osm": "Philosophenweg, Neuenheim, Heidelberg, Baden-Württemberg, 69120, Germany",
     "type": "highway/track",
-    "km": null
+    "km": 0
    }
   },
   {
@@ -545,10 +569,13 @@
   {
    "slug": "hydra",
    "n": 4,
-   "name": "Taverna Ostria",
+   "name": "Ostria",
    "kind": "Eat",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    37.3493,
+    23.4652
+   ],
    "found": {
     "q": "Ostria",
     "at": [
@@ -557,7 +584,7 @@
     ],
     "osm": "Ostria Restaurant, Α. Λιγνού, Hydra, Municipality of Hydra, Regional Unit of Islands, Attica, 180 40, Greece",
     "type": "amenity/restaurant",
-    "km": null
+    "km": 0
    }
   },
   {
@@ -565,8 +592,11 @@
    "n": 7,
    "name": "Water taxi to Bisti",
    "kind": "Do",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    37.3028,
+    23.3758
+   ],
    "found": {
     "q": "Bisti",
     "at": [
@@ -575,7 +605,7 @@
     ],
     "osm": "Μπίστη, Municipality of Hydra, Regional Unit of Islands, Attica, Greece",
     "type": "natural/beach",
-    "km": null
+    "km": 0
    }
   },
   {
@@ -583,8 +613,11 @@
    "n": 8,
    "name": "Coast walk to Kamini",
    "kind": "Do",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    37.3494,
+    23.4514
+   ],
    "found": {
     "q": "Kamini",
     "at": [
@@ -593,25 +626,7 @@
     ],
     "osm": "Καμίνι (Νικόλας), Hydra, Municipality of Hydra, Regional Unit of Islands, Attica, 180 40, Greece",
     "type": "natural/islet",
-    "km": null
-   }
-  },
-  {
-   "slug": "kyoto",
-   "n": 2,
-   "name": "Machiya in Higashiyama",
-   "kind": "Stay",
-   "source": "drawing",
-   "old": null,
-   "found": {
-    "q": "Higashiyama",
-    "at": [
-     34.99709,
-     135.77646
-    ],
-    "osm": "Higashiyama Ward, Kyoto, Kyoto Prefecture, Japan",
-    "type": "boundary/administrative",
-    "km": null
+    "km": 0
    }
   },
   {
@@ -637,8 +652,11 @@
    "n": 8,
    "name": "Kurama to Kibune hike",
    "kind": "Hidden gem",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    35.1154,
+    135.7607
+   ],
    "found": {
     "q": "Kibune",
     "at": [
@@ -647,7 +665,7 @@
     ],
     "osm": "Kamikuroda-Kibune Line, Kurama Kibune-chō, Sakyō Ward, Kyoto, Kyoto Prefecture, 601-1112, Japan",
     "type": "highway/secondary",
-    "km": null
+    "km": 0.01
    }
   },
   {
@@ -655,8 +673,11 @@
    "n": 1,
    "name": "Santiago de Alfama",
    "kind": "Stay",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    38.7124,
+    -9.1313
+   ],
    "found": {
     "q": "Santiago de Alfama",
     "at": [
@@ -665,7 +686,7 @@
     ],
     "osm": "Santiago, Santa Maria Maior, Madalena, Lisbon, Portugal",
     "type": "boundary/historic",
-    "km": null
+    "km": 0.01
    }
   },
   {
@@ -691,8 +712,11 @@
    "n": 8,
    "name": "Sunset at Senhora do Monte",
    "kind": "Do",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    38.7191,
+    -9.1329
+   ],
    "found": {
     "q": "Miradouro da Senhora do Monte",
     "at": [
@@ -701,7 +725,7 @@
     ],
     "osm": "Miradouro da Senhora do Monte, Rua da Senhora do Monte, Graça, São Vicente, Lisbon, 1170-112, Portugal",
     "type": "tourism/viewpoint",
-    "km": null
+    "km": 0
    }
   },
   {
@@ -715,56 +739,14 @@
   },
   {
    "slug": "longleat",
-   "n": 2,
-   "name": "The Lord Thynne",
-   "kind": "Stay",
-   "source": "drawing",
-   "old": null,
-   "found": null
-  },
-  {
-   "slug": "longleat",
-   "n": 5,
-   "name": "The Bell at Kilmington",
-   "kind": "Eat",
-   "source": "drawing",
-   "old": null,
-   "found": {
-    "q": "The Bell",
-    "at": [
-     51.25992,
-     -2.35651
-    ],
-    "osm": "The Bell, Cock Road, Buckland Dinham, Somerset, England, BA11 2RP, United Kingdom",
-    "type": "amenity/pub",
-    "km": null
-   }
-  },
-  {
-   "slug": "longleat",
-   "n": 6,
-   "name": "Center Parcs Forest Café",
-   "kind": "Eat",
-   "source": "drawing",
-   "old": null,
-   "found": {
-    "q": "Center Parcs Longleat Forest",
-    "at": [
-     51.1844,
-     -2.23779
-    ],
-    "osm": "Center Parcs Longleat Forest, Cascade Way, Longbridge Deverill, Warminster, Wiltshire, England, BA12 7PU, United Kingdom",
-    "type": "leisure/resort",
-    "km": null
-   }
-  },
-  {
-   "slug": "longleat",
    "n": 7,
    "name": "The drive-through safari",
    "kind": "Do",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    51.1947,
+    -2.2701
+   ],
    "found": {
     "q": "Longleat Safari",
     "at": [
@@ -773,7 +755,7 @@
     ],
     "osm": "Safari Park, Longleat Safari Road, Longhedge, Corsley, Corsley Heath, Wiltshire, England, BA12 7NY, United Kingdom",
     "type": "tourism/attraction",
-    "km": null
+    "km": 0
    }
   },
   {
@@ -781,8 +763,11 @@
    "n": 8,
    "name": "Longleat House and maze",
    "kind": "Do",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    51.1858,
+    -2.2745
+   ],
    "found": {
     "q": "Longleat House",
     "at": [
@@ -790,8 +775,8 @@
      -2.27446
     ],
     "osm": "Longleat House, Lodge Road, Horningsham, Wiltshire, England, BA12 7NG, United Kingdom",
-    "type": "historic/castle",
-    "km": null
+    "type": "tourism/attraction",
+    "km": 0
    }
   },
   {
@@ -799,8 +784,11 @@
    "n": 8,
    "name": "Pico do Arieiro sunrise",
    "kind": "Do",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    32.7357,
+    -16.9287
+   ],
    "found": {
     "q": "Pico do Arieiro",
     "at": [
@@ -809,7 +797,7 @@
     ],
     "osm": "Pico do Arieiro, Vereda do Areeiro, São Roque do Faial, Santana, Madeira, 9230-212, Portugal",
     "type": "tourism/viewpoint",
-    "km": null
+    "km": 0
    }
   },
   {
@@ -817,8 +805,11 @@
    "n": 9,
    "name": "Seixal",
    "kind": "Hidden gem",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    32.8257,
+    -17.1066
+   ],
    "found": {
     "q": "Seixal",
     "at": [
@@ -827,7 +818,7 @@
     ],
     "osm": "Seixal, Porto Moniz, Madeira, Portugal",
     "type": "boundary/administrative",
-    "km": null
+    "km": 0
    }
   },
   {
@@ -853,8 +844,11 @@
    "n": 1,
    "name": "LUX* Le Morne",
    "kind": "Stay",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    -20.4571,
+    57.3117
+   ],
    "found": {
     "q": "LUX Le Morne",
     "at": [
@@ -863,7 +857,7 @@
     ],
     "osm": "Hotel Lux*, Le Morne Road, Le Morne VCA, Black River, 91202, Mauritius",
     "type": "tourism/hotel",
-    "km": null
+    "km": 0.01
    }
   },
   {
@@ -871,8 +865,11 @@
    "n": 6,
    "name": "Hike Le Morne Brabant",
    "kind": "Do",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    -20.4541,
+    57.3213
+   ],
    "found": {
     "q": "Le Morne Brabant",
     "at": [
@@ -881,7 +878,7 @@
     ],
     "osm": "Le Morne Brabant, Le Morne VCA, Black River, 91202, Mauritius",
     "type": "natural/peak",
-    "km": null
+    "km": 0
    }
   },
   {
@@ -889,8 +886,11 @@
    "n": 7,
    "name": "Catamaran to Île aux Cerfs",
    "kind": "Do",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    -20.272,
+    57.8037
+   ],
    "found": {
     "q": "Île aux Cerfs",
     "at": [
@@ -899,7 +899,7 @@
     ],
     "osm": "Île aux Cerfs, Grand River South-East, Grand River South East VCA, Flacq, Mauritius",
     "type": "place/island",
-    "km": null
+    "km": 0
    }
   },
   {
@@ -907,8 +907,11 @@
    "n": 2,
    "name": "Disney's Animal Kingdom Lodge",
    "kind": "Stay",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    28.3527,
+    -81.6026
+   ],
    "found": {
     "q": "Animal Kingdom Lodge",
     "at": [
@@ -917,25 +920,7 @@
     ],
     "osm": "Animal Kingdom Lodge, 2901, Osceola Parkway, Bay Lake, Orange County, Florida, 32830, United States",
     "type": "tourism/hotel",
-    "km": null
-   }
-  },
-  {
-   "slug": "orlando",
-   "n": 5,
-   "name": "Winter Park brunch",
-   "kind": "Eat",
-   "source": "drawing",
-   "old": null,
-   "found": {
-    "q": "Winter Park",
-    "at": [
-     28.59777,
-     -81.35103
-    ],
-    "osm": "Winter Park, Orange County, Florida, United States",
-    "type": "boundary/administrative",
-    "km": null
+    "km": 0
    }
   },
   {
@@ -961,17 +946,20 @@
    "n": 6,
    "name": "Bodleian Library tour",
    "kind": "Do",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    51.7541,
+    -1.2547
+   ],
    "found": {
     "q": "Bodleian Library",
     "at": [
      51.75406,
      -1.2547
     ],
-    "osm": "Bodleian Library, Old Schools Quad, City Centre, Oxford, Oxfordshire, England, OX1 4AJ, United Kingdom",
+    "osm": "Bodleian Library, Radcliffe Square, City Centre, Oxford, Oxfordshire, England, OX1 4AJ, United Kingdom",
     "type": "amenity/library",
-    "km": null
+    "km": 0
    }
   },
   {
@@ -979,8 +967,11 @@
    "n": 7,
    "name": "Punting on the Cherwell",
    "kind": "Do",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    51.7696,
+    -1.2538
+   ],
    "found": {
     "q": "Cherwell Boathouse",
     "at": [
@@ -989,7 +980,7 @@
     ],
     "osm": "Cherwell Boathouse, 50, Bardwell Road, North Oxford, Oxford, Oxfordshire, England, OX2 6ST, United Kingdom",
     "type": "amenity/restaurant",
-    "km": null
+    "km": 0.01
    }
   },
   {
@@ -997,8 +988,11 @@
    "n": 8,
    "name": "Port Meadow to The Perch",
    "kind": "Hidden gem",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    51.7657,
+    -1.2873
+   ],
    "found": {
     "q": "The Perch",
     "at": [
@@ -1007,7 +1001,7 @@
     ],
     "osm": "The Perch, Binsey Lane, Binsey, Oxford, Oxfordshire, England, OX2 0NG, United Kingdom",
     "type": "amenity/pub",
-    "km": null
+    "km": 0.01
    }
   },
   {
@@ -1015,8 +1009,11 @@
    "n": 7,
    "name": "Musée de l'Orangerie",
    "kind": "Do",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    48.8638,
+    2.3227
+   ],
    "found": {
     "q": "Musée de l'Orangerie",
     "at": [
@@ -1025,7 +1022,7 @@
     ],
     "osm": "Orangerie Museum, Quai des Tuileries, Saint-Germain-l'Auxerrois, 1st Arrondissement, Paris, Ile-de-France, Metropolitan France, 75001, Franc",
     "type": "tourism/museum",
-    "km": null
+    "km": 0
    }
   },
   {
@@ -1036,24 +1033,6 @@
    "source": "drawing",
    "old": null,
    "found": null
-  },
-  {
-   "slug": "puglia",
-   "n": 3,
-   "name": "Trullo near Alberobello",
-   "kind": "Stay",
-   "source": "drawing",
-   "old": null,
-   "found": {
-    "q": "Alberobello",
-    "at": [
-     40.93725,
-     17.28921
-    ],
-    "osm": "Alberobello, Strada Statale 16 Adriatica, Belvedere, Cacaveccia, Monopoli, Bari, Apulia, 70043, Italy",
-    "type": "highway/motorway_junction",
-    "km": null
-   }
   },
   {
    "slug": "puglia",
@@ -1094,7 +1073,7 @@
   {
    "slug": "seychelles",
    "n": 5,
-   "name": "Takamaka beach shack",
+   "name": "Takamaka Café",
    "kind": "Eat",
    "source": "drawing",
    "old": null,
@@ -1114,8 +1093,11 @@
    "n": 9,
    "name": "Anse Marron hike",
    "kind": "Hidden gem",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    -4.3827,
+    55.839
+   ],
    "found": {
     "q": "Anse Marron",
     "at": [
@@ -1124,25 +1106,7 @@
     ],
     "osm": "Anse Marron, La Digue, La Digue Group, Seychelles",
     "type": "natural/beach",
-    "km": null
-   }
-  },
-  {
-   "slug": "sicily",
-   "n": 1,
-   "name": "Palazzo Butera Rooms",
-   "kind": "Stay",
-   "source": "drawing",
-   "old": null,
-   "found": {
-    "q": "Palazzo Butera",
-    "at": [
-     38.11845,
-     13.3714
-    ],
-    "osm": "Palazzo Butera, Via Butera, Kalsa, I Circoscrizione, Palermo, Sicily, 90133, Italy",
-    "type": "tourism/historical building",
-    "km": null
+    "km": 0
    }
   },
   {
@@ -1177,8 +1141,11 @@
    "n": 3,
    "name": "Arlberg1800 Resort",
    "kind": "Stay",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    47.1268,
+    10.2136
+   ],
    "found": {
     "q": "Arlberg1800",
     "at": [
@@ -1187,7 +1154,7 @@
     ],
     "osm": "Kunst und Konzerthalle Arlberg1800, 1, St. Christoph, Sankt Anton am Arlberg, Bezirk Landeck, Tyrol, 6580, Austria",
     "type": "amenity/events_venue",
-    "km": null
+    "km": 0
    }
   },
   {
@@ -1195,8 +1162,11 @@
    "n": 3,
    "name": "Porthminster Beach Café",
    "kind": "Eat",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    50.209,
+    -5.476
+   ],
    "found": {
     "q": "Porthminster",
     "at": [
@@ -1205,7 +1175,7 @@
     ],
     "osm": "Porthminster Beach, Carbis Bay, St. Ives, Cornwall, England, United Kingdom",
     "type": "natural/beach",
-    "km": null
+    "km": 0
    }
   },
   {
@@ -1213,8 +1183,11 @@
    "n": 7,
    "name": "Coast path to Zennor",
    "kind": "Do",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    50.1877,
+    -5.5733
+   ],
    "found": {
     "q": "Zennor",
     "at": [
@@ -1223,7 +1196,7 @@
     ],
     "osm": "Zennor, Cornwall, England, United Kingdom",
     "type": "boundary/administrative",
-    "km": null
+    "km": 0
    }
   },
   {
@@ -1231,8 +1204,11 @@
    "n": 8,
    "name": "An RSC play",
    "kind": "Do",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    52.1905,
+    -1.704
+   ],
    "found": {
     "q": "Royal Shakespeare Theatre",
     "at": [
@@ -1241,7 +1217,7 @@
     ],
     "osm": "Royal Shakespeare Theatre, Waterside, Stratford-upon-Avon, Tiddington, Stratford-on-Avon, Warwickshire, England, CV37 6BB, United Kingdom",
     "type": "amenity/arts_centre",
-    "km": null
+    "km": 0
    }
   },
   {
@@ -1249,8 +1225,11 @@
    "n": 9,
    "name": "Holy Trinity Church",
    "kind": "Hidden gem",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    52.1866,
+    -1.7074
+   ],
    "found": {
     "q": "Holy Trinity Church",
     "at": [
@@ -1259,7 +1238,7 @@
     ],
     "osm": "Holy Trinity, Avonside, Stratford-upon-Avon, Clifford Chambers, Stratford-on-Avon, Warwickshire, England, CV37 6BJ, United Kingdom",
     "type": "amenity/place_of_worship",
-    "km": null
+    "km": 0
    }
   },
   {
@@ -1267,8 +1246,11 @@
    "n": 3,
    "name": "Coco Bistro",
    "kind": "Eat",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    21.796,
+    -72.1703
+   ],
    "found": {
     "q": "Coco Bistro",
     "at": [
@@ -1277,13 +1259,13 @@
     ],
     "osm": "Coco's Bistro, Oak Avenue, Providenciales, TKCA 1ZZ, Turks and Caicos Islands",
     "type": "amenity/restaurant",
-    "km": null
+    "km": 0
    }
   },
   {
    "slug": "turks",
    "n": 4,
-   "name": "Hemingway's",
+   "name": "Hemingway's on the Beach",
    "kind": "Eat",
    "source": "drawing",
    "old": null,
@@ -1294,8 +1276,11 @@
    "n": 6,
    "name": "Iguana Island",
    "kind": "Do",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    21.8375,
+    -72.1483
+   ],
    "found": {
     "q": "Little Water Cay",
     "at": [
@@ -1304,7 +1289,7 @@
     ],
     "osm": "Little Water Cay, Providenciales, Turks and Caicos Islands",
     "type": "place/island",
-    "km": null
+    "km": 0
    }
   },
   {
@@ -1312,8 +1297,11 @@
    "n": 8,
    "name": "Long Bay Beach",
    "kind": "Hidden gem",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    21.7745,
+    -72.1631
+   ],
    "found": {
     "q": "Long Bay Beach",
     "at": [
@@ -1322,7 +1310,7 @@
     ],
     "osm": "Long Bay Beach Drive, Long Bay, Providenciales, TKCA 1ZZ, Turks and Caicos Islands",
     "type": "highway/unclassified",
-    "km": null
+    "km": 0
    }
   },
   {
@@ -1330,8 +1318,11 @@
    "n": 8,
    "name": "W Spa",
    "kind": "Do",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    46.0924,
+    7.2332
+   ],
    "found": {
     "q": "W Verbier",
     "at": [
@@ -1340,7 +1331,7 @@
     ],
     "osm": "W Verbier, 70, Rue de Médran, Clambin, Verbier, Val de Bagnes, Entremont, Bas-Valais, Valais/Wallis, 1936, Switzerland",
     "type": "tourism/hotel",
-    "km": null
+    "km": 0.01
    }
   },
   {
@@ -1348,8 +1339,11 @@
    "n": 1,
    "name": "Warwick Castle Knight's Village",
    "kind": "Stay",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    52.278,
+    -1.5873
+   ],
    "found": {
     "q": "Warwick Castle",
     "at": [
@@ -1358,16 +1352,19 @@
     ],
     "osm": "Warwick Castle, b, Cliff Hill, Warwick, Warwickshire, England, CV34 6AH, United Kingdom",
     "type": "tourism/attraction",
-    "km": null
+    "km": 0
    }
   },
   {
    "slug": "warwick",
    "n": 2,
-   "name": "Warwick Castle Glamping",
+   "name": "Warwick Castle Medieval Glamping",
    "kind": "Stay",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    52.278,
+    -1.5873
+   ],
    "found": {
     "q": "Warwick Castle",
     "at": [
@@ -1376,13 +1373,13 @@
     ],
     "osm": "Warwick Castle, b, Cliff Hill, Warwick, Warwickshire, England, CV34 6AH, United Kingdom",
     "type": "tourism/attraction",
-    "km": null
+    "km": 0
    }
   },
   {
    "slug": "warwick",
    "n": 4,
-   "name": "Tailors",
+   "name": "Hem",
    "kind": "Eat",
    "source": "drawing",
    "old": null,
@@ -1390,29 +1387,14 @@
   },
   {
    "slug": "warwick",
-   "n": 6,
-   "name": "The castle feast",
-   "kind": "Eat",
-   "source": "drawing",
-   "old": null,
-   "found": {
-    "q": "Warwick Castle",
-    "at": [
-     52.27798,
-     -1.58734
-    ],
-    "osm": "Warwick Castle, b, Cliff Hill, Warwick, Warwickshire, England, CV34 6AH, United Kingdom",
-    "type": "tourism/attraction",
-    "km": null
-   }
-  },
-  {
-   "slug": "warwick",
    "n": 8,
    "name": "Birds of prey show",
    "kind": "Do",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    52.278,
+    -1.5873
+   ],
    "found": {
     "q": "Warwick Castle",
     "at": [
@@ -1421,7 +1403,7 @@
     ],
     "osm": "Warwick Castle, b, Cliff Hill, Warwick, Warwickshire, England, CV34 6AH, United Kingdom",
     "type": "tourism/attraction",
-    "km": null
+    "km": 0
    }
   },
   {
@@ -1429,8 +1411,11 @@
    "n": 1,
    "name": "The Grand, York",
    "kind": "Stay",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    53.9586,
+    -1.0889
+   ],
    "found": {
     "q": "The Grand",
     "at": [
@@ -1439,13 +1424,13 @@
     ],
     "osm": "The Grand Hotel & Spa, Station Rise, Bishophill, York, York and North Yorkshire, England, YO1 6GD, United Kingdom",
     "type": "tourism/hotel",
-    "km": null
+    "km": 0
    }
   },
   {
    "slug": "york",
    "n": 5,
-   "name": "Bettys",
+   "name": "Bettys Café Tea Rooms",
    "kind": "Eat",
    "source": "drawing",
    "old": null,
@@ -1456,8 +1441,11 @@
    "n": 9,
    "name": "Minster tower climb",
    "kind": "Hidden gem",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    53.9624,
+    -1.0821
+   ],
    "found": {
     "q": "York Minster",
     "at": [
@@ -1466,7 +1454,7 @@
     ],
     "osm": "York Minster, Minster Yard, Bootham, Bishophill, York, York and North Yorkshire, England, YO1 7HH, United Kingdom",
     "type": "amenity/place_of_worship",
-    "km": null
+    "km": 0
    }
   },
   {
@@ -1490,10 +1478,13 @@
   {
    "slug": "zanzibar",
    "n": 4,
-   "name": "Emerson Spice Rooftop",
+   "name": "Emerson Spice Rooftop Tea House",
    "kind": "Eat",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    -6.1612,
+    39.1921
+   ],
    "found": {
     "q": "Emerson Spice",
     "at": [
@@ -1502,7 +1493,7 @@
     ],
     "osm": "Emerson Spice Hotel, Tharia Street, Mkunazini, Stone Town, Kiponda, Mjini, Zanzibar Urban/West, Zanzibar, 71103, Tanzania",
     "type": "tourism/hotel",
-    "km": null
+    "km": 0
    }
   },
   {
@@ -1528,8 +1519,11 @@
    "n": 9,
    "name": "Mnemba snorkel",
    "kind": "Hidden gem",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    -5.8196,
+    39.3837
+   ],
    "found": {
     "q": "Mnemba",
     "at": [
@@ -1538,7 +1532,7 @@
     ],
     "osm": "Mnemba, Tanzania",
     "type": "place/island",
-    "km": null
+    "km": 0
    }
   },
   {
@@ -1546,8 +1540,11 @@
    "n": 2,
    "name": "Cervo Mountain Resort",
    "kind": "Stay",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    46.0219,
+    7.7543
+   ],
    "found": {
     "q": "Cervo",
     "at": [
@@ -1556,7 +1553,7 @@
     ],
     "osm": "Cervo, 156, Riedweg, Zermatt, Visp, Oberwallis, Valais/Wallis, 3920, Switzerland",
     "type": "tourism/hotel",
-    "km": null
+    "km": 0
    }
   },
   {
@@ -1564,8 +1561,11 @@
    "n": 7,
    "name": "Gornergrat railway",
    "kind": "Do",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    45.9833,
+    7.7846
+   ],
    "found": {
     "q": "Gornergrat",
     "at": [
@@ -1574,7 +1574,7 @@
     ],
     "osm": "Gornergrat, Gornergrat - Hohtälli, Zermatt, Visp, Oberwallis, Valais/Wallis, 3920, Switzerland",
     "type": "tourism/viewpoint",
-    "km": null
+    "km": 0
    }
   },
   {
@@ -1582,8 +1582,11 @@
    "n": 8,
    "name": "Findeln hamlet",
    "kind": "Hidden gem",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    46.0134,
+    7.7674
+   ],
    "found": {
     "q": "Findeln",
     "at": [
@@ -1592,7 +1595,7 @@
     ],
     "osm": "Findeln, Bord, Zermatt, Visp, Oberwallis, Valais/Wallis, 3920, Switzerland",
     "type": "place/locality",
-    "km": null
+    "km": 0
    }
   },
   {
@@ -1609,8 +1612,11 @@
    "n": 8,
    "name": "Carrasqueira pier",
    "kind": "Hidden gem",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    38.4127,
+    -8.757
+   ],
    "found": {
     "q": "Cais Palafítico da Carrasqueira",
     "at": [
@@ -1619,13 +1625,13 @@
     ],
     "osm": "Cais palafítico da Carrasqueira, Passadiço da Carrasqueira, Carrasqueira, Comporta, Alcácer do Sal, Setúbal, 7580-613, Portugal",
     "type": "tourism/viewpoint",
-    "km": null
+    "km": 0
    }
   },
   {
    "slug": "chamonix",
    "n": 1,
-   "name": "Hameau Albert 1er",
+   "name": "Le Hameau Albert 1er",
    "kind": "Stay",
    "source": "drawing",
    "old": null,
@@ -1645,8 +1651,11 @@
    "n": 9,
    "name": "Montenvers train",
    "kind": "Hidden gem",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    45.9322,
+    6.9167
+   ],
    "found": {
     "q": "Montenvers",
     "at": [
@@ -1655,7 +1664,7 @@
     ],
     "osm": "Montenvers, Chamonix-Mont-Blanc, Bonneville, Upper Savoy, Auvergne-Rhône-Alpes, Metropolitan France, 74400, France",
     "type": "place/locality",
-    "km": null
+    "km": 0
    }
   },
   {
@@ -1679,7 +1688,7 @@
   {
    "slug": "courchevel",
    "n": 2,
-   "name": "Hotel Le Lana",
+   "name": "Hôtel Le Lana",
    "kind": "Stay",
    "source": "drawing",
    "old": null,
@@ -1690,8 +1699,11 @@
    "n": 4,
    "name": "Le Bel Air",
    "kind": "Eat",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    45.3954,
+    6.657
+   ],
    "found": {
     "q": "Bel Air",
     "at": [
@@ -1700,7 +1712,7 @@
     ],
     "osm": "Bel Air, Chemin de l'Ariondaz, Saint-Bon-Tarentaise, Courchevel, Albertville, Savoy, Auvergne-Rhône-Alpes, Metropolitan France, 73120, Franc",
     "type": "amenity/restaurant",
-    "km": null
+    "km": 0.01
    }
   },
   {
@@ -1708,8 +1720,11 @@
    "n": 9,
    "name": "Le Praz",
    "kind": "Hidden gem",
-   "source": "drawing",
-   "old": null,
+   "source": "ll",
+   "old": [
+    45.4324,
+    6.6247
+   ],
    "found": {
     "q": "Le Praz",
     "at": [
@@ -1718,7 +1733,7 @@
     ],
     "osm": "Le Praz, Le Fontanil, Saint-Bon-Tarentaise, Courchevel, Albertville, Savoy, Auvergne-Rhône-Alpes, Metropolitan France, 73120, France",
     "type": "landuse/residential",
-    "km": null
+    "km": 0
    }
   },
   {

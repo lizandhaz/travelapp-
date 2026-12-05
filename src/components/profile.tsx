@@ -20,12 +20,15 @@ import { blockSize, byYear, gridBlocks, type GridBlock } from '@/lib/tripGrid';
  * (app/(tabs)/profile.tsx) and a friend's profile (app/person/[who]/index.tsx) are built from these.
  */
 
-/** The slim bar above a profile: back on the left (other people's), one small icon on the right (settings, or •••). */
+/**
+ * The slim bar above a profile: back on the left (other people's), icons on the right (You: Find friends, Edit profile and
+ * Settings as round buttons, owner 5 Dec 2026; other people's: •••).
+ */
 export function ProfileBar({ left, right }: { left?: React.ReactNode; right?: React.ReactNode }) {
   return (
     <View style={{ paddingHorizontal: GUTTER, paddingTop: 8, minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
       <View>{left}</View>
-      <View>{right}</View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>{right}</View>
     </View>
   );
 }
@@ -42,8 +45,7 @@ export function BarIcon({ label, onPress, children }: { label: string; onPress: 
 /**
  * The person (owner, Nov 2026: "clean, like a well-designed travel journal"): picture, name, then "@handle" with a small
  * lock for a private account and anything else worth a word (home town), then followers and following. Nothing is cut
- * off: the name shrinks to fit and the handle line wraps. `children` sit under it in the same column (one quiet link
- * on You).
+ * off: the name shrinks to fit and the handle line wraps. `children` sit under it in the same column.
  */
 export function ProfileTop({
   picture,
@@ -92,17 +94,6 @@ export function ProfileTop({
         {children}
       </View>
     </View>
-  );
-}
-
-/** One quiet text link (You's "Find friends"): small, terracotta, a big enough area to tap. */
-export function QuietLink({ title, onPress }: { title: string; onPress: () => void }) {
-  return (
-    <Pressable onPress={onPress} accessibilityRole="link" hitSlop={10} style={({ pressed }) => ({ alignSelf: 'flex-start', marginTop: 4, opacity: pressed ? 0.6 : 1 })}>
-      <Text variant="link" style={{ fontSize: 14 }}>
-        {title}
-      </Text>
-    </Pressable>
   );
 }
 

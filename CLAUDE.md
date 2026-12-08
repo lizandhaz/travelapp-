@@ -22,8 +22,8 @@ Postcard is a holiday-rating **phone app**. Friends rate holiday **destinations*
 1. **Scores are out of 10 with one decimal place (8.8)** (owner's decision, Nov 2026): the trip's own score ("How was it?", a slider with a word like "Loved it") and, optionally, where you stayed. Always shown with one decimal (`formatScore`: 9.0, not 9). Words come from `scoreWord()` in `src/lib/score.ts`.
 2. *(Removed by the owner, 25 Nov 2026: "post when home, never live location" is no longer a rule. Numbering kept so references to rules 3–6 still match.)* Future trip months stay blocked because of rule 6. **Privacy defaults that stay (safety, not rule 2):** photos are picked with `exif: false` and re-encoded so GPS is stripped before anything is stored, and the app never shows other people where someone is right now. Ask the owner before changing either; under-18s use the app.
 3. **Ages: 13+ to join, 18+ to go public.** (Owner's decision, Nov 2026.) Everyone gives a date of birth at sign-up, and anyone under 13 is refused. 13–17s get a private, friends-only profile: they can never switch it to public, and they don't appear in search or suggestions to people who aren't already their friends. This is enforced in the database (see below), not just in the app. Date of birth is private to its owner.
-4. **Notifications are called "Notifications"** everywhere in the UI (owner, 5 Dec 2026; they were "Postcards" until then, and the database still says `my_postcards` / `postcards_seen`). They open from the paper-plane button at the top of Home (with the unread count), not a tab, and show only real things from real people: never sample content.
-5. **Each tab has one job; Home is your feed** (owner, 8 Dec 2026: "give each tab one clear job"; before that Home was top picks, collections, then friends): "Your feed" (what friends rated, newest first) with one slim "Top pick for you" card at the top ("More in Explore ›"). Until you follow someone: a short welcome, people to follow and your top picks. "Top picks for you", Trending and "Dip into collections" live in **Explore**, which is for discovery. Headings say what each tab is for: "Your feed", "Explore", "Your boards", your profile.
+4. **Notifications are called "Notifications"** everywhere in the UI (owner, 5 Dec 2026; they were "Postcards" until then, and the database still says `my_postcards` / `postcards_seen`). They open from the bell at the top of Home (with the unread count; a paper plane until 8 Dec 2026), not a tab, and show only real things from real people: never sample content.
+5. **Each tab has one job; Home is mainly your feed, with a quick taste of Explore above it** (owner, 8 Dec 2026, Beli's structure, never its look; the earlier "feed only + one Top pick card" Home of that morning was undone): search bar, quick chips (Trending, Near you, Plan a trip, Top picks), an invite card while you follow fewer than 5, a year-in-postcards banner in December/January, Featured collections, then "Your feed" with "Suggested for you" people inside it. Top picks, Trending, collections and the Just for you grid live in **Explore**, which is for discovery; Home's chips and "See all" jump there. Headings say what each tab is for: "Your feed", "Explore", "Your boards", your profile.
 6. **No trip planning.** The app is for rating trips you've been on, not planning future ones. Don't add itineraries, planning lists, bookings or future dates.
 
 ## Stack
@@ -110,20 +110,30 @@ src/
     welcome.tsx           Signed out: wordmark, Corfu photo stamp (the owner's own photo), "Where your friends loved staying", Join / Log in
     signup.tsx, login.tsx Join (name, email, date of birth) / Log in (email), then the 6-digit code
     (tabs)/_layout.tsx    Tab bar: Home, Explore, + (Add a trip), Saved, You. The + isn't a tab: a TabButton that pushes /add (owner Nov 2026)
-    (tabs)/index.tsx      **Home = your feed** (owner, 8 Dec 2026): the wordmark with Find friends and Notifications, then the heading "Your
-                          *feed*" (AccentTitle). Following someone: one slim **Top pick for you** card (components/TopPicks.tsx TopPickCard:
-                          "TOP PICK FOR YOU" + "More in Explore ›", then a cream card with the photo, name, country, the main reason and the
-                          score stamp; tap → the place), then the posts. Following nobody: "Welcome to COVARA" + one line, Popular on COVA,
-                          and the "Top picks for you" row (TopPicksSection; "More in Explore" beside it from 360 wide); it turns into the feed
-                          the next time Home opens after you follow someone. **iPad** (≥ 700 wide, `isWide()`): the posts in two columns
-                          (left, right, left…), each post sized to its column (FeedPost `width`). The top picks come from lib/topPicks.ts
-                          `useTopPicks()` (diversified best matches you haven't been to or saved; "Popular picks" until your taste is known),
-                          shared with Explore.
+    (tabs)/index.tsx      **Home** (owner, 8 Dec 2026, Beli's layout and flow, our look; components/HomeSections.tsx), top to bottom:
+                          1. The wordmark (tagline from 360 wide), then two IconCircles: Find friends (person +) and Notifications (bell,
+                             unread count badge). 2–3. **Stick to the top as you scroll**: a search bar "Search a place, hotel or friend"
+                             (HomeSearchBar; a button that opens Explore's search box ready to type, which also finds people: components/
+                             PeopleResults.tsx) and one sideways row of olive pills with small white icons (QuickChips): Trending → Explore's
+                             Trending, Near you → Explore with Weekends (trips near you), Plan a trip → list/new (a board: no dates, rule 6),
+                             Top picks → Explore's Top picks for you. Links use `openExplore()` (?section= / ?chip=near / ?search=1, plus `at`).
+                          4. **Invite card** while you follow (or asked to follow) fewer than 5 (`FRIENDS_GOAL`): "Covara is better with
+                             friends", 5 bars "1 of 5", "Invite friends" (share sheet); × hides it (per account, 'home-invite-hidden').
+                          5. **Year banner** (YearBanner, Dec and Jan only, `yearToShow()`; only with trips that year): an olive card "Your
+                             2026 in postcards · You visited 3 countries ›" with your top three trips as tilted stamps; × hides it for that
+                             year; tap → year.tsx. 6. **Featured collections** ("See all" → Explore's collections): big photo tiles with the
+                             title on them (collectionTiles(), names sized with fitWordSize/fitLines). A hairline, then 7. **"Your *feed*"**:
+                             real friends' trips only (no example posts any more), with **Suggested for you** (components/SuggestedPeople.tsx)
+                             after the first two posts, or above "Your feed is quiet for now" + Find friends when there are none.
+                          **iPad** (≥ 700 wide, `isWide()`): the posts in two columns (left, right, left…), each post sized to its column
+                          (FeedPost `width`); Suggested for you spans both. The top picks come from lib/topPicks.ts `useTopPicks()`
+                          (diversified best matches you haven't been to or saved; "Popular picks" until your taste is known), used by Explore.
                           **"Your feed" (owner, 29 Nov 2026, borrowing the structure of Beli's feed, never its look; trimmed 30 Nov):** the example posts
                           show until friends post, with no EXAMPLE line or "Follow friends" banner (both removed 30 Nov, as were the "Ask your
-                          friends" bar and ask.tsx). **Popular on COVA** (owner, 1 Dec 2026, replacing the
-                          Find-friends A/B): while you follow (or have asked to follow) nobody, a row of people (no title, owner 3 Dec 2026) under "Your feed"
-                          (components/PopularPeople.tsx): face, name, @handle, one true reason ("Also loves islands and beaches" = what you
+                          friends" bar and ask.tsx). **Suggested for you** (owner, 8 Dec 2026; was "Popular on COVA", 1 Dec 2026, shown only while you
+                          followed nobody): in the feed after two posts (at the top for new users), "Suggested for you" + See all (→ Find friends), a
+                          sideways row: a **Connect contacts** card (Invite → share sheet; no contact matching yet), then people
+                          (components/SuggestedPeople.tsx), each with × (hidden per account, 'home-suggested-hidden'): face, name, @handle, one true reason ("Also loves islands and beaches" = what you
                           share, led by what sets them apart; "140 followers"; "Follows you"; "New here") and Follow (→ Following / Requested);
                           tap the card → their profile. Ranked by lib/suggest.ts (taste likeness of the places on their shared trips 0.6 +
                           popularity on a log scale 0.4 + follows you 0.15; taste counts once yours is known; tests/suggest.test.mjs). People
@@ -170,7 +180,8 @@ src/
                           month**, **Dip into collections** (the collection tiles, called "Find your next trip" until then), **Explore by your
                           taste** (TasteSection stamps → taste pages; "Explore by taste" with eight common tastes until yours is known), then
                           **Just for you** with the "From London" city pill (trips near you). Top picks and Trending places are left out of
-                          Just for you so nothing shows twice. iPad: the grid has 3 columns from 700 wide and 4 from 900; top-pick cards stay
+                          Just for you so nothing shows twice. Home links in with ?section=picks|trending|collections (scrolls there),
+                          ?chip=near (Weekends) and ?search=1 (focuses the box); searching shows People first when any match. iPad: the grid has 3 columns from 700 wide and 4 from 900; top-pick cards stay
                           phone-sized (at most 320 wide).
                           Explore (prototype layout): pinned search + filter chips (picking one, or searching, filters the feed and
                           jumps down to it). **Search by name first** (owner, 1 Dec 2026: "sard" showed Sardinia third, behind pages that
@@ -274,7 +285,7 @@ src/
     save.tsx              "Save to a board" from a place page (or a hotel/restaurant/thing to do's bookmark: ?kind=stay|eat|do|gem
                           &parent=<place>&parentSlug=): tick boards (Want to go first), then "Shared with you" boards you can edit, + New board
     notifications.tsx     **Notifications** (owner, 5 Dec 2026: "simplify it"; was Postcards, "Love from friends", with sections and sample
-                          postcards), opened from Home's paper-plane button (badge = lib/notificationsLive unread rows). Title "Notifications"
+                          postcards), opened from Home's bell (badge = lib/notificationsLive unread rows). Title "Notifications"
                           in serif, then one list, real people only: follow requests at the top with Accept / Decline (accepted → "Harriet
                           started following you" in place; declined → gone), then everything else newest first: new followers, likes and
                           comments on your trips, board invites (Accept / Decline; accepted → "… You joined."), joins, adds and deleted boards,
@@ -284,7 +295,9 @@ src/
                           bold, what happened, when; new = a small terracotta dot and the time in terracotta; opening the page marks all read
                           (requests and invites count until answered). Tap → their profile (several new followers → People), your trip or the
                           board. Empty: "No notifications yet". Requests are no longer shown on You (owner, Nov 2026)
-    find-friends.tsx      **Find friends** (owner, 5 Dec 2026: "a simple search-first screen", Instagram's structure, our look): back + one
+    year.tsx              "Your 2026 in postcards" (?y=, from Home's year banner): trips, countries and nights away, where you went (new
+                          countries), your top trip, every postcard, "Share your year" (plain text, no link; lib/yearInTravel.ts, tested)
+    find-friends.tsx      **Find friends** (?q= starts the search) (owner, 5 Dec 2026: "a simple search-first screen", Instagram's structure, our look): back + one
                           search box ("Search by name or username", ready to type, sticky at the top; the keyboard closes as you scroll).
                           Empty: Recent (people you opened, × each, Clear all; lib/findPeople.ts, 15, per account on the phone), or "Find
                           friends by their name or username." + Invite friends (share sheet with a link to the app, lib/links.ts SITE).
@@ -386,7 +399,7 @@ src/
     Photo.tsx             PhotoFill, Shade, PhotoTile (rounded photo), PhotoStamp (photo in a perforated frame)
     MonthPill.tsx         Tilted outline pill with a trip month ("JUN 2026")
     Avatar.tsx            Face photo or initials. `PersonFace` (overnight audit 2): a real person's face from storage (avatarPath), "?" for
-                          a name the database hides ("Someone" / "A member"); used by boards, invites, Notifications, Popular on COVA, Went with
+                          a name the database hides ("Someone" / "A member"); used by boards, invites, Notifications, Suggested for you, Went with
     PageSheet.tsx         The one page sheet (heading + one close link + scrolling content) for board sheets, "Add a place" and Report or
                           block: measures the keyboard itself (useKeyboardOverlap) and scrolls a focused box under the heading (useFieldReveal)
     cards.tsx             Row, TrendCard, PlaceCard, TasteCard (kept for when "Made for your taste" returns), BoardTile, PhotoBadge, SavedTripCard
@@ -431,16 +444,16 @@ src/
     MapPins.tsx           Shared by both maps: SPOT_KINDS (one olive colour for all; the icon per kind), KindIcon / KindBadge (also the list and chips), Pin, ClusterBubble,
                           names, ShowAllButton and useMapCamera (start framed, re-frame on filter, glide to a picked spot above the card)
     FeedPost.tsx          One post in Home's "Your feed" (see (tabs)/index.tsx); `width` = its column on iPad
-    TopPicks.tsx          TopPicksSection (Explore's and new users' "Top picks for you" row of photo stamps) and TopPickCard (Home's one slim
-                          top pick); picks from lib/topPicks.ts
+    TopPicks.tsx          TopPicksSection (Explore's "Top picks for you" row of photo stamps); picks from lib/topPicks.ts
+    HomeSections.tsx      Home's pieces: openExplore, HomeSearchBar, QuickChips, InviteCard, YearBanner, FeaturedCollections, EmptyFeed
+    PeopleResults.tsx     "People" at the top of Explore's search results (from 2 letters: people you know at once, then find_people())
     PeopleSearch.tsx      Invite people by typing (owner, 4 Dec 2026; the new board page and a board's Invite sheet): "Type a name or
                           @username", matches under the box with face, name and @username (people you follow each other with first, then
                           people you follow, then followers, then anyone else on the app; lib/inviteSearch.ts, tests/inviteSearch.test.mjs:
                           first and last names, usernames, capitals, accents, one slip), people you know from 1 letter, others from 2
                           (search_people_to_invite); tap → a chip with ×, the box clears; never you or anyone twice, 20 at most; nobody →
                           "No one found" + "Share an invite link". The page keeps the box above the keyboard (Screen revealFields / Sheet)
-    PopularPeople.tsx     "Popular on COVA" in Home's feed while you follow nobody (see (tabs)/index.tsx); lib/suggest.ts ranks,
-                          lib/suggestedPeople.ts loads
+    SuggestedPeople.tsx   "Suggested for you" in Home's feed (see (tabs)/index.tsx); lib/suggest.ts ranks, lib/suggestedPeople.ts loads
     TripActions.tsx       Like (heart + count), Comment (sheet: comments, then the box to write in along the bottom (owner's preference, Nov 2026),
                           lifted above the keyboard by useKeyboardOverlap (measures the sheet against the keyboard's top; KeyboardAvoidingView
                           doesn't work in an iOS page sheet)) and Save (a sheet: "Save <place>"

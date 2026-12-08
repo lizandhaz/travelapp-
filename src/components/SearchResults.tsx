@@ -25,11 +25,12 @@ export function openHit(h: NameHit) {
   else router.push(`/place/${h.slug}`);
 }
 
-export function SearchResults({ hits, onOpen }: { hits: NameHit[]; onOpen: (h: NameHit) => void }) {
+export function SearchResults({ hits, onOpen, labelled = false }: { hits: NameHit[]; onOpen: (h: NameHit) => void; labelled?: boolean }) {
   const groups = GROUPS.map((g) => ({ ...g, items: hits.filter(g.has).slice(0, g.max) }))
     .filter((g) => g.items.length)
     .sort((a, b) => b.items[0].score - a.items[0].score);
-  const headings = groups.length > 1;
+  // Headings when there's more than one kind (or People sit above, `labelled`).
+  const headings = labelled || groups.length > 1;
   return (
     <View style={{ paddingHorizontal: GUTTER, gap: 14 }}>
       {groups.map((g) => (

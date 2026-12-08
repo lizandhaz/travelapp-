@@ -6,8 +6,7 @@ import { places, rows } from './sample';
 import { useTaste } from './taste';
 
 /**
- * "Top picks for you" (owner, 8 Dec 2026: on Explore, with one of them on Home and the row on Home for someone who
- * follows nobody yet): your best matches that are new to you (not been, not saved), at most two from one country and
+ * "Top picks for you" (owner, 8 Dec 2026: on Explore; Home's "Top picks" chip opens them): your best matches that are new to you (not been, not saved), at most two from one country and
  * three of one kind of holiday, shown highest score first. Before we know your taste, the prototype's picks ("Popular
  * picks"), best rated first.
  */
@@ -43,6 +42,3 @@ export function useTopPicks(): { personal: boolean; picks: TopPick[] } {
     .map(({ slug, name, sub, photo, r }) => ({ slug, name, sub, photo, r }));
   return { personal, picks };
 }
-
-/** The one pick on Home: the best that has a photo (owner: "a single destination with photo"), else the best. */
-export const homePick = (picks: TopPick[]): TopPick | null => picks.find((p) => !!p.photo) ?? picks[0] ?? null;

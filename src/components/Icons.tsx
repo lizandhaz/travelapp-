@@ -112,3 +112,15 @@ export const StarIcon = ({ color, size = 22, strokeWidth = 1.8, filled = false }
 export const SparkleIcon = ({ color, size = 22, strokeWidth = 1.8, filled = false }: P & { filled?: boolean }) => (
   <Svg {...base(size)}><Path d="M12 3c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7z" {...line(color, strokeWidth)} fill={filled ? color : 'none'} /></Svg>
 );
+/** A bell: Notifications (Home's top right, owner 8 Dec 2026). */
+export const BellIcon = ({ color, size = 20, strokeWidth = 1.8 }: P) => (
+  <Svg {...base(size)}><Path d="M6 9a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4S6 14 6 9zM10 19a2 2 0 0 0 4 0" {...line(color, strokeWidth)} /></Svg>
+);
+/** A line going up: Trending (Home's quick chips). */
+export const TrendIcon = ({ color, size = 20, strokeWidth = 1.8 }: P) => (
+  <Svg {...base(size)}><Path d="m3 17 6-6 4 4 8-8M15 7h6v6" {...line(color, strokeWidth)} /></Svg>
+);
+/** A board (a page with a fold and lines): "Plan a trip" opens a new board. */
+export const BoardIcon = ({ color, size = 20, strokeWidth = 1.8 }: P) => (
+  <Svg {...base(size)}><Rect x={4} y={3} width={16} height={18} rx={2.5} {...line(color, strokeWidth)} /><Path d="M8 8h8M8 12h8M8 16h5" {...line(color, strokeWidth)} /></Svg>
+);

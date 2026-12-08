@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
@@ -27,7 +27,9 @@ const PAUSE_MS = 180;
 export default function FindFriends() {
   const { profile, session } = useAuth();
   const me = session?.user.id ?? '';
-  const [query, setQuery] = useState('');
+  // ?q= from Explore's People results ("See all").
+  const { q } = useLocalSearchParams<{ q?: string }>();
+  const [query, setQuery] = useState(q ?? '');
   // People you know, matched on the phone the moment you type; then the database's answer for what was typed.
   const [known, setKnown] = useState<FoundPerson[]>([]);
   const [server, setServer] = useState<{ query: string; people: FoundPerson[] } | null>(null);

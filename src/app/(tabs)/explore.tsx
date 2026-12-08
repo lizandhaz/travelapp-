@@ -1,11 +1,12 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
-import { ActivityIndicator, Keyboard, Pressable, ScrollView, View } from 'react-native';
+import { ActivityIndicator, Keyboard, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AccentTitle } from '@/components/AccentTitle';
 import { BoardTile, PlaceCard, Row, TrendCard } from '@/components/cards';
 import { CollectionTile } from '@/components/explore';
+import { PeopleResults, usePeopleResults } from '@/components/PeopleResults';
 import { NoResults, openHit, RecentSearches, SearchResults } from '@/components/SearchResults';
 import { ChevronIcon, PinIcon, SearchIcon } from '@/components/Icons';
 import { Text } from '@/components/Text';
@@ -119,7 +120,10 @@ export default function Explore() {
   // that's no name, the places whose pages mention it ("turtles").
   const described = !!search && (search.structured || names.length === 0);
   const noneAtAll = searching && typed === query && !names.length && !search?.places.length;
-  const suggestions = useMemo(() => (noneAtAll ? suggestNames(typed) : []), [noneAtAll, typed]);
+  // People too (Home's search bar says "Search a place, hotel or friend"), from two letters.
+  const people = usePeopleResults(typed);
+  const nothing = noneAtAll && !people.length;
+  const suggestions = useMemo(() => (nothing ? suggestNames(typed) : []), [nothing, typed]);
   // Recent searches, shown while the box is empty and in use.
   const [focused, setFocused] = useState(false);
   const [recent, setRecent] = useState<string[]>([]);
@@ -162,6 +166,53 @@ export default function Explore() {
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
   const toTop = () => scroller.current?.scrollTo({ y: 0, animated: false });
 
+  // Links from Home (owner, 8 Dec 2026): its search bar (?search=1 → the box, ready to type), its quick chips
+  // (?section=picks|trending|collections → scroll to that section; ?chip=near → trips near you) and "See all".
+  // `at` changes on every tap, so the same chip twice still works.
+  const params = useLocalSearchParams<{ search?: string; section?: string; chip?: string; at?: string }>();
+  const box = useRef<ComponentRef<typeof TextInput>>(null);
+  const sectionY = useRef<Record<string, number>>({});
+  const stickyH = useRef(0);
+  const pending = useRef<string | null>(null);
+  const scrollToSection = (id: string) => {
+    const y = sectionY.current[id];
+    if (y == null) return false;
+    scroller.current?.scrollTo({ y: Math.max(0, y - stickyH.current - 6), animated: true });
+    pending.current = null;
+    return true;
+  };
+  const onPlaced = (id: string, y: number) => {
+    sectionY.current[id] = y;
+    if (pending.current === id) setTimeout(() => scrollToSection(id), 60);
+  };
+  // A new tap from Home: set the filter while rendering (React's way to follow a changed prop), then scroll or focus.
+  const [seen, setSeen] = useState<string | undefined>(undefined);
+  if (params.at && params.at !== seen) {
+    setSeen(params.at);
+    if (params.chip === 'near') {
+      setQuery('');
+      setFilter('weekends');
+      setLimit(PAGE);
+    } else if (params.section) {
+      setQuery('');
+      setFilter('all');
+    }
+  }
+  useEffect(() => {
+    if (!params.at) return;
+    if (params.search) {
+      box.current?.focus();
+    } else if (params.chip === 'near') {
+      scroller.current?.scrollTo({ y: 0, animated: false });
+    } else if (params.section) {
+      pending.current = params.section;
+      // Already laid out (Explore was open before): scroll now; otherwise when the section appears.
+      setTimeout(() => pending.current && scrollToSection(pending.current), 80);
+    }
+    // Only a new tap (a new `at`) should do anything.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params.at]);
+
   const pick = (id: string) => {
     setFilter(id);
     setLimit(PAGE);
@@ -189,9 +240,10 @@ export default function Explore() {
         <View style={{ paddingHorizontal: GUTTER, paddingTop: 16 }}>
           <AccentTitle accent="Explore" />
         </View>
-        <View style={{ backgroundColor: colors.bg, paddingTop: 12, paddingBottom: 12 }}>
+        <View style={{ backgroundColor: colors.bg, paddingTop: 12, paddingBottom: 12 }} onLayout={(e) => (stickyH.current = e.nativeEvent.layout.height)}>
           <View style={{ paddingHorizontal: GUTTER }}>
             <Input
+              ref={box}
               value={query}
               onChangeText={(t) => {
                 if (!!t.trim() !== searching) toTop();
@@ -204,8 +256,8 @@ export default function Explore() {
               }}
               onFocus={() => setFocused(true)}
               onBlur={() => setFocused(false)}
-              placeholder="Describe your perfect trip"
-              accessibilityLabel="Describe your perfect trip"
+              placeholder="Search places, hotels, friends or a trip"
+              accessibilityLabel="Search places, hotels, friends, or describe your perfect trip"
               returnKeyType="search"
               icon={<SearchIcon color={colors.muted} />}
               style={{ paddingVertical: 14 }}
@@ -234,12 +286,13 @@ export default function Explore() {
             }}
           />
         )}
+        {searching && <PeopleResults people={people} query={typed} />}
         {searching && names.length > 0 && (
-          <View style={{ paddingTop: 4, paddingBottom: 26 }}>
-            <SearchResults hits={names} onOpen={open} />
+          <View style={{ paddingTop: people.length ? 0 : 4, paddingBottom: 26 }}>
+            <SearchResults hits={names} onOpen={open} labelled={people.length > 0} />
           </View>
         )}
-        {noneAtAll && (
+        {nothing && (
           <View style={{ paddingTop: 8, paddingBottom: 26 }}>
             <NoResults query={typed} suggestions={suggestions} onOpen={open} />
           </View>
@@ -247,11 +300,11 @@ export default function Explore() {
         {browse && (
           <>
             {/* Top picks for you (owner, 8 Dec 2026: moved here from Home). */}
-            <View style={{ marginTop: 10 }}>
+            <View style={{ marginTop: 10 }} onLayout={(e) => onPlaced('picks', e.nativeEvent.layout.y)}>
               <TopPicksSection picks={picks} personal={personal} width={width} />
             </View>
             {/* The same photo cards as before, now ten (owner, 3 Dec 2026), ranked by lib/trending.ts. */}
-            <View style={{ marginTop: 30 }}>
+            <View style={{ marginTop: 30 }} onLayout={(e) => onPlaced('trending', e.nativeEvent.layout.y)}>
               <SectionHeader>Trending this month</SectionHeader>
               <Row>
                 {trending.items.map((t) => (
@@ -259,7 +312,7 @@ export default function Explore() {
                 ))}
               </Row>
             </View>
-            <View style={{ marginTop: 30 }}>
+            <View style={{ marginTop: 30 }} onLayout={(e) => onPlaced('collections', e.nativeEvent.layout.y)}>
               <SectionHeader>
                 <AccentTitle before="Dip into" accent="collections" variant="heading" />
               </SectionHeader>
@@ -298,7 +351,7 @@ export default function Explore() {
               )}
             </View>
           )}
-          {!(search && shown.length === 0) && !noneAtAll && (
+          {!(search && shown.length === 0) && !nothing && (
             <View style={{ paddingHorizontal: GUTTER, marginBottom: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
               {search ? <AccentTitle before="More" accent="ideas" variant="heading" />
                 : searching ? <AccentTitle before="Search" accent="results" variant="heading" />

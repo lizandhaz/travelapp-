@@ -14,7 +14,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, fonts, GUTTER, radius, TAB_BAR_HEIGHT } from '@/constants/theme';
+import { colors, fonts, GUTTER, MAX_WIDTH, radius, TAB_BAR_HEIGHT, WIDE_MAX_WIDTH } from '@/constants/theme';
 import { BackIcon } from './Icons';
 import { Text } from './Text';
 
@@ -87,8 +87,8 @@ const PAGE_END = 32;
  * it (owner, 4 Dec 2026: a huge empty space at the bottom of You). iOS tells every open page when the keyboard comes
  * and goes, and a page left open behind another (You behind Add a trip) could keep the keyboard's room after it went.
  */
-export const Screen = forwardRef<ComponentRef<typeof ScrollView>, ScrollViewProps & { tabBar?: boolean; contentStyle?: ViewStyle; noTopInset?: boolean; revealFields?: boolean; keyboard?: boolean }>(
-  function Screen({ children, tabBar = false, contentStyle, noTopInset = false, revealFields = false, keyboard = false, ...props }, ref) {
+export const Screen = forwardRef<ComponentRef<typeof ScrollView>, ScrollViewProps & { tabBar?: boolean; contentStyle?: ViewStyle; noTopInset?: boolean; revealFields?: boolean; keyboard?: boolean; /** Home and Explore: up to WIDE_MAX_WIDTH on iPad instead of the usual column. */ wide?: boolean }>(
+  function Screen({ children, tabBar = false, contentStyle, noTopInset = false, revealFields = false, keyboard = false, wide = false, ...props }, ref) {
     const insets = useSafeAreaInsets();
     const [locked, setLocked] = useState(false);
     const { scrollRef, contentRef, reveal } = useFieldReveal();
@@ -100,7 +100,12 @@ export const Screen = forwardRef<ComponentRef<typeof ScrollView>, ScrollViewProp
       <ScrollView
         ref={scrollRef}
         style={{ flex: 1, backgroundColor: colors.bg }}
-        contentContainerStyle={[{ paddingTop: noTopInset ? 0 : insets.top, paddingBottom: tabBar ? TAB_BAR_HEIGHT + Math.max(insets.bottom, 8) + PAGE_END : insets.bottom + PAGE_END }, contentStyle]}
+        // The page is a centred column (a no-op on phones): MAX_WIDTH, or WIDE_MAX_WIDTH for Home and Explore on iPad.
+        contentContainerStyle={[
+          { width: '100%', maxWidth: wide ? WIDE_MAX_WIDTH : MAX_WIDTH, alignSelf: 'center' },
+          { paddingTop: noTopInset ? 0 : insets.top, paddingBottom: tabBar ? TAB_BAR_HEIGHT + Math.max(insets.bottom, 8) + PAGE_END : insets.bottom + PAGE_END },
+          contentStyle,
+        ]}
         keyboardShouldPersistTaps="handled"
         // iPhone: scroll so a focused text box isn't hidden behind the keyboard (pages with text boxes only).
         automaticallyAdjustKeyboardInsets={keyboard || revealFields}

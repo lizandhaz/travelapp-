@@ -72,14 +72,15 @@ function extrasOf(item: FeedItem) {
   return { nights: t?.nights ?? null, companions: t?.companions ?? null, more: more.slice(0, 5) };
 }
 
-export function FeedPost({ item, hint = false }: { item: FeedItem; hint?: boolean }) {
+/** `width` is the column the post sits in (the screen's width, or half of it in the iPad feed's two columns). */
+export function FeedPost({ item, hint = false, width = appWidth() }: { item: FeedItem; hint?: boolean; width?: number }) {
   const [safety, setSafety] = useState(false);
   const { nights, companions, more } = extrasOf(item);
   const onPhoto = hasPhotoFront(item);
   const country = item.country ?? (item.slug ? sampleCountry(item.slug) : item.region.split(',').pop()?.trim() ?? '');
   // Nights and who with, on one line (owner, 3 Dec 2026): where they stayed is on the postcard's back, not here. The room
   // is the width beside the face (44 + 12), less the header's stamp when there is one (map fronts: 53 + 12).
-  const room = appWidth() - GUTTER * 2 - 56 - (onPhoto ? 0 : STAMP_HEADER + 12);
+  const room = width - GUTTER * 2 - 56 - (onPhoto ? 0 : STAMP_HEADER + 12);
   const details = detailsLine(nights, companions, room);
   const fullDetails = detailsLine(nights, companions, Infinity);
   const profile = item.ownerId ? `/user/${item.ownerId}` : personHref(item.who);
@@ -87,7 +88,7 @@ export function FeedPost({ item, hint = false }: { item: FeedItem; hint?: boolea
   const openPlace = item.slug ? () => router.push(`/place/${item.slug}`) : undefined;
 
   // The strip: the postcard fills the width on its own; with more photos it's a little narrower so the next one peeks in.
-  const contentW = appWidth() - GUTTER * 2;
+  const contentW = width - GUTTER * 2;
   const cardW = more.length ? Math.round(contentW * 0.86) : contentW;
   const cardH = Math.round(Math.min(380, cardW * (more.length ? 0.96 : 0.86)));
   const photoW = Math.round(cardH * 0.78);

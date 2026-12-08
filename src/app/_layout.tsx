@@ -8,7 +8,7 @@ import { Fraunces_400Regular_Italic } from '@expo-google-fonts/fraunces/400Regul
 import { Fraunces_600SemiBold } from '@expo-google-fonts/fraunces/600SemiBold';
 import { Fraunces_700Bold } from '@expo-google-fonts/fraunces/700Bold';
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
@@ -16,12 +16,15 @@ import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { colors, MAX_WIDTH } from '@/constants/theme';
+import { colors, MAX_WIDTH, WIDE_MAX_WIDTH } from '@/constants/theme';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { usePendingBoardInvite } from '@/lib/boardInviteLink';
 import { TasteProvider } from '@/lib/taste';
 
 SplashScreen.preventAutoHideAsync();
+
+// The navigator's own background is white too, so the room beside a page on iPad isn't grey.
+const NAV_THEME = { ...DefaultTheme, colors: { ...DefaultTheme.colors, background: colors.bg, card: colors.bg } };
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
@@ -68,11 +71,13 @@ function Navigator() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      {/* On iPad and computers, keep the app one centred column (MAX_WIDTH). */}
-      <View style={{ flex: 1, width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' }}>
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
+      {/* On iPad and computers every page is one centred column (MAX_WIDTH), except the tabs, which may use up to
+          WIDE_MAX_WIDTH: Home and Explore spread out there, and Saved and You centre themselves (Screen). */}
+      <ThemeProvider value={NAV_THEME}>
+      <View style={{ flex: 1, width: '100%', maxWidth: WIDE_MAX_WIDTH, alignSelf: 'center' }}>
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg, width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' } }}>
           <Stack.Protected guard={signedIn} redirectTo="/welcome">
-            <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="(tabs)" options={{ contentStyle: { backgroundColor: colors.bg, width: '100%', maxWidth: WIDE_MAX_WIDTH, alignSelf: 'center' } }} />
             {/* Add a trip slides up over the app (owner, Nov 2026: a clear way out). No swipe to dismiss: the score slider
                 drags sideways, and leaving with unsaved work asks first. */}
             <Stack.Screen name="add" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom', gestureEnabled: false }} />
@@ -113,6 +118,7 @@ function Navigator() {
           <Stack.Screen name="join/[code]" />
         </Stack>
       </View>
+      </ThemeProvider>
     </View>
   );
 }

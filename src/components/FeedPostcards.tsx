@@ -95,7 +95,11 @@ export function Postmark({ month, onPhoto = false, size = 50 }: { month: string;
  */
 export function PostcardFront({ item, width, height, hint, compact = false, stamp = true, stampPx, onPlace }: { item: FeedItem; width: number; height: number; hint?: string; compact?: boolean; stamp?: boolean; stampPx?: number; onPlace?: () => void }) {
   const { photo, uri } = photoOf(item);
-  const onMap = !(photo || uri);
+  // A photo that can't be loaded (a friend's photo that's gone, or no connection) shows the map, never an empty grey
+  // box (owner, 8 Dec 2026).
+  const [broken, setBroken] = useState<string | null>(null);
+  const key = uri ?? photo ?? null;
+  const onMap = !key || broken === key;
   const pad = compact ? 12 : 18;
   const { title, label } = postcardPlace(item);
   // The stamp sits at the top and the name at the bottom, so the name has the whole width.
@@ -107,7 +111,7 @@ export function PostcardFront({ item, width, height, hint, compact = false, stam
         <PlaceMap place={item.place} country={item.country || label} width={width} height={height} />
       ) : (
         <>
-          <PhotoFill photo={photo} uri={uri} />
+          <PhotoFill photo={photo} uri={uri} onError={() => setBroken(key)} />
           <LinearGradient colors={['rgba(0,0,0,0.25)', 'transparent']} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: compact ? 64 : 90 }} />
           <Shade strength={0.6} />
         </>

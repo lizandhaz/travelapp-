@@ -63,4 +63,12 @@ export const TAB_BAR_HEIGHT = 59;
  * testing). Screens size photos and grids from appWidth(), never the raw screen width.
  */
 export const MAX_WIDTH = 600;
-export const appWidth = () => Math.min(Dimensions.get('window').width, MAX_WIDTH);
+/**
+ * Home and Explore use more of an iPad's width (owner, 8 Dec 2026: "use the extra width well"): up to this wide, with a
+ * two-column feed and wider grids. Every other page stays in the MAX_WIDTH column. Phones are narrower than both.
+ */
+export const WIDE_MAX_WIDTH = 1000;
+/** The width a screen lays out in: the window, at most MAX_WIDTH (or WIDE_MAX_WIDTH for Home and Explore). */
+export const appWidth = (wide = false) => Math.min(Dimensions.get('window').width, wide ? WIDE_MAX_WIDTH : MAX_WIDTH);
+/** True when a wide screen has room for two columns (iPad; never a phone). */
+export const isWide = () => appWidth(true) >= 700;

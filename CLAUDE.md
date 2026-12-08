@@ -23,7 +23,7 @@ Postcard is a holiday-rating **phone app**. Friends rate holiday **destinations*
 2. *(Removed by the owner, 25 Nov 2026: "post when home, never live location" is no longer a rule. Numbering kept so references to rules 3–6 still match.)* Future trip months stay blocked because of rule 6. **Privacy defaults that stay (safety, not rule 2):** photos are picked with `exif: false` and re-encoded so GPS is stripped before anything is stored, and the app never shows other people where someone is right now. Ask the owner before changing either; under-18s use the app.
 3. **Ages: 13+ to join, 18+ to go public.** (Owner's decision, Nov 2026.) Everyone gives a date of birth at sign-up, and anyone under 13 is refused. 13–17s get a private, friends-only profile: they can never switch it to public, and they don't appear in search or suggestions to people who aren't already their friends. This is enforced in the database (see below), not just in the app. Date of birth is private to its owner.
 4. **Notifications are called "Notifications"** everywhere in the UI (owner, 5 Dec 2026; they were "Postcards" until then, and the database still says `my_postcards` / `postcards_seen`). They open from the paper-plane button at the top of Home (with the unread count), not a tab, and show only real things from real people: never sample content.
-5. **Home is top picks, collections, then friends** (owner, 22 Nov 2026; the For you / Friends switch is gone): "Top picks for you" (your best matches you haven't been to or saved), "Dip into collections", then "Your feed" (what friends rated, newest first; called "From your friends" until 29 Nov 2026). Everything else lives in Explore.
+5. **Each tab has one job; Home is your feed** (owner, 8 Dec 2026: "give each tab one clear job"; before that Home was top picks, collections, then friends): "Your feed" (what friends rated, newest first) with one slim "Top pick for you" card at the top ("More in Explore ›"). Until you follow someone: a short welcome, people to follow and your top picks. "Top picks for you", Trending and "Dip into collections" live in **Explore**, which is for discovery. Headings say what each tab is for: "Your feed", "Explore", "Your boards", your profile.
 6. **No trip planning.** The app is for rating trips you've been on, not planning future ones. Don't add itineraries, planning lists, bookings or future dates.
 
 ## Stack
@@ -110,7 +110,16 @@ src/
     welcome.tsx           Signed out: wordmark, Corfu photo stamp (the owner's own photo), "Where your friends loved staying", Join / Log in
     signup.tsx, login.tsx Join (name, email, date of birth) / Log in (email), then the 6-digit code
     (tabs)/_layout.tsx    Tab bar: Home, Explore, + (Add a trip), Saved, You. The + isn't a tab: a TabButton that pushes /add (owner Nov 2026)
-    (tabs)/index.tsx      **"Your feed" (owner, 29 Nov 2026, borrowing the structure of Beli's feed, never its look; trimmed 30 Nov):** the example posts
+    (tabs)/index.tsx      **Home = your feed** (owner, 8 Dec 2026): the wordmark with Find friends and Notifications, then the heading "Your
+                          *feed*" (AccentTitle). Following someone: one slim **Top pick for you** card (components/TopPicks.tsx TopPickCard:
+                          "TOP PICK FOR YOU" + "More in Explore ›", then a cream card with the photo, name, country, the main reason and the
+                          score stamp; tap → the place), then the posts. Following nobody: "Welcome to COVARA" + one line, Popular on COVA,
+                          and the "Top picks for you" row (TopPicksSection; "More in Explore" beside it from 360 wide); it turns into the feed
+                          the next time Home opens after you follow someone. **iPad** (≥ 700 wide, `isWide()`): the posts in two columns
+                          (left, right, left…), each post sized to its column (FeedPost `width`). The top picks come from lib/topPicks.ts
+                          `useTopPicks()` (diversified best matches you haven't been to or saved; "Popular picks" until your taste is known),
+                          shared with Explore.
+                          **"Your feed" (owner, 29 Nov 2026, borrowing the structure of Beli's feed, never its look; trimmed 30 Nov):** the example posts
                           show until friends post, with no EXAMPLE line or "Follow friends" banner (both removed 30 Nov, as were the "Ask your
                           friends" bar and ask.tsx). **Popular on COVA** (owner, 1 Dec 2026, replacing the
                           Find-friends A/B): while you follow (or have asked to follow) nobody, a row of people (no title, owner 3 Dec 2026) under "Your feed"
@@ -151,12 +160,19 @@ src/
                           Like/Comment/Save sit under the card. No friends: a slim "Follow friends to see their trips here. [Find friends]"
                           banner, and EXAMPLE once beside "Meanwhile, some example trips". (Photo-front, pinboard and other no-photo fronts
                           were tried and removed.)
-                          Home: wordmark + Find friends and Notifications buttons; "Top picks for you" (big photo stamps with your score, sideways;
+                          Earlier Home (before 8 Dec 2026): wordmark + Find friends and Notifications buttons; "Top picks for you" (big photo stamps with your score, sideways;
                           no text under them); "Dip into collections" (Explore's collection tiles); "From your friends" (no "Find friends" link beside it: that's the header button; like/comment counts hidden at 0; was FeedCard: big photo
                           with who, when they posted, month, place and score, or for a post without photos a mini postcard on cream (owner's pick, Nov 2026: the place in italic, no "Greetings from" (owner: too cheesy)
                           with their score as a tilted stamp, then their words left of a middle line and the stay on the right), then Like / Comment / Save. Feed cards and place pages' "What friends said" show only the trip's score, never the stay's (owner Nov 2026: two ratings were confusing; the stay score shows on the postcard back and the friend's trip page); opens as a postcard (postcard/[id] with the friend's trip id), owner Nov 2026. Real trips from people
                           you follow (lib/friendsFeed) replace the sample feed once there are any; the sample feed mixes photos/no photos on purpose). A thin line sits above "From your friends"
-    (tabs)/explore.tsx    Explore (prototype layout): pinned search + filter chips (picking one, or searching, filters the feed and
+    (tabs)/explore.tsx    **Explore = discovery** (owner, 8 Dec 2026), top to bottom: the heading "*Explore*", the search box and chips (stick
+                          to the top as you scroll), **Top picks for you** (TopPicksSection, the row that used to be on Home), **Trending this
+                          month**, **Dip into collections** (the collection tiles, called "Find your next trip" until then), **Explore by your
+                          taste** (TasteSection stamps → taste pages; "Explore by taste" with eight common tastes until yours is known), then
+                          **Just for you** with the "From London" city pill (trips near you). Top picks and Trending places are left out of
+                          Just for you so nothing shows twice. iPad: the grid has 3 columns from 700 wide and 4 from 900; top-pick cards stay
+                          phone-sized (at most 320 wide).
+                          Explore (prototype layout): pinned search + filter chips (picking one, or searching, filters the feed and
                           jumps down to it). **Search by name first** (owner, 1 Dec 2026: "sard" showed Sardinia third, behind pages that
                           only mentioned sardines): lib/placeSearch.ts `searchNames()` ranks destinations, the towns they cover, hotels and
                           restaurants: exact 100 > name starts with it 80 > a word starts with it 60 > a destination's country/region 50 >
@@ -414,7 +430,9 @@ src/
                           AreaMap.types.ts. AreaMap.web.tsx: plain stand-in with town names, drag and +/−, the same pins and camera
     MapPins.tsx           Shared by both maps: SPOT_KINDS (one olive colour for all; the icon per kind), KindIcon / KindBadge (also the list and chips), Pin, ClusterBubble,
                           names, ShowAllButton and useMapCamera (start framed, re-frame on filter, glide to a picked spot above the card)
-    FeedPost.tsx          One post in Home's "Your feed" (see (tabs)/index.tsx)
+    FeedPost.tsx          One post in Home's "Your feed" (see (tabs)/index.tsx); `width` = its column on iPad
+    TopPicks.tsx          TopPicksSection (Explore's and new users' "Top picks for you" row of photo stamps) and TopPickCard (Home's one slim
+                          top pick); picks from lib/topPicks.ts
     PeopleSearch.tsx      Invite people by typing (owner, 4 Dec 2026; the new board page and a board's Invite sheet): "Type a name or
                           @username", matches under the box with face, name and @username (people you follow each other with first, then
                           people you follow, then followers, then anyone else on the app; lib/inviteSearch.ts, tests/inviteSearch.test.mjs:
@@ -444,7 +462,7 @@ src/
     PlaceMap.tsx          A trip's place on the map in the profile travel map's style (sage land, cream-to-white sea, the terracotta pin):
                           zoomed to the region around a town (~28° across) or to a whole country for a country-only trip; lib/placeMapView.ts
                           (pure; tests/placeMapView.test.mjs; big countries' extents by hand, others from their towns). The trip page's header and
-                          every postcard front without a photo (PostcardFront: feed, profile grids, saved trips; it replaced MapBackdrop)
+                          every postcard front without a photo (PostcardFront: feed, profile grids, saved trips; it replaced MapBackdrop), and any front whose photo fails to load (owner, 8 Dec 2026: never a plain grey box)
     TasteStamp.tsx        One taste as a postage stamp (profiles' "Your taste" and destination pages): sizes md 58 / sm 52, tilt by position,
                           `matched` = stronger sage, thud then taste/[tag]. Drawings in TasteIcons.tsx (21 stamps incl. Nature leaf, Romance glasses,
                           Adventure balloon)
@@ -474,7 +492,8 @@ src/
                           you left (› into the next month; no days after today), "10–17 Aug 2026 · 7 nights", Remove
     trip/ScorePicker.tsx  "Slide to rate out of 10": 1.0–10.0 in 0.1 steps; accessibilityRole "adjustable"
     trip/TripCard.tsx     One of your trips in You's grid (TripTile: cover photo, else the place's photo, else the travel map; month, place, score)
-  constants/theme.ts      Colours, fonts, radius, GUTTER, PHOTO_TEXT_SHADOW (white text on photos) (the only place for raw hex values)
+  constants/theme.ts      Colours, fonts, radius, GUTTER, PHOTO_TEXT_SHADOW (white text on photos) (the only place for raw hex values);
+                          MAX_WIDTH 600, WIDE_MAX_WIDTH 1000, appWidth(wide), isWide()
   constants/brand.json    The app name ("COVARA"); brand.ts exports APP_NAME. Sample text writes {app} for it
   lib/
     sample.ts             Sample content from the prototype: hero, rows, places, feed, board, boards, postcards
@@ -817,7 +836,7 @@ Warm, short and British English ("holiday", "favourite"). No description lines u
 
 ### Layout
 
-Single column, 20px side padding (`GUTTER`), at most `MAX_WIDTH` (600) wide and centred, on iPad and the web too (owner tests on an iPad, Nov 2026). Size photos and grids from `appWidth()` (theme.ts), never the raw screen width. **Photo headers** (a trip, a friend's trip, a place, a board) stack the back button and the title in normal flow with a `minHeight`, never `position: 'absolute'` at the bottom of a fixed height: a long title then grows the header instead of running into the back button (owner, Nov 2026). The tab bar is **Home, Explore, a raised terracotta + (Add a trip), Saved, You**. Notifications open from Home's paper-plane button, and settings from You. Rows scroll sideways (`Row`). Screens use `<Screen tabBar>` so content clears the tab bar. **Pages end 32 points after their last thing** (owner, 4 Dec 2026: a huge empty space under You's trips): `Screen` pads the bottom by `PAGE_END` (32) + the safe area, plus `TAB_BAR_HEIGHT` (theme.ts, 59) on tab pages, as the tab bar floats over the page. Only pages with text boxes pass `<Screen keyboard>` (or `revealFields`) to make room for the iPhone keyboard: iOS tells every open page about the keyboard, and a page left open behind another (You behind Add a trip) kept the keyboard's room (~400 points) after it went.  Light theme only.
+Single column, 20px side padding (`GUTTER`), at most `MAX_WIDTH` (600) wide and centred, on iPad and the web too (owner tests on an iPad, Nov 2026). **Except Home and Explore on iPad** (owner, 8 Dec 2026: "use the extra width"): the tabs may use up to `WIDE_MAX_WIDTH` (1000; _layout.tsx gives every other screen 600 and the tabs 1000, and the navigator's background is white), and `<Screen wide>` lets a tab's content use it (Home: two-column feed; Explore: 3–4 column grid). Saved and You stay a centred 600 column. Phones are unchanged (every limit is wider than a phone). Size photos and grids from `appWidth()` (theme.ts; `appWidth(true)` on a wide screen, `isWide()` = 700+), never the raw screen width. **Photo headers** (a trip, a friend's trip, a place, a board) stack the back button and the title in normal flow with a `minHeight`, never `position: 'absolute'` at the bottom of a fixed height: a long title then grows the header instead of running into the back button (owner, Nov 2026). The tab bar is **Home, Explore, a raised terracotta + (Add a trip), Saved, You**. Notifications open from Home's paper-plane button, and settings from You. Rows scroll sideways (`Row`). Screens use `<Screen tabBar>` so content clears the tab bar. **Pages end 32 points after their last thing** (owner, 4 Dec 2026: a huge empty space under You's trips): `Screen` pads the bottom by `PAGE_END` (32) + the safe area, plus `TAB_BAR_HEIGHT` (theme.ts, 59) on tab pages, as the tab bar floats over the page. Only pages with text boxes pass `<Screen keyboard>` (or `revealFields`) to make room for the iPhone keyboard: iOS tells every open page about the keyboard, and a page left open behind another (You behind Add a trip) kept the keyboard's room (~400 points) after it went.  Light theme only.
 
 ## Conventions
 

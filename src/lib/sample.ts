@@ -877,8 +877,11 @@ export const places: SamplePlace[] = [
     "name": "Chamonix",
     "region": "French Alps",
     "score": 8.6,
-    "photo": null,
+    "photo": "own-chamonix-valley",
     "photos": [
+      "own-chamonix-valley",
+      "own-chamonix-glacier",
+      "own-chamonix-slopes"
     ]
   },
   {

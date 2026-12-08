@@ -8,7 +8,8 @@ import { photos, type PhotoName } from '@/lib/photos';
 import { perforatedPath } from './ScoreStamp';
 
 /** A photo (or a warm blush-to-terracotta placeholder when there isn't one), filling its box. */
-export function PhotoFill({ photo, uri, label }: { photo?: PhotoName | null; uri?: string | null; label?: string }) {
+/** `onError`: the photo couldn't be loaded (e.g. a friend's photo that's no longer there), so the caller can show something else. */
+export function PhotoFill({ photo, uri, label, onError }: { photo?: PhotoName | null; uri?: string | null; label?: string; onError?: () => void }) {
   const source = uri ? { uri } : photo ? photos[photo] : null;
   if (!source) {
     return (
@@ -29,6 +30,7 @@ export function PhotoFill({ photo, uri, label }: { photo?: PhotoName | null; uri
       transition={150}
       accessible={!!label}
       accessibilityLabel={label}
+      onError={onError}
     />
   );
 }

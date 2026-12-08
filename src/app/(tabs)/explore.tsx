@@ -9,12 +9,15 @@ import { CollectionTile } from '@/components/explore';
 import { NoResults, openHit, RecentSearches, SearchResults } from '@/components/SearchResults';
 import { ChevronIcon, PinIcon, SearchIcon } from '@/components/Icons';
 import { Text } from '@/components/Text';
+import { TasteSection } from '@/components/TasteBadges';
+import { TopPicksSection } from '@/components/TopPicks';
 import { Chip, Input, Screen, SectionHeader } from '@/components/ui';
 import { colors, GUTTER, appWidth, radius } from '@/constants/theme';
 import { collectionTiles, curateExploreFeed, exploreFeed, searchTrips, type FeedItem } from '@/lib/explore';
 import { searchNames, suggestNames, type NameHit } from '@/lib/placeSearch';
 import { clearRecentSearches, loadRecentSearches, rememberSearch } from '@/lib/recentSearches';
 import { useTaste } from '@/lib/taste';
+import { useTopPicks } from '@/lib/topPicks';
 import { useTrending } from '@/lib/trendingLive';
 import { useExploreDeparture } from '@/lib/useExploreDeparture';
 
@@ -70,13 +73,19 @@ const FILTERS: { id: string; label: string; match: (b: FeedItem) => boolean }[] 
   { id: 'culture', label: 'Culture', match: (b) => b.kind.startsWith('Culture') },
 ];
 
+/** Taste stamps to explore before we know yours. */
+const EVERYONE_TASTES = ['beach', 'island', 'city', 'food', 'culture', 'mountains', 'wildlife', 'ski'];
+
 /** How many tiles to show at first, and how many more load as you near the bottom. */
 const PAGE = 60;
 
 /**
- * Explore: search, filter chips, "Find your next trip" collection tiles (each opens its collection), Trending this
- * month (top 10, lib/trending.ts), and a long two-column feed of places and things to
- * stay, eat, do and see, which keeps loading as you scroll.
+ * Explore is for discovery (owner, 8 Dec 2026: "give each tab one clear job"). Top to bottom: the "Explore" heading,
+ * the search bar and filter chips (pinned), Top picks for you (moved from Home), Trending this month (top 10,
+ * lib/trending.ts), Dip into collections, your taste stamps (each opens its taste page), then "Just for you": a long
+ * feed of places and things to stay, eat, do and see, ordered by where your trips start, which keeps loading as you
+ * scroll. Nothing shows twice: the grid leaves out the top picks and trending places. On iPad it uses more width:
+ * three or four columns.
  */
 export default function Explore() {
   const [query, setQuery] = useState('');
@@ -88,6 +97,10 @@ export default function Explore() {
   const collectionLinks = useMemo(() => new Set(collections.map(({ id }) => `/collection/${id}`)), [collections]);
   const { city, groups, weekends, nearLondon } = useExploreDeparture();
   const trending = useTrending();
+  const { personal, picks } = useTopPicks();
+  const width = appWidth(true);
+  // Two columns on a phone; three or four on an iPad.
+  const columns = width >= 900 ? 4 : width >= 700 ? 3 : 2;
 
   // Text search takes priority. Trending and collections belong to the unfiltered browse view.
   const searching = !!query.trim();
@@ -136,12 +149,13 @@ export default function Explore() {
     return feed.filter((b) => b.photo && fits(b) && !(browse && b.href && collectionLinks.has(b.href))
       && (!words.length || words.some((w) => `${b.name} ${b.sub} ${b.kind}`.toLowerCase().includes(w))));
   }, [browse, city, collectionLinks, feed, filter, query, weekends]);
-  const shown = useMemo(() => curateExploreFeed(matching, browse ? trending.items : best, searching ? [] : groups, nearLondon), [best, browse, groups, matching, nearLondon, searching, trending.items]);
+  // Every destination once: the grid leaves out what Top picks and Trending already show (or a search's best matches).
+  const featured = useMemo(() => (browse ? [...trending.items, ...picks] : best), [best, browse, picks, trending.items]);
+  const shown = useMemo(() => curateExploreFeed(matching, featured, searching ? [] : groups, nearLondon), [featured, groups, matching, nearLondon, searching]);
   const visible = shown.slice(0, limit);
-  const left = visible.filter((_, i) => i % 2 === 0);
-  const right = visible.filter((_, i) => i % 2 === 1);
+  const cols = Array.from({ length: columns }, (_, c) => visible.filter((_, i) => i % columns === c));
   const heights = [230, 170, 200, 250, 180];
-  const cardWidth = (appWidth() - GUTTER * 2 - 14) / 2;
+  const cardWidth = (width - GUTTER * 2 - 14 * (columns - 1)) / columns;
 
   // Focused results appear directly under the sticky search bar and chips.
   const insets = useSafeAreaInsets();
@@ -160,8 +174,9 @@ export default function Explore() {
         ref={scroller}
         keyboard
         tabBar
+        wide
         noTopInset
-        stickyHeaderIndices={[0]}
+        stickyHeaderIndices={[1]}
         scrollEventThrottle={200}
         onScroll={({ nativeEvent: { layoutMeasurement, contentOffset, contentSize } }) => {
           // Load the next batch on its own when you're within about two screens of the bottom.
@@ -170,7 +185,11 @@ export default function Explore() {
           }
         }}
       >
-        <View style={{ backgroundColor: colors.bg, paddingTop: 16, paddingBottom: 12 }}>
+        {/* The page's heading scrolls away; the search bar and chips under it stay pinned. */}
+        <View style={{ paddingHorizontal: GUTTER, paddingTop: 16 }}>
+          <AccentTitle accent="Explore" />
+        </View>
+        <View style={{ backgroundColor: colors.bg, paddingTop: 12, paddingBottom: 12 }}>
           <View style={{ paddingHorizontal: GUTTER }}>
             <Input
               value={query}
@@ -227,18 +246,12 @@ export default function Explore() {
         )}
         {browse && (
           <>
-            <View>
-              <View style={{ paddingHorizontal: GUTTER, marginTop: 10, marginBottom: 14 }}>
-                <AccentTitle before="Find your" accent="next" after="trip" />
-              </View>
-              <Row>
-                {collections.map((c) => (
-                  <CollectionTile key={c.id} id={c.id} title={c.title} photo={c.photo} count={c.count} />
-                ))}
-              </Row>
+            {/* Top picks for you (owner, 8 Dec 2026: moved here from Home). */}
+            <View style={{ marginTop: 10 }}>
+              <TopPicksSection picks={picks} personal={personal} width={width} />
             </View>
             {/* The same photo cards as before, now ten (owner, 3 Dec 2026), ranked by lib/trending.ts. */}
-            <View style={{ marginTop: 28 }}>
+            <View style={{ marginTop: 30 }}>
               <SectionHeader>Trending this month</SectionHeader>
               <Row>
                 {trending.items.map((t) => (
@@ -246,6 +259,18 @@ export default function Explore() {
                 ))}
               </Row>
             </View>
+            <View style={{ marginTop: 30 }}>
+              <SectionHeader>
+                <AccentTitle before="Dip into" accent="collections" variant="heading" />
+              </SectionHeader>
+              <Row>
+                {collections.map((c) => (
+                  <CollectionTile key={c.id} id={c.id} title={c.title} photo={c.photo} count={c.count} />
+                ))}
+              </Row>
+            </View>
+            {/* Your tastes as stamps, each opening its page (the same stamps as on your profile). */}
+            <TasteSection label={personal ? 'Explore by your taste' : 'Explore by taste'} tastes={personal ? taste.tastes : EVERYONE_TASTES} />
           </>
         )}
 
@@ -282,10 +307,10 @@ export default function Explore() {
             </View>
           )}
           <View style={{ paddingHorizontal: GUTTER, flexDirection: 'row', gap: 12 }}>
-            {[left, right].map((col, c) => (
+            {cols.map((col, c) => (
               <View key={c} style={{ flex: 1 }}>
                 {col.map((b, i) => (
-                  <BoardTile key={`${b.slug}-${b.name}`} item={b} height={heights[(i * 2 + c) % heights.length]} />
+                  <BoardTile key={`${b.slug}-${b.name}`} item={b} height={heights[(i * columns + c) % heights.length]} />
                 ))}
               </View>
             ))}

@@ -180,7 +180,7 @@ export const rows = {
       "score": 8.9,
       "name": "Cambridge",
       "sub": "About 1h by train",
-      "photo": null
+      "photo": "own-cambridge-kings"
     },
     {
       "slug": "york",
@@ -229,7 +229,7 @@ export const rows = {
       "score": 8.4,
       "name": "Brighton",
       "sub": "About 1h by train",
-      "photo": null
+      "photo": "own-brighton-pier"
     }
   ],
   "taste": [
@@ -521,8 +521,10 @@ export const places: SamplePlace[] = [
     "name": "Brighton",
     "region": "England",
     "score": 8.4,
-    "photo": null,
+    "photo": "own-brighton-pier",
     "photos": [
+      "own-brighton-pier",
+      "own-brighton-beach"
     ]
   },
   {
@@ -530,8 +532,11 @@ export const places: SamplePlace[] = [
     "name": "Cambridge",
     "region": "England",
     "score": 8.9,
-    "photo": null,
+    "photo": "own-cambridge-kings",
     "photos": [
+      "own-cambridge-kings",
+      "own-cambridge-sunrise",
+      "own-cambridge-chapel"
     ]
   },
   {
@@ -1705,7 +1710,7 @@ export const board: BoardItem[] = [
     "slug": "oxford"
   },
   {
-    "photo": null,
+    "photo": "own-brighton-pier",
     "kind": "One night away",
     "name": "One night in Brighton",
     "sub": "93% match · About 1h by train",
@@ -2167,6 +2172,7 @@ export function photoForActivity(d: { name: string; what?: string | null }): Pho
   // Only where the photo was taken (owner, Nov 2026: photos must show what they're on), not every turtle trip.
   if (/hiriketiya/i.test(words)) return 'own-srilanka-turtles';
   if (/\bkrka\b/i.test(words)) return 'own-krka-falls';
+  if (/evensong at king/i.test(words)) return 'own-cambridge-chapel';
   return null;
 }
 

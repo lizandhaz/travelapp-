@@ -102,6 +102,7 @@ function Navigator() {
             <Stack.Screen name="taste/[tag]" />
             <Stack.Screen name="people" />
             <Stack.Screen name="find-friends" />
+            <Stack.Screen name="year" />
             <Stack.Screen name="user/[id]" />
             <Stack.Screen name="person/[who]/index" />
             <Stack.Screen name="person/[who]/follows" />

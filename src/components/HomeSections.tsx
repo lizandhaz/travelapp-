@@ -37,13 +37,13 @@ export function HomeSearchBar() {
   );
 }
 
-type QuickChip = { label: string; icon: (c: string) => React.ReactNode; onPress: () => void; hint: string };
+type QuickChip = { label: string; icon: (c: string, size: number) => React.ReactNode; onPress: () => void; hint: string };
 const CHIPS: QuickChip[] = [
-  { label: 'Trending', icon: (c) => <TrendIcon color={c} size={16} strokeWidth={2} />, onPress: () => openExplore({ section: 'trending' }), hint: 'Opens Trending this month in Explore' },
-  { label: 'Near you', icon: (c) => <PinIcon color={c} size={16} strokeWidth={2} />, onPress: () => openExplore({ chip: 'near' }), hint: 'Opens trips near you in Explore' },
+  { label: 'Trending', icon: (c, size) => <TrendIcon color={c} size={size} strokeWidth={2} />, onPress: () => openExplore({ section: 'trending' }), hint: 'Opens Trending this month in Explore' },
+  { label: 'Near you', icon: (c, size) => <PinIcon color={c} size={size} strokeWidth={2} />, onPress: () => openExplore({ chip: 'near' }), hint: 'Opens trips near you in Explore' },
   // A board of places, hotels and restaurants (rule 6: no dates, itineraries or bookings).
-  { label: 'Plan a trip', icon: (c) => <BoardIcon color={c} size={16} strokeWidth={2} />, onPress: () => router.push('/list/new'), hint: 'Starts a new board' },
-  { label: 'Top picks', icon: (c) => <StarIcon color={c} size={16} strokeWidth={2} />, onPress: () => openExplore({ section: 'picks' }), hint: 'Opens your top picks in Explore' },
+  { label: 'Plan a trip', icon: (c, size) => <BoardIcon color={c} size={size} strokeWidth={2} />, onPress: () => router.push('/list/new'), hint: 'Starts a new board' },
+  { label: 'Top picks', icon: (c, size) => <StarIcon color={c} size={size} strokeWidth={2} />, onPress: () => openExplore({ section: 'picks' }), hint: 'Opens your top picks in Explore' },
 ];
 
 /** One sideways row of olive pills with small icons, each opening a part of Explore (or a new board). */
@@ -68,18 +68,18 @@ export function QuickChips({ width }: { width: number }) {
             flexDirection: side ? 'row' : 'column',
             alignItems: 'center',
             justifyContent: 'center',
-            gap: side ? 7 : 4,
-            minHeight: side ? 44 : 54,
+            gap: side ? 6 : 2,
+            minHeight: side ? 38 : 44,
             paddingHorizontal: small ? 3 : 6,
-            paddingVertical: side ? 10 : 8,
-            borderRadius: side ? radius.pill : 16,
+            paddingVertical: side ? 8 : 6,
+            borderRadius: side ? radius.pill : 14,
             backgroundColor: colors.action,
             opacity: pressed ? 0.82 : 1,
             transform: [{ scale: pressed ? 0.97 : 1 }],
           })}
         >
-          {c.icon(colors.onDark)}
-          <Text numberOfLines={side ? 1 : 2} style={{ fontFamily: fonts.sansSemiBold, fontSize: side ? 14 : small ? 11.5 : 12.5, lineHeight: side ? 18 : small ? 14 : 16, color: colors.onDark, textAlign: 'center' }}>
+          {c.icon(colors.onDark, side ? 14 : 13)}
+          <Text numberOfLines={side ? 1 : 2} maxFontSizeMultiplier={1.15} style={{ fontFamily: fonts.sansSemiBold, fontSize: side ? 13 : small ? 10.5 : 11.5, lineHeight: side ? 17 : small ? 13 : 14, color: colors.onDark, textAlign: 'center' }}>
             {c.label}
           </Text>
         </Pressable>

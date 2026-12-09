@@ -114,13 +114,14 @@ src/
                           1. The wordmark (tagline from 360 wide), then two IconCircles: Find friends (person +) and Notifications (bell,
                              unread count badge). 2–3. **Stick to the top as you scroll**: a search bar "Search a place, hotel or friend"
                              (HomeSearchBar; a button that opens Explore's search box ready to type, which also finds people: components/
-                             PeopleResults.tsx) and one sideways row of olive pills with small white icons (QuickChips): Trending → Explore's
+                             PeopleResults.tsx) and four equal olive chips in one row, lined up with the search bar so none is cut off (QuickChips, owner
+                             9 Dec 2026: on phones the icon sits over the word, on iPad beside it; "Plan a trip" wraps on 320-wide phones): Trending → Explore's
                              Trending, Near you → Explore with Weekends (trips near you), Plan a trip → list/new (a board: no dates, rule 6),
                              Top picks → Explore's Top picks for you. Links use `openExplore()` (?section= / ?chip=near / ?search=1, plus `at`).
                           4. **Invite card** while you follow (or asked to follow) fewer than 5 (`FRIENDS_GOAL`): "Covara is better with
                              friends", 5 bars "1 of 5", "Invite friends" (share sheet); × hides it (per account, 'home-invite-hidden').
-                          5. **Year banner** (YearBanner, Dec and Jan only, `yearToShow()`; only with trips that year): an olive card "Your
-                             2026 in postcards · You visited 3 countries ›" with your top three trips as tilted stamps; × hides it for that
+                          5. **Year banner** (YearBanner, Dec and Jan only, `yearToShow()`; only with trips that year): an olive card "2026 in
+                             postcards · You visited 3 countries ›" (no "Your 2026" label, owner 9 Dec 2026) with your top three trips as tilted stamps; × hides it for that
                              year; tap → year.tsx. 6. **Featured collections** ("See all" → Explore's collections): big photo tiles with the
                              title on them (collectionTiles(), names sized with fitWordSize/fitLines). A hairline, then 7. **"Your *feed*"**:
                              real friends' trips only (no example posts any more), with **Suggested for you** (components/SuggestedPeople.tsx)

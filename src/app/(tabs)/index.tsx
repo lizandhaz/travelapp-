@@ -131,7 +131,7 @@ export default function Home() {
 
         <View style={{ backgroundColor: colors.bg, paddingTop: 14, paddingBottom: 12, gap: 12 }}>
           <HomeSearchBar />
-          <QuickChips />
+          <QuickChips width={width} />
         </View>
 
         <View style={{ paddingTop: 10, gap: 26 }}>

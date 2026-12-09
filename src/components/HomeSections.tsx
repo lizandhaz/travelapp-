@@ -51,9 +51,15 @@ const CHIPS: QuickChip[] = [
 ];
 
 /** One sideways row of olive pills with small icons, each opening a part of Explore (or a new board). */
-export function QuickChips() {
+export function QuickChips({ width }: { width: number }) {
+  // Four equal pills in one row, lined up with the search bar, so none is cut off (owner, 9 Dec 2026). On a phone
+  // each is a short tile with the icon over the word; with room (iPad) the icon sits beside it.
+  const gap = width < 360 ? 6 : 8;
+  const each = Math.min(Math.floor((width - GUTTER * 2 - gap * 3) / 4), 190);
+  const side = each >= 112;
+  const small = each < 74;
   return (
-    <Row gap={8}>
+    <View style={{ flexDirection: 'row', gap, paddingHorizontal: GUTTER }}>
       {CHIPS.map((c) => (
         <Pressable
           key={c.label}
@@ -61,13 +67,28 @@ export function QuickChips() {
           accessibilityRole="button"
           accessibilityLabel={c.label}
           accessibilityHint={c.hint}
-          style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, paddingLeft: 13, paddingRight: 15, paddingVertical: 9, borderRadius: radius.pill, backgroundColor: colors.action, opacity: pressed ? 0.82 : 1 })}
+          style={({ pressed }) => ({
+            width: each,
+            flexDirection: side ? 'row' : 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: side ? 7 : 4,
+            minHeight: side ? 44 : 54,
+            paddingHorizontal: small ? 3 : 6,
+            paddingVertical: side ? 10 : 8,
+            borderRadius: side ? radius.pill : 16,
+            backgroundColor: colors.action,
+            opacity: pressed ? 0.82 : 1,
+            transform: [{ scale: pressed ? 0.97 : 1 }],
+          })}
         >
           {c.icon(colors.onDark)}
-          <Text style={{ fontFamily: fonts.sansSemiBold, fontSize: 14, lineHeight: 18, color: colors.onDark }}>{c.label}</Text>
+          <Text numberOfLines={side ? 1 : 2} style={{ fontFamily: fonts.sansSemiBold, fontSize: side ? 14 : small ? 11.5 : 12.5, lineHeight: side ? 18 : small ? 14 : 16, color: colors.onDark, textAlign: 'center' }}>
+            {c.label}
+          </Text>
         </Pressable>
       ))}
-    </Row>
+    </View>
   );
 }
 
@@ -129,7 +150,7 @@ export function YearBanner({ summary, onDismiss }: { summary: YearSummary; onDis
   // Smaller stamps and words on a small phone, so "postcards" never breaks.
   const narrow = appWidth() < 360;
   const art = narrow ? 96 : 128;
-  const size = fitWordSize('postcards', appWidth() - GUTTER * 2 - 40 - art, 30, 20);
+  const size = fitWordSize('postcards', appWidth() - GUTTER * 2 - 40 - art, 28, 20);
   return (
     <Pressable
       onPress={() => router.push({ pathname: '/year', params: { y: String(summary.year) } })}
@@ -140,8 +161,7 @@ export function YearBanner({ summary, onDismiss }: { summary: YearSummary; onDis
       <Dismiss label={`Hide your ${summary.year}`} onPress={onDismiss} light />
       <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 18, paddingLeft: 20, paddingRight: 12, gap: 8 }}>
         <View style={{ flex: 1 }}>
-          <Text variant="label" style={{ color: colors.onDark, opacity: 0.85 }}>Your {summary.year}</Text>
-          <Text style={{ fontFamily: fonts.displayItalic, fontSize: size, lineHeight: Math.round(size * 1.15), color: colors.onDark, marginTop: 2 }}>in postcards</Text>
+          <Text style={{ fontFamily: fonts.displayItalic, fontSize: size, lineHeight: Math.round(size * 1.15), color: colors.onDark }}>{summary.year} in postcards</Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8 }}>
             <Text style={{ fontFamily: fonts.sansSemiBold, fontSize: 15, lineHeight: 20, color: colors.onDark, flexShrink: 1 }}>{bannerLine(summary)}</Text>
             <ChevronIcon color={colors.onDark} size={14} />

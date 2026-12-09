@@ -129,9 +129,12 @@ export default function Home() {
           </View>
         </View>
 
-        <View style={{ backgroundColor: colors.bg, paddingTop: 14, paddingBottom: 12, gap: 12 }}>
+        <View style={{ backgroundColor: colors.bg, paddingTop: 14, paddingBottom: 14 }}>
           <HomeSearchBar />
-          <QuickChips width={width} />
+          {/* An explicit space (not `gap`): on iPhone the pinned header lost it and the chips touched the search bar. */}
+          <View style={{ marginTop: 12 }}>
+            <QuickChips width={width} />
+          </View>
         </View>
 
         <View style={{ paddingTop: 10, gap: 26 }}>

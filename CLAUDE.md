@@ -23,7 +23,7 @@ Postcard is a holiday-rating **phone app**. Friends rate holiday **destinations*
 2. *(Removed by the owner, 25 Nov 2026: "post when home, never live location" is no longer a rule. Numbering kept so references to rules 3–6 still match.)* Future trip months stay blocked because of rule 6. **Privacy defaults that stay (safety, not rule 2):** photos are picked with `exif: false` and re-encoded so GPS is stripped before anything is stored, and the app never shows other people where someone is right now. Ask the owner before changing either; under-18s use the app.
 3. **Ages: 13+ to join, 18+ to go public.** (Owner's decision, Nov 2026.) Everyone gives a date of birth at sign-up, and anyone under 13 is refused. 13–17s get a private, friends-only profile: they can never switch it to public, and they don't appear in search or suggestions to people who aren't already their friends. This is enforced in the database (see below), not just in the app. Date of birth is private to its owner.
 4. **Notifications are called "Notifications"** everywhere in the UI (owner, 5 Dec 2026; they were "Postcards" until then, and the database still says `my_postcards` / `postcards_seen`). They open from the bell at the top of Home (with the unread count; a paper plane until 8 Dec 2026), not a tab, and show only real things from real people: never sample content.
-5. **Each tab has one job; Home is mainly your feed, with a quick taste of Explore above it** (owner, 8 Dec 2026, Beli's structure, never its look; the earlier "feed only + one Top pick card" Home of that morning was undone): search bar, quick chips (Trending, Near you, Plan a trip, Top picks), an invite card while you follow fewer than 5, a year-in-postcards banner in December/January, Featured collections, then "Your feed" with "Suggested for you" people inside it. Top picks, Trending, collections and the Just for you grid live in **Explore**, which is for discovery; Home's chips and "See all" jump there. Headings say what each tab is for: "Your feed", "Explore", "Your boards", your profile.
+5. **Each tab has one job; Home is mainly your feed, with a quick taste of Explore above it** (owner, 8 Dec 2026, Beli's structure, never its look; the earlier "feed only + one Top pick card" Home of that morning was undone): search bar, quick chips (Trending, Near you, Plan a trip, Top picks), an invite card while you follow fewer than 5, Featured collections, then "Your feed" with "Suggested for you" people inside it. Top picks, Trending, collections and the Just for you grid live in **Explore**, which is for discovery; Home's chips and "See all" jump there. Headings say what each tab is for: "Your feed", "Explore", "Your boards", your profile.
 6. **No trip planning.** The app is for rating trips you've been on, not planning future ones. Don't add itineraries, planning lists, bookings or future dates.
 
 ## Stack
@@ -120,10 +120,8 @@ src/
                              Top picks → Explore's Top picks for you. Links use `openExplore()` (?section= / ?chip=near / ?search=1, plus `at`).
                           4. **Invite card** while you follow (or asked to follow) fewer than 5 (`FRIENDS_GOAL`): "Covara is better with
                              friends", 5 bars "1 of 5", "Invite friends" (share sheet); × hides it (per account, 'home-invite-hidden').
-                          5. **Year banner** (YearBanner, Dec and Jan only, `yearToShow()`; only with trips that year): an olive card "2026 in
-                             postcards · You visited 3 countries ›" (no "Your 2026" label, owner 9 Dec 2026) with your top three trips as tilted stamps; × hides it for that
-                             year; tap → year.tsx. 6. **Featured collections** ("See all" → Explore's collections): big photo tiles with the
-                             title on them (collectionTiles(), names sized with fitWordSize/fitLines). A hairline, then 7. **"Your *feed*"**:
+                          5. **Featured collections** ("See all" → Explore's collections): big photo tiles with the
+                             title on them (collectionTiles(), names sized with fitWordSize/fitLines). A hairline, then 6. **"Your *feed*"**:
                              real friends' trips only (no example posts any more), with **Suggested for you** (components/SuggestedPeople.tsx)
                              after the first two posts, or above "Your feed is quiet for now" + Find friends when there are none.
                           **iPad** (≥ 700 wide, `isWide()`): the posts in two columns (left, right, left…), each post sized to its column
@@ -296,8 +294,6 @@ src/
                           bold, what happened, when; new = a small terracotta dot and the time in terracotta; opening the page marks all read
                           (requests and invites count until answered). Tap → their profile (several new followers → People), your trip or the
                           board. Empty: "No notifications yet". Requests are no longer shown on You (owner, Nov 2026)
-    year.tsx              "Your 2026 in postcards" (?y=, from Home's year banner): trips, countries and nights away, where you went (new
-                          countries), your top trip, every postcard, "Share your year" (plain text, no link; lib/yearInTravel.ts, tested)
     find-friends.tsx      **Find friends** (?q= starts the search) (owner, 5 Dec 2026: "a simple search-first screen", Instagram's structure, our look): back + one
                           search box ("Search by name or username", ready to type, sticky at the top; the keyboard closes as you scroll).
                           Empty: Recent (people you opened, × each, Clear all; lib/findPeople.ts, 15, per account on the phone), or "Find
@@ -446,7 +442,7 @@ src/
                           names, ShowAllButton and useMapCamera (start framed, re-frame on filter, glide to a picked spot above the card)
     FeedPost.tsx          One post in Home's "Your feed" (see (tabs)/index.tsx); `width` = its column on iPad
     TopPicks.tsx          TopPicksSection (Explore's "Top picks for you" row of photo stamps); picks from lib/topPicks.ts
-    HomeSections.tsx      Home's pieces: openExplore, HomeSearchBar, QuickChips, InviteCard, YearBanner, FeaturedCollections, EmptyFeed
+    HomeSections.tsx      Home's pieces: openExplore, HomeSearchBar, QuickChips, InviteCard, FeaturedCollections, EmptyFeed (the "2026 in postcards" banner and its year page were removed, owner 9 Dec 2026)
     PeopleResults.tsx     "People" at the top of Explore's search results (from 2 letters: people you know at once, then find_people())
     PeopleSearch.tsx      Invite people by typing (owner, 4 Dec 2026; the new board page and a board's Invite sheet): "Type a name or
                           @username", matches under the box with face, name and @username (people you follow each other with first, then

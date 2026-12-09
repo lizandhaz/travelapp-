@@ -114,7 +114,7 @@ src/
                           1. The wordmark (tagline from 360 wide), then two IconCircles: Find friends (person +) and Notifications (bell,
                              unread count badge). 2–3. **Stick to the top as you scroll**: a search bar "Search a place, hotel or friend"
                              (HomeSearchBar; a button that opens Explore's search box ready to type, which also finds people: components/
-                             PeopleResults.tsx) and four equal olive chips in one row, lined up with the search bar so none is cut off (QuickChips, owner
+                             PeopleResults.tsx) and four equal olive chips in one row, lined up with the search bar so none is cut off (QuickChips, small icons and tiles, owner
                              9 Dec 2026: on phones the icon sits over the word, on iPad beside it; "Plan a trip" wraps on 320-wide phones): Trending → Explore's
                              Trending, Near you → Explore with Weekends (trips near you), Plan a trip → list/new (a board: no dates, rule 6),
                              Top picks → Explore's Top picks for you. Links use `openExplore()` (?section= / ?chip=near / ?search=1, plus `at`).

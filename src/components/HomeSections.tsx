@@ -2,23 +2,19 @@ import { router } from 'expo-router';
 import { Pressable, View } from 'react-native';
 
 import { APP_NAME } from '@/constants/brand';
-import { appWidth, colors, fonts, GUTTER, radius } from '@/constants/theme';
+import { colors, fonts, GUTTER, radius } from '@/constants/theme';
 import { collectionTiles } from '@/lib/explore';
 import { fitLines, fitWordSize } from '@/lib/fit';
-import { photoForPlaceName } from '@/lib/sample';
-import type { Trip } from '@/lib/trips';
-import { useTripPhoto } from '@/lib/useTripPhoto';
-import { bannerLine, type YearSummary } from '@/lib/yearInTravel';
 import { AccentTitle } from './AccentTitle';
 import { Row } from './cards';
-import { BoardIcon, ChevronIcon, CloseIcon, PinIcon, SearchIcon, StarIcon, TrendIcon } from './Icons';
-import { PhotoStamp, PhotoTile } from './Photo';
+import { BoardIcon, CloseIcon, PinIcon, SearchIcon, StarIcon, TrendIcon } from './Icons';
+import { PhotoTile } from './Photo';
 import { Text } from './Text';
 import { Button, SectionHeader } from './ui';
 
 /**
  * The pieces of Home (owner, 8 Dec 2026: "redesign it using Beli's structure", our own look): the search bar, the
- * quick chips, the invite card, the year banner, featured collections and the empty feed. Explore links carry a
+ * quick chips, the invite card, featured collections and the empty feed. Explore links carry a
  * `section` (or `search` / `chip`) and `at` (a fresh value, so tapping the same chip twice still works).
  */
 const at = () => String(Date.now());
@@ -129,53 +125,6 @@ export function InviteCard({ following, onInvite, onDismiss }: { following: numb
       </View>
       <Button title="Invite friends" kind="dark" onPress={onInvite} />
     </View>
-  );
-}
-
-/** One of the banner's little tilted stamps: your cover photo, else the place's own photo. */
-function BannerStamp({ trip, tilt, size }: { trip: Trip; tilt: number; size: number }) {
-  const cover = trip.photoPaths[0] ?? null;
-  const uri = useTripPhoto(cover);
-  const main = trip.stops[0];
-  return <PhotoStamp uri={uri} photo={cover ? null : main ? photoForPlaceName(main.name, trip.id) : null} width={size} height={Math.round(size * 1.2)} tilt={tilt} />;
-}
-
-/**
- * "Your 2026 in postcards" (after Beli's "Your 2026 Plated"): a bold olive card in December and January, when you have
- * trips that year, with up to three of them as tilted stamps. Opens the year's page (app/year.tsx). × hides it for the year.
- */
-export function YearBanner({ summary, onDismiss }: { summary: YearSummary; onDismiss: () => void }) {
-  const stamps = [...summary.trips].sort((a, b) => b.score - a.score).slice(0, 3);
-  const tilts = [-7, 5, -2];
-  // Smaller stamps and words on a small phone, so "postcards" never breaks.
-  const narrow = appWidth() < 360;
-  const art = narrow ? 96 : 128;
-  const size = fitWordSize('postcards', appWidth() - GUTTER * 2 - 40 - art, 28, 20);
-  return (
-    <Pressable
-      onPress={() => router.push({ pathname: '/year', params: { y: String(summary.year) } })}
-      accessibilityRole="link"
-      accessibilityLabel={`Your ${summary.year} in postcards. ${bannerLine(summary)}. Open your year`}
-      style={({ pressed }) => ({ marginHorizontal: GUTTER, borderRadius: radius.lg, backgroundColor: colors.action, overflow: 'hidden', opacity: pressed ? 0.92 : 1 })}
-    >
-      <Dismiss label={`Hide your ${summary.year}`} onPress={onDismiss} light />
-      <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 18, paddingLeft: 20, paddingRight: 12, gap: 8 }}>
-        <View style={{ flex: 1 }}>
-          <Text style={{ fontFamily: fonts.displayItalic, fontSize: size, lineHeight: Math.round(size * 1.15), color: colors.onDark }}>{summary.year} in postcards</Text>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8 }}>
-            <Text style={{ fontFamily: fonts.sansSemiBold, fontSize: 15, lineHeight: 20, color: colors.onDark, flexShrink: 1 }}>{bannerLine(summary)}</Text>
-            <ChevronIcon color={colors.onDark} size={14} />
-          </View>
-        </View>
-        <View style={{ width: art, height: narrow ? 84 : 104, marginTop: 6 }}>
-          {stamps.map((t, i) => (
-            <View key={t.id} style={{ position: 'absolute', left: (narrow ? [0, 34, 16] : [0, 46, 22])[i], top: (narrow ? [4, 0, 24] : [6, 0, 30])[i], zIndex: [1, 2, 3][i] }}>
-              <BannerStamp trip={t} tilt={tilts[i]} size={(i === 2 ? 66 : 58) * (narrow ? 0.8 : 1)} />
-            </View>
-          ))}
-        </View>
-      </View>
-    </Pressable>
   );
 }
 

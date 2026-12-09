@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AccentTitle } from '@/components/AccentTitle';
 import { FeedPost } from '@/components/FeedPost';
-import { EmptyFeed, FeaturedCollections, FRIENDS_GOAL, HomeSearchBar, InviteCard, QuickChips, YearBanner } from '@/components/HomeSections';
+import { EmptyFeed, FeaturedCollections, FRIENDS_GOAL, HomeSearchBar, InviteCard, QuickChips } from '@/components/HomeSections';
 import { AddPersonIcon, BellIcon } from '@/components/Icons';
 import { useTripsWindow } from '@/components/profile';
 import { SuggestedPeople } from '@/components/SuggestedPeople';
@@ -21,12 +21,9 @@ import { refreshUnread, useUnreadNotifications } from '@/lib/notificationsLive';
 import type { FeedItem } from '@/lib/sample';
 import { getStartTaste } from '@/lib/startTaste';
 import { useTaste } from '@/lib/taste';
-import { fetchMyTrips, type Trip } from '@/lib/trips';
-import { yearSummary, yearToShow } from '@/lib/yearInTravel';
 
-/** Cards you've closed on Home, kept on the phone for each account. */
+/** The invite card once closed, kept on the phone for each account. */
 const INVITE_HIDDEN = 'home-invite-hidden';
-const YEAR_HIDDEN = 'home-year-hidden';
 
 /** How many posts before "Suggested for you" sits in the feed. */
 const SUGGEST_AFTER = 2;
@@ -35,7 +32,7 @@ const SUGGEST_AFTER = 2;
  * Home (owner, 8 Dec 2026: "redesign it using Beli's structure", our own look; mainly your friends' feed with a quick
  * taste of Explore above it). Top to bottom: the wordmark with Find friends and Notifications (a bell with the unread
  * count); the search bar and quick chips, which stay pinned as you scroll; an invite card while you follow fewer than
- * five people; "Your 2026 in postcards" in December and January; Featured collections; then Your feed, with
+ * five people; Featured collections; then Your feed, with
  * "Suggested for you" after the first two posts (at the top, above a friendly empty message, for someone new).
  * On iPad the feed runs in two columns.
  */
@@ -49,8 +46,6 @@ export default function Home() {
   // Friends' real trips and who you follow, refreshed each time Home comes back into view.
   const [realFeed, setRealFeed] = useState<RealFriendTrip[] | null>(null);
   const [follows, setFollows] = useState<{ following: number; asked: number } | null>(null);
-  const year = yearToShow(new Date());
-  const [myTrips, setMyTrips] = useState<Trip[] | null>(null);
   useFocusEffect(
     useCallback(() => {
       let live = true;
@@ -60,29 +55,23 @@ export default function Home() {
       fetchFollows()
         .then((f) => live && setFollows({ following: f.following.length, asked: f.sent.length }))
         .catch(() => {});
-      // Your own trips, only when the year banner might show (December and January).
-      if (year) fetchMyTrips().then((r) => live && setMyTrips(r)).catch(() => {});
       refreshUnread().catch(() => {}); // the count on the bell
       return () => {
         live = false;
       };
-    }, [year]),
+    }, []),
   );
 
-  // Cards you've closed: the invite card for good, the year banner for that year.
-  const [hidden, setHidden] = useState<{ invite: boolean; year: string | null } | null>(null);
+  // The invite card, once you've closed it, stays closed.
+  const [hidden, setHidden] = useState<{ invite: boolean } | null>(null);
   useEffect(() => {
-    Promise.all([getForAccount(INVITE_HIDDEN), getForAccount(YEAR_HIDDEN)])
-      .then(([invite, y]) => setHidden({ invite: invite === '1', year: y }))
-      .catch(() => setHidden({ invite: false, year: null }));
+    getForAccount(INVITE_HIDDEN)
+      .then((invite) => setHidden({ invite: invite === '1' }))
+      .catch(() => setHidden({ invite: false }));
   }, []);
   const hideInvite = () => {
-    setHidden((h) => ({ invite: true, year: h?.year ?? null }));
+    setHidden({ invite: true });
     setForAccount(INVITE_HIDDEN, '1').catch(() => {});
-  };
-  const hideYear = () => {
-    setHidden((h) => ({ invite: h?.invite ?? false, year: String(year) }));
-    setForAccount(YEAR_HIDDEN, String(year)).catch(() => {});
   };
 
   // New here with nothing to go on? Ask what they love first (app/setup.tsx), once.
@@ -108,8 +97,6 @@ export default function Home() {
   };
   const friends = follows ? follows.following + follows.asked : 0;
   const showInvite = !!follows && !!hidden && !hidden.invite && friends < FRIENDS_GOAL;
-  const summary = year && myTrips ? yearSummary(myTrips, year) : null;
-  const showYear = !!summary && summary.trips.length > 0 && !!hidden && hidden.year !== String(year);
   const suggested = <SuggestedPeople examples={followsNobody} onConnect={invite} />;
 
   return (
@@ -139,7 +126,6 @@ export default function Home() {
 
         <View style={{ paddingTop: 10, gap: 26 }}>
           {showInvite && <InviteCard following={friends} onInvite={invite} onDismiss={hideInvite} />}
-          {showYear && summary && <YearBanner summary={summary} onDismiss={hideYear} />}
           <FeaturedCollections width={width} />
 
           <View style={{ borderTopWidth: 1, borderTopColor: colors.line, marginHorizontal: GUTTER }} />

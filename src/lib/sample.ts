@@ -215,7 +215,7 @@ export const rows = {
       "score": 8.7,
       "name": "Longleat",
       "sub": "About 2h by car",
-      "photo": null
+      "photo": "own-longleat-house"
     },
     {
       "slug": "stratford",
@@ -650,8 +650,8 @@ export const places: SamplePlace[] = [
     "name": "Longleat",
     "region": "England",
     "score": 8.7,
-    "photo": null,
-    "photos": []
+    "photo": "own-longleat-house",
+    "photos": ["own-longleat-house"]
   },
   {
     "slug": "madeira",
@@ -2189,6 +2189,7 @@ export function photoForActivity(d: { name: string; what?: string | null }): Pho
   if (/\bkrka\b/i.test(words)) return 'own-krka-falls';
   if (/evensong at king/i.test(words)) return 'own-cambridge-chapel';
   if (/^heidelberg castle$/i.test(d.name.trim())) return 'own-heidelberg-castle';
+  if (/^longleat house\b/i.test(d.name.trim())) return 'own-longleat-house';
   return null;
 }
 

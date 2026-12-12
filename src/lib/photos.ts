@@ -1,5 +1,5 @@
 // Sample photos: only the owner's own holiday photos (own-*.jpg, EXIF/GPS stripped), plus four the owner licensed
-// from Shutterstock (own-zanzibar-*, own-kilimanjaro-giraffe, own-victoria-falls-sunset, own-borabora-beach, own-borabora-pool, own-borabora-fish, own-water-villas, own-copenhagen-nyhavn, own-brighton-pier/-beach, own-cambridge-kings/-sunrise/-chapel, own-chamonix-valley/-glacier/-slopes, own-courchevel-chalet, own-deia-cove/-village/-bay, own-fuerteventura-sotavento/-cofete, own-granada-albaicin/-alhambra, own-halkidiki-town/-coast, own-heidelberg-oldtown/-castle/-villa, own-kefalonia-village/-harbour/-assos, own-kos-harbour/-sunset/-kastri, own-longleat-house, own-malaga-aerial/-streets, own-milos-kayaks/-firopotamos, own-naxos-portara/-village/-courtyard (Dec 2026), own-hydra-harbour, own-turks-beach, own-kyoto-blossom/-pagoda/-river, own-marrakech-koutoubia/-rooftops, own-srilanka-sigiriya/-turtles/-bay, own-mauritius-aerial/-palms, own-ladigue-rocks, own-palermo-cathedral, own-polignano-cove, own-capri-faraglioni, own-positano-town, own-maldives-boardwalk, own-comporta-boardwalk, own-madeira-cliffs, own-zermatt-matterhorn, own-lisbon-sunset, own-cotswolds-castle-combe, own-santorini-oia, own-mykonos-beach, own-rhodes-lindos, own-zakynthos-cliffs, own-athens-acropolis, own-barcelona-sagrada, own-verbier-village, own-seville-plaza, own-marbella-marina, own-menorca-cala, own-mallorca-soller, own-tenerife-anaga, own-porto-ribeira, own-lanzarote-beach, own-madrid-cibeles, own-rome-stpeters, own-grancanaria-pines, own-cheltenham-hills, own-maldives-kayak, own-ibiza-esvedra, own-sardinia-cove, own-garda-sirmione, own-cinqueterre-vernazza, own-florence-duomo, own-nice-promenade, own-provence-lavender, own-monaco-harbour, own-paris-blossom, own-bordeaux-miroir, own-malta-lagoon, own-croatia-coast, own-krka-falls; owner confirmed bought, Nov 2026). The design prototype's
+// from Shutterstock (own-zanzibar-*, own-kilimanjaro-giraffe, own-victoria-falls-sunset, own-borabora-beach, own-borabora-pool, own-borabora-fish, own-water-villas, own-copenhagen-nyhavn, own-brighton-pier/-beach, own-cambridge-kings/-sunrise/-chapel, own-chamonix-valley/-glacier/-slopes, own-courchevel-chalet, own-deia-cove/-village/-bay, own-fuerteventura-sotavento/-cofete, own-granada-albaicin/-alhambra, own-halkidiki-town/-coast, own-heidelberg-oldtown/-castle/-villa, own-kefalonia-village/-harbour/-assos, own-kos-harbour/-sunset/-kastri, own-longleat-house, own-malaga-aerial/-streets, own-milos-kayaks/-firopotamos, own-naxos-portara/-village/-courtyard, own-paros-naoussa/-alley, own-sansebastian-*, own-sintra-pena/-view, own-stanton-*, own-stives-*, own-stratford-*, own-taormina-*, own-azores-*, own-dolomites-*, own-valthorens-*, own-valencia-cathedral, own-peniscola-bay, own-warwick-*, own-york-* (Dec 2026), own-hydra-harbour, own-turks-beach, own-kyoto-blossom/-pagoda/-river, own-marrakech-koutoubia/-rooftops, own-srilanka-sigiriya/-turtles/-bay, own-mauritius-aerial/-palms, own-ladigue-rocks, own-palermo-cathedral, own-polignano-cove, own-capri-faraglioni, own-positano-town, own-maldives-boardwalk, own-comporta-boardwalk, own-madeira-cliffs, own-zermatt-matterhorn, own-lisbon-sunset, own-cotswolds-castle-combe, own-santorini-oia, own-mykonos-beach, own-rhodes-lindos, own-zakynthos-cliffs, own-athens-acropolis, own-barcelona-sagrada, own-verbier-village, own-seville-plaza, own-marbella-marina, own-menorca-cala, own-mallorca-soller, own-tenerife-anaga, own-porto-ribeira, own-lanzarote-beach, own-madrid-cibeles, own-rome-stpeters, own-grancanaria-pines, own-cheltenham-hills, own-maldives-kayak, own-ibiza-esvedra, own-sardinia-cove, own-garda-sirmione, own-cinqueterre-vernazza, own-florence-duomo, own-nice-promenade, own-provence-lavender, own-monaco-harbour, own-paris-blossom, own-bordeaux-miroir, own-malta-lagoon, own-croatia-coast, own-krka-falls; owner confirmed bought, Nov 2026). The design prototype's
 // Unsplash photos were removed (owner, Nov 2026); some prototype names (e.g. 'bath-1') point at the owner's photos.
 // Sample content with no photo of the owner's shows a placeholder.
 
@@ -171,6 +171,36 @@ export const photos = {
   'own-naxos-portara': require('../../assets/photos/own-naxos-portara.jpg'),
   'own-naxos-village': require('../../assets/photos/own-naxos-village.jpg'),
   'own-naxos-courtyard': require('../../assets/photos/own-naxos-courtyard.jpg'),
+  'own-paros-naoussa': require('../../assets/photos/own-paros-naoussa.jpg'),
+  'own-paros-alley': require('../../assets/photos/own-paros-alley.jpg'),
+  'own-sansebastian-bay': require('../../assets/photos/own-sansebastian-bay.jpg'),
+  'own-sansebastian-oldtown': require('../../assets/photos/own-sansebastian-oldtown.jpg'),
+  'own-sintra-pena': require('../../assets/photos/own-sintra-pena.jpg'),
+  'own-sintra-pena-view': require('../../assets/photos/own-sintra-pena-view.jpg'),
+  'own-stanton-piste': require('../../assets/photos/own-stanton-piste.jpg'),
+  'own-stanton-chairlift': require('../../assets/photos/own-stanton-chairlift.jpg'),
+  'own-stanton-peaks': require('../../assets/photos/own-stanton-peaks.jpg'),
+  'own-stives-harbour': require('../../assets/photos/own-stives-harbour.jpg'),
+  'own-stives-street': require('../../assets/photos/own-stives-street.jpg'),
+  'own-stives-godrevy': require('../../assets/photos/own-stives-godrevy.jpg'),
+  'own-stratford-aerial': require('../../assets/photos/own-stratford-aerial.jpg'),
+  'own-stratford-trinity': require('../../assets/photos/own-stratford-trinity.jpg'),
+  'own-stratford-guild': require('../../assets/photos/own-stratford-guild.jpg'),
+  'own-taormina-theatre': require('../../assets/photos/own-taormina-theatre.jpg'),
+  'own-taormina-etna': require('../../assets/photos/own-taormina-etna.jpg'),
+  'own-azores-setecidades': require('../../assets/photos/own-azores-setecidades.jpg'),
+  'own-azores-fogo': require('../../assets/photos/own-azores-fogo.jpg'),
+  'own-dolomites-trecime': require('../../assets/photos/own-dolomites-trecime.jpg'),
+  'own-dolomites-carezza': require('../../assets/photos/own-dolomites-carezza.jpg'),
+  'own-valthorens-village': require('../../assets/photos/own-valthorens-village.jpg'),
+  'own-valthorens-chairlift': require('../../assets/photos/own-valthorens-chairlift.jpg'),
+  'own-valthorens-cablecar': require('../../assets/photos/own-valthorens-cablecar.jpg'),
+  'own-valencia-cathedral': require('../../assets/photos/own-valencia-cathedral.jpg'),
+  'own-peniscola-bay': require('../../assets/photos/own-peniscola-bay.jpg'),
+  'own-warwick-autumn': require('../../assets/photos/own-warwick-autumn.jpg'),
+  'own-warwick-river': require('../../assets/photos/own-warwick-river.jpg'),
+  'own-york-minster': require('../../assets/photos/own-york-minster.jpg'),
+  'own-york-street': require('../../assets/photos/own-york-street.jpg'),
   'own-croatia-coast': require('../../assets/photos/own-croatia-coast.jpg'),
   'own-krka-falls': require('../../assets/photos/own-krka-falls.jpg'),
   'own-athens-acropolis': require('../../assets/photos/own-athens-acropolis.jpg'),

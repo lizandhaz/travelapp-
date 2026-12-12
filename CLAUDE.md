@@ -23,7 +23,7 @@ Postcard is a holiday-rating **phone app**. Friends rate holiday **destinations*
 2. *(Removed by the owner, 25 Nov 2026: "post when home, never live location" is no longer a rule. Numbering kept so references to rules 3–6 still match.)* Future trip months stay blocked because of rule 6. **Privacy defaults that stay (safety, not rule 2):** photos are picked with `exif: false` and re-encoded so GPS is stripped before anything is stored, and the app never shows other people where someone is right now. Ask the owner before changing either; under-18s use the app.
 3. **Ages: 13+ to join, 18+ to go public.** (Owner's decision, Nov 2026.) Everyone gives a date of birth at sign-up, and anyone under 13 is refused. 13–17s get a private, friends-only profile: they can never switch it to public, and they don't appear in search or suggestions to people who aren't already their friends. This is enforced in the database (see below), not just in the app. Date of birth is private to its owner.
 4. **Notifications are called "Notifications"** everywhere in the UI (owner, 5 Dec 2026; they were "Postcards" until then, and the database still says `my_postcards` / `postcards_seen`). They open from the bell at the top of Home (with the unread count; a paper plane until 8 Dec 2026), not a tab, and show only real things from real people: never sample content.
-5. **Each tab has one job; Home is mainly your feed, with a quick taste of Explore above it** (owner, 8 Dec 2026, Beli's structure, never its look; the earlier "feed only + one Top pick card" Home of that morning was undone): search bar, quick chips (Trending, Near you, Plan a trip, Top picks), an invite card while you follow fewer than 5, Featured collections, then "Your feed" with "Suggested for you" people inside it. Top picks, Trending, collections and the Just for you grid live in **Explore**, which is for discovery; Home's chips and "See all" jump there. Headings say what each tab is for: "Your feed", "Explore", "Your boards", your profile.
+5. **Each tab has one job; Home is mainly your feed, with a quick taste of Explore above it** (owner, 8 Dec 2026, Beli's structure, never its look; the earlier "feed only + one Top pick card" Home of that morning was undone): search bar, quick chips (Trending, Near you, Plan a trip, Top picks), an invite card while you follow fewer than 5, Featured collections, then "Your feed" (owner, 12 Dec 2026: "Suggested for you" removed). Top picks, Trending, collections and the Just for you grid live in **Explore**, which is for discovery; Home's chips and "See all" jump there. Headings say what each tab is for: "Your feed", "Explore", "Your boards", your profile.
 6. **No trip planning.** The app is for rating trips you've been on, not planning future ones. Don't add itineraries, planning lists, bookings or future dates.
 
 ## Stack
@@ -122,14 +122,15 @@ src/
                              friends", 5 bars "1 of 5", "Invite friends" (share sheet); × hides it (per account, 'home-invite-hidden').
                           5. **Featured collections** ("See all" → Explore's collections): big photo tiles with the
                              title on them (collectionTiles(), names sized with fitWordSize/fitLines). A hairline, then 6. **"Your *feed*"**:
-                             real friends' trips only (no example posts any more), with **Suggested for you** (components/SuggestedPeople.tsx)
-                             after the first two posts, or above "Your feed is quiet for now" + Find friends when there are none.
+                             real friends' trips only (no example posts any more), or "Your feed is quiet for now" + Find friends when there are none.
+                             **Suggested for you was removed** (owner, 12 Dec 2026; components/SuggestedPeople.tsx deleted; lib/suggest.ts,
+                             lib/suggestedPeople.ts and suggested_people() stay, unused, in case it comes back).
                           **iPad** (≥ 700 wide, `isWide()`): the posts in two columns (left, right, left…), each post sized to its column
-                          (FeedPost `width`); Suggested for you spans both. The top picks come from lib/topPicks.ts `useTopPicks()`
+                          (FeedPost `width`). The top picks come from lib/topPicks.ts `useTopPicks()`
                           (diversified best matches you haven't been to or saved; "Popular picks" until your taste is known), used by Explore.
                           **"Your feed" (owner, 29 Nov 2026, borrowing the structure of Beli's feed, never its look; trimmed 30 Nov):** the example posts
                           show until friends post, with no EXAMPLE line or "Follow friends" banner (both removed 30 Nov, as were the "Ask your
-                          friends" bar and ask.tsx). **Suggested for you** (owner, 8 Dec 2026; was "Popular on COVA", 1 Dec 2026, shown only while you
+                          friends" bar and ask.tsx). **Suggested for you** (removed 12 Dec 2026; was: owner, 8 Dec 2026; was "Popular on COVA", 1 Dec 2026, shown only while you
                           followed nobody): in the feed after two posts (at the top for new users), "Suggested for you" + See all (→ Find friends), a
                           sideways row: a **Connect contacts** card (Invite → share sheet; no contact matching yet), then people
                           (components/SuggestedPeople.tsx), each with × (hidden per account, 'home-suggested-hidden'): face, name, @handle, one true reason ("Also loves islands and beaches" = what you
@@ -450,7 +451,6 @@ src/
                           first and last names, usernames, capitals, accents, one slip), people you know from 1 letter, others from 2
                           (search_people_to_invite); tap → a chip with ×, the box clears; never you or anyone twice, 20 at most; nobody →
                           "No one found" + "Share an invite link". The page keeps the box above the keyboard (Screen revealFields / Sheet)
-    SuggestedPeople.tsx   "Suggested for you" in Home's feed (see (tabs)/index.tsx); lib/suggest.ts ranks, lib/suggestedPeople.ts loads
     TripActions.tsx       Like (heart + count), Comment (sheet: comments, then the box to write in along the bottom (owner's preference, Nov 2026),
                           lifted above the keyboard by useKeyboardOverlap (measures the sheet against the keyboard's top; KeyboardAvoidingView
                           doesn't work in an iOS page sheet)) and Save (a sheet: "Save <place>"

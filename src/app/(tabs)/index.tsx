@@ -8,7 +8,6 @@ import { FeedPost } from '@/components/FeedPost';
 import { EmptyFeed, FeaturedCollections, FRIENDS_GOAL, HomeSearchBar, InviteCard, QuickChips } from '@/components/HomeSections';
 import { AddPersonIcon, BellIcon } from '@/components/Icons';
 import { useTripsWindow } from '@/components/profile';
-import { SuggestedPeople } from '@/components/SuggestedPeople';
 import { IconCircle, Screen } from '@/components/ui';
 import { Wordmark } from '@/components/Wordmark';
 import { appWidth, colors, GUTTER, isWide } from '@/constants/theme';
@@ -26,14 +25,12 @@ import { useTaste } from '@/lib/taste';
 const INVITE_HIDDEN = 'home-invite-hidden';
 
 /** How many posts before "Suggested for you" sits in the feed. */
-const SUGGEST_AFTER = 2;
 
 /**
  * Home (owner, 8 Dec 2026: "redesign it using Beli's structure", our own look; mainly your friends' feed with a quick
  * taste of Explore above it). Top to bottom: the wordmark with Find friends and Notifications (a bell with the unread
  * count); the search bar and quick chips, which stay pinned as you scroll; an invite card while you follow fewer than
- * five people; Featured collections; then Your feed, with
- * "Suggested for you" after the first two posts (at the top, above a friendly empty message, for someone new).
+ * five people; Featured collections; then Your feed (a friendly empty message until friends post).
  * On iPad the feed runs in two columns.
  */
 export default function Home() {
@@ -97,7 +94,6 @@ export default function Home() {
   };
   const friends = follows ? follows.following + follows.asked : 0;
   const showInvite = !!follows && !!hidden && !hidden.invite && friends < FRIENDS_GOAL;
-  const suggested = <SuggestedPeople examples={followsNobody} onConnect={invite} />;
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg, paddingTop: insets.top }}>
@@ -134,13 +130,9 @@ export default function Home() {
               <AccentTitle before="Your" accent="feed" variant="heading" />
             </View>
             {realFeed === null ? null : !items.length ? (
-              // Nothing yet: people to follow first, then a friendly line.
-              <>
-                {suggested}
-                <EmptyFeed followsAnyone={!followsNobody} />
-              </>
+              <EmptyFeed followsAnyone={!followsNobody} />
             ) : (
-              <Feed items={items} count={more.count} width={width} columns={wide ? 2 : 1} insert={suggested} />
+              <Feed items={items} count={more.count} width={width} columns={wide ? 2 : 1} />
             )}
           </View>
         </View>
@@ -151,10 +143,10 @@ export default function Home() {
 
 /**
  * Your feed: one post per trip (components/FeedPost.tsx), edge to edge with a hairline between them (in two columns
- * on iPad), with `insert` ("Suggested for you") across the page after the first two. A dozen posts are drawn at
+ * on iPad). ("Suggested for you" sat after the first two until the owner removed it, 12 Dec 2026.) A dozen posts are drawn at
  * first and more as you scroll, so a long feed stays smooth.
  */
-function Feed({ items, count, width, columns, insert }: { items: FeedItem[]; count: number; width: number; columns: 1 | 2; insert: React.ReactNode }) {
+function Feed({ items, count, width, columns }: { items: FeedItem[]; count: number; width: number; columns: 1 | 2 }) {
   const shown = items.slice(0, count);
   const colW = width / columns;
   const block = (list: FeedItem[], first: boolean) => {
@@ -178,9 +170,7 @@ function Feed({ items, count, width, columns, insert }: { items: FeedItem[]; cou
   };
   return (
     <View style={{ marginTop: 4 }}>
-      {block(shown.slice(0, SUGGEST_AFTER), true)}
-      <View style={{ borderTopWidth: 1, borderBottomWidth: shown.length > SUGGEST_AFTER ? 1 : 0, borderColor: colors.line }}>{insert}</View>
-      {shown.length > SUGGEST_AFTER && block(shown.slice(SUGGEST_AFTER), false)}
+      {block(shown, true)}
     </View>
   );
 }

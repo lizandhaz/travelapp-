@@ -129,7 +129,7 @@ export const rows = {
       "score": 8.6,
       "name": "St Ives",
       "sub": "5h train from Paddington",
-      "photo": null
+      "photo": "own-stives-harbour"
     },
     {
       "slug": "copenhagen",
@@ -187,7 +187,7 @@ export const rows = {
       "score": 8.9,
       "name": "York",
       "sub": "About 2h by train",
-      "photo": null
+      "photo": "own-york-minster"
     },
     {
       "slug": "cheltenham",
@@ -201,7 +201,7 @@ export const rows = {
       "score": 8.8,
       "name": "Warwick Castle",
       "sub": "About 1h30 by train",
-      "photo": null
+      "photo": "own-warwick-autumn"
     },
     {
       "slug": "oxford",
@@ -222,7 +222,7 @@ export const rows = {
       "score": 8.6,
       "name": "Stratford-upon-Avon",
       "sub": "About 2h by train",
-      "photo": null
+      "photo": "own-stratford-aerial"
     },
     {
       "slug": "brighton",
@@ -786,8 +786,11 @@ export const places: SamplePlace[] = [
     "name": "St Anton",
     "region": "Austria",
     "score": 9.0,
-    "photo": null,
+    "photo": "own-stanton-peaks",
     "photos": [
+      "own-stanton-peaks",
+      "own-stanton-piste",
+      "own-stanton-chairlift"
     ]
   },
   {
@@ -795,8 +798,11 @@ export const places: SamplePlace[] = [
     "name": "St Ives",
     "region": "Cornwall, England",
     "score": 8.6,
-    "photo": null,
+    "photo": "own-stives-harbour",
     "photos": [
+      "own-stives-harbour",
+      "own-stives-street",
+      "own-stives-godrevy"
     ]
   },
   {
@@ -804,8 +810,11 @@ export const places: SamplePlace[] = [
     "name": "Stratford-upon-Avon",
     "region": "England",
     "score": 8.6,
-    "photo": null,
+    "photo": "own-stratford-aerial",
     "photos": [
+      "own-stratford-aerial",
+      "own-stratford-trinity",
+      "own-stratford-guild"
     ]
   },
   {
@@ -833,8 +842,10 @@ export const places: SamplePlace[] = [
     "name": "Warwick Castle",
     "region": "England",
     "score": 8.8,
-    "photo": null,
+    "photo": "own-warwick-autumn",
     "photos": [
+      "own-warwick-autumn",
+      "own-warwick-river"
     ]
   },
   {
@@ -842,8 +853,10 @@ export const places: SamplePlace[] = [
     "name": "York",
     "region": "England",
     "score": 8.9,
-    "photo": null,
+    "photo": "own-york-minster",
     "photos": [
+      "own-york-minster",
+      "own-york-street"
     ]
   },
   {
@@ -905,8 +918,11 @@ export const places: SamplePlace[] = [
     "name": "Val Thorens",
     "region": "French Alps",
     "score": 8.4,
-    "photo": null,
+    "photo": "own-valthorens-village",
     "photos": [
+      "own-valthorens-village",
+      "own-valthorens-chairlift",
+      "own-valthorens-cablecar"
     ]
   },
   {
@@ -1536,7 +1552,7 @@ export const board: BoardItem[] = [
     "slug": "comporta"
   },
   {
-    "photo": null,
+    "photo": "own-stives-harbour",
     "kind": "place",
     "score": 8.6,
     "name": "St Ives, Cornwall, England",
@@ -1903,7 +1919,7 @@ export const board: BoardItem[] = [
     "slug": "verbier"
   },
   {
-    "photo": null,
+    "photo": "own-stanton-peaks",
     "kind": "place",
     "score": 9.0,
     "name": "St Anton, Austria",
@@ -2156,6 +2172,19 @@ const OWN_PLACE_PHOTOS: Record<string, PhotoName | PhotoName[]> = {
   malaga: ['own-malaga-aerial', 'own-malaga-streets'], 'malaga city': ['own-malaga-aerial', 'own-malaga-streets'], malagueta: 'own-malaga-aerial', 'la malagueta': 'own-malaga-aerial',
   milos: ['own-milos-kayaks', 'own-milos-firopotamos'], adamas: ['own-milos-kayaks', 'own-milos-firopotamos'], adamantas: ['own-milos-kayaks', 'own-milos-firopotamos'], pollonia: ['own-milos-kayaks', 'own-milos-firopotamos'], firopotamos: 'own-milos-firopotamos',
   naxos: ['own-naxos-portara', 'own-naxos-village', 'own-naxos-courtyard'], 'naxos town': ['own-naxos-portara', 'own-naxos-courtyard'], 'agios prokopios': ['own-naxos-portara', 'own-naxos-village', 'own-naxos-courtyard'], portara: 'own-naxos-portara', 'the portara': 'own-naxos-portara',
+  paros: ['own-paros-naoussa', 'own-paros-alley'], parikia: ['own-paros-naoussa', 'own-paros-alley'], 'piso livadi': ['own-paros-naoussa', 'own-paros-alley'],
+  'san sebastian': ['own-sansebastian-bay', 'own-sansebastian-oldtown'], donostia: ['own-sansebastian-bay', 'own-sansebastian-oldtown'], 'donostia san sebastian': ['own-sansebastian-bay', 'own-sansebastian-oldtown'],
+  sintra: ['own-sintra-pena', 'own-sintra-pena-view'], 'pena palace': 'own-sintra-pena', 'palacio da pena': 'own-sintra-pena',
+  'st anton': ['own-stanton-peaks', 'own-stanton-piste', 'own-stanton-chairlift'], 'st anton am arlberg': ['own-stanton-peaks', 'own-stanton-piste', 'own-stanton-chairlift'], 'sankt anton': ['own-stanton-peaks', 'own-stanton-piste', 'own-stanton-chairlift'], 'sankt anton am arlberg': ['own-stanton-peaks', 'own-stanton-piste', 'own-stanton-chairlift'], 'saint anton': ['own-stanton-peaks', 'own-stanton-piste', 'own-stanton-chairlift'],
+  'st ives': ['own-stives-harbour', 'own-stives-street', 'own-stives-godrevy'], 'saint ives': ['own-stives-harbour', 'own-stives-street', 'own-stives-godrevy'], 'st ives cornwall': ['own-stives-harbour', 'own-stives-street', 'own-stives-godrevy'], godrevy: 'own-stives-godrevy', 'godrevy lighthouse': 'own-stives-godrevy',
+  'stratford upon avon': ['own-stratford-aerial', 'own-stratford-trinity', 'own-stratford-guild'], 'stratford on avon': ['own-stratford-aerial', 'own-stratford-trinity', 'own-stratford-guild'],
+  taormina: ['own-taormina-theatre', 'own-taormina-etna'], 'giardini naxos': 'own-taormina-etna', etna: 'own-taormina-etna', 'mount etna': 'own-taormina-etna',
+  azores: ['own-azores-setecidades', 'own-azores-fogo'], acores: ['own-azores-setecidades', 'own-azores-fogo'], 'sao miguel': ['own-azores-setecidades', 'own-azores-fogo'], 'ponta delgada': ['own-azores-setecidades', 'own-azores-fogo'], furnas: ['own-azores-setecidades', 'own-azores-fogo'], 'sete cidades': 'own-azores-setecidades', 'lagoa do fogo': 'own-azores-fogo',
+  dolomites: ['own-dolomites-trecime', 'own-dolomites-carezza'], dolomiti: ['own-dolomites-trecime', 'own-dolomites-carezza'], 'tre cime': 'own-dolomites-trecime', 'tre cime di lavaredo': 'own-dolomites-trecime', cortina: 'own-dolomites-trecime', 'cortina d ampezzo': 'own-dolomites-trecime', carezza: 'own-dolomites-carezza', 'lago di carezza': 'own-dolomites-carezza',
+  'val thorens': ['own-valthorens-village', 'own-valthorens-chairlift', 'own-valthorens-cablecar'],
+  valencia: 'own-valencia-cathedral', peniscola: 'own-peniscola-bay',
+  warwick: ['own-warwick-autumn', 'own-warwick-river'], 'warwick castle': ['own-warwick-autumn', 'own-warwick-river'],
+  york: ['own-york-minster', 'own-york-street'], 'york minster': ['own-york-minster', 'own-york-street'],
   'south africa': 'own-safari-drive', kruger: 'own-safari-drive', 'kruger national park': 'own-safari-drive', 'sabi sands': 'own-safari-drive',
 };
 
@@ -2193,6 +2222,8 @@ export function photoForActivity(d: { name: string; what?: string | null }): Pho
   if (/evensong at king/i.test(words)) return 'own-cambridge-chapel';
   if (/^heidelberg castle$/i.test(d.name.trim())) return 'own-heidelberg-castle';
   if (/^longleat house\b/i.test(d.name.trim())) return 'own-longleat-house';
+  if (/^york minster$/i.test(d.name.trim())) return 'own-york-minster';
+  if (/^holy trinity church$/i.test(d.name.trim()) && /shakespeare/i.test(d.what ?? '')) return 'own-stratford-trinity';
   return null;
 }
 

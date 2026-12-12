@@ -594,8 +594,11 @@ export const places: SamplePlace[] = [
     "name": "Deià",
     "region": "Mallorca, Spain",
     "score": 8.4,
-    "photo": null,
+    "photo": "own-deia-village",
     "photos": [
+      "own-deia-village",
+      "own-deia-cove",
+      "own-deia-bay"
     ]
   },
   {
@@ -603,8 +606,11 @@ export const places: SamplePlace[] = [
     "name": "Heidelberg",
     "region": "Germany",
     "score": 8.4,
-    "photo": null,
+    "photo": "own-heidelberg-castle",
     "photos": [
+      "own-heidelberg-castle",
+      "own-heidelberg-oldtown",
+      "own-heidelberg-villa"
     ]
   },
   {
@@ -2142,6 +2148,10 @@ const OWN_PLACE_PHOTOS: Record<string, PhotoName | PhotoName[]> = {
   capri: 'own-capri-faraglioni', anacapri: 'own-capri-faraglioni', 'amalfi coast': ['own-positano-town', 'own-capri-faraglioni'], amalfi: 'own-positano-town', ravello: 'own-positano-town', sorrento: 'own-capri-faraglioni', positano: 'own-positano-town', 'polignano a mare': 'own-polignano-cove', polignano: 'own-polignano-cove', puglia: 'own-polignano-cove', bari: 'own-polignano-cove', monopoli: 'own-polignano-cove',
   comporta: 'own-comporta-boardwalk', carvalhal: 'own-comporta-boardwalk', melides: 'own-comporta-boardwalk', alentejo: 'own-comporta-boardwalk',
   madeira: 'own-madeira-cliffs', funchal: 'own-madeira-cliffs', 'ponta de sao lourenco': 'own-madeira-cliffs', zermatt: 'own-zermatt-matterhorn', verbier: 'own-verbier-village', malta: 'own-malta-lagoon', valletta: 'own-malta-lagoon', gozo: 'own-malta-lagoon', comino: 'own-malta-lagoon', sliema: 'own-malta-lagoon', 'st julians': 'own-malta-lagoon', croatia: 'own-croatia-coast', split: 'own-croatia-coast', hvar: 'own-croatia-coast', brac: 'own-croatia-coast', korcula: 'own-croatia-coast', makarska: 'own-croatia-coast', dubrovnik: 'own-croatia-coast', monaco: 'own-monaco-harbour', 'monte carlo': 'own-monaco-harbour', 'monte-carlo': 'own-monaco-harbour', bordeaux: 'own-bordeaux-miroir', florence: 'own-florence-duomo', firenze: 'own-florence-duomo', nice: 'own-nice-promenade', eze: 'own-nice-promenade', 'villefranche-sur-mer': 'own-nice-promenade', provence: 'own-provence-lavender', gordes: 'own-provence-lavender', valensole: 'own-provence-lavender', luberon: 'own-provence-lavender', roussillon: 'own-provence-lavender', 'saint-remy-de-provence': 'own-provence-lavender', 'l isle-sur-la-sorgue': 'own-provence-lavender', sardinia: 'own-sardinia-cove', sardegna: 'own-sardinia-cove', 'costa smeralda': 'own-sardinia-cove', 'porto cervo': 'own-sardinia-cove', 'la maddalena': 'own-sardinia-cove', olbia: 'own-sardinia-cove', 'lake garda': 'own-garda-sirmione', garda: 'own-garda-sirmione', 'lago di garda': 'own-garda-sirmione', sirmione: 'own-garda-sirmione', malcesine: 'own-garda-sirmione', 'riva del garda': 'own-garda-sirmione', 'limone sul garda': 'own-garda-sirmione', desenzano: 'own-garda-sirmione', 'desenzano del garda': 'own-garda-sirmione', 'cinque terre': 'own-cinqueterre-vernazza', vernazza: 'own-cinqueterre-vernazza', manarola: 'own-cinqueterre-vernazza', monterosso: 'own-cinqueterre-vernazza', 'monterosso al mare': 'own-cinqueterre-vernazza', riomaggiore: 'own-cinqueterre-vernazza', corniglia: 'own-cinqueterre-vernazza', ibiza: 'own-ibiza-esvedra', eivissa: 'own-ibiza-esvedra', 'ibiza town': 'own-ibiza-esvedra', 'san antonio': 'own-ibiza-esvedra', 'sant antoni': 'own-ibiza-esvedra', 'santa eulalia': 'own-ibiza-esvedra', cheltenham: 'own-cheltenham-hills', madrid: 'own-madrid-cibeles', rome: 'own-rome-stpeters', roma: 'own-rome-stpeters', vatican: 'own-rome-stpeters', 'vatican city': 'own-rome-stpeters', 'gran canaria': 'own-grancanaria-pines', maspalomas: 'own-grancanaria-pines', 'playa del ingles': 'own-grancanaria-pines', 'las palmas': 'own-grancanaria-pines', 'las palmas de gran canaria': 'own-grancanaria-pines', 'puerto de mogan': 'own-grancanaria-pines', meloneras: 'own-grancanaria-pines', lanzarote: 'own-lanzarote-beach', 'playa blanca': 'own-lanzarote-beach', 'puerto del carmen': 'own-lanzarote-beach', 'costa teguise': 'own-lanzarote-beach', arrecife: 'own-lanzarote-beach', orzola: 'own-lanzarote-beach', famara: 'own-lanzarote-beach', soller: 'own-mallorca-soller', 'port de soller': 'own-mallorca-soller', taganana: 'own-tenerife-anaga', anaga: 'own-tenerife-anaga', porto: 'own-porto-ribeira', oporto: 'own-porto-ribeira', 'vila nova de gaia': 'own-porto-ribeira', seville: 'own-seville-plaza', sevilla: 'own-seville-plaza', marbella: 'own-marbella-marina', 'puerto banus': 'own-marbella-marina', menorca: 'own-menorca-cala', minorca: 'own-menorca-cala', ciutadella: 'own-menorca-cala', mahon: 'own-menorca-cala', 'four valleys': 'own-verbier-village', matterhorn: 'own-zermatt-matterhorn', lisbon: 'own-lisbon-sunset', lisboa: 'own-lisbon-sunset', cotswolds: 'own-cotswolds-castle-combe', 'the cotswolds': 'own-cotswolds-castle-combe', 'castle combe': 'own-cotswolds-castle-combe', bibury: 'own-cotswolds-castle-combe', santorini: 'own-santorini-oia', oia: 'own-santorini-oia', fira: 'own-santorini-oia', imerovigli: 'own-santorini-oia', thira: 'own-santorini-oia',
+  fuerteventura: ['own-fuerteventura-sotavento', 'own-fuerteventura-cofete'], corralejo: ['own-fuerteventura-sotavento', 'own-fuerteventura-cofete'], 'costa calma': ['own-fuerteventura-sotavento', 'own-fuerteventura-cofete'], 'morro jable': ['own-fuerteventura-sotavento', 'own-fuerteventura-cofete'], jandia: ['own-fuerteventura-sotavento', 'own-fuerteventura-cofete'], 'caleta de fuste': ['own-fuerteventura-sotavento', 'own-fuerteventura-cofete'], 'el cotillo': ['own-fuerteventura-sotavento', 'own-fuerteventura-cofete'], sotavento: 'own-fuerteventura-sotavento', 'playa de sotavento': 'own-fuerteventura-sotavento', cofete: 'own-fuerteventura-cofete', 'playa de cofete': 'own-fuerteventura-cofete',
+  granada: ['own-granada-alhambra', 'own-granada-albaicin'], alhambra: 'own-granada-alhambra', 'the alhambra': 'own-granada-alhambra', albaicin: 'own-granada-albaicin', albayzin: 'own-granada-albaicin',
+  halkidiki: ['own-halkidiki-town', 'own-halkidiki-coast'], chalkidiki: ['own-halkidiki-town', 'own-halkidiki-coast'], khalkidiki: ['own-halkidiki-town', 'own-halkidiki-coast'],
+  kefalonia: ['own-kefalonia-village', 'own-kefalonia-harbour', 'own-kefalonia-assos'], cephalonia: ['own-kefalonia-village', 'own-kefalonia-harbour', 'own-kefalonia-assos'], kefallonia: ['own-kefalonia-village', 'own-kefalonia-harbour', 'own-kefalonia-assos'], argostoli: ['own-kefalonia-village', 'own-kefalonia-harbour', 'own-kefalonia-assos'], fiskardo: ['own-kefalonia-village', 'own-kefalonia-harbour', 'own-kefalonia-assos'], lassi: ['own-kefalonia-village', 'own-kefalonia-harbour', 'own-kefalonia-assos'], skala: ['own-kefalonia-village', 'own-kefalonia-harbour', 'own-kefalonia-assos'], sami: ['own-kefalonia-village', 'own-kefalonia-harbour', 'own-kefalonia-assos'], assos: 'own-kefalonia-assos',
   'south africa': 'own-safari-drive', kruger: 'own-safari-drive', 'kruger national park': 'own-safari-drive', 'sabi sands': 'own-safari-drive',
 };
 
@@ -2177,6 +2187,7 @@ export function photoForActivity(d: { name: string; what?: string | null }): Pho
   if (/hiriketiya/i.test(words)) return 'own-srilanka-turtles';
   if (/\bkrka\b/i.test(words)) return 'own-krka-falls';
   if (/evensong at king/i.test(words)) return 'own-cambridge-chapel';
+  if (/^heidelberg castle$/i.test(d.name.trim())) return 'own-heidelberg-castle';
   return null;
 }
 

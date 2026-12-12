@@ -889,8 +889,9 @@ export const places: SamplePlace[] = [
     "name": "Courchevel",
     "region": "French Alps",
     "score": 8.7,
-    "photo": null,
+    "photo": "own-courchevel-chalet",
     "photos": [
+      "own-courchevel-chalet"
     ]
   },
   {
